@@ -187,7 +187,7 @@ def insights(metrics: dict[str, Any]) -> list[str]:
     out.append(
         f"With a current reading, errors are smallest in {CITIES[best].name} "
         f"(MAE {by_city[best]['model']['mae']}) and largest in {CITIES[worst].name} "
-        f"(MAE {by_city[worst]['model']['mae']}), where AQI is higher and swings more."
+        f"(MAE {by_city[worst]['model']['mae']})."
     )
     bands = single["by_horizon_band"]
     first, last = bands["1-6"]["model"]["mae"], bands["25-36"]["model"]["mae"]

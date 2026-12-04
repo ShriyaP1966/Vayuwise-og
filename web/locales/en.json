@@ -102,6 +102,7 @@
   "advice.cpcb": "CPCB health statement:",
   "track.title": "Track Record: forecast vs reality",
   "track.label": "Historical backtest on 2023 data, not live results.",
+  "track.live": "Live forecast-vs-reality tracking is not running yet, so only the 2023 backtest is shown.",
   "track.date": "Date in 2023",
   "track.summary": "Forecast issued at {origin} with that hour's reading: {inside} of {n} observed hours fell inside the 80% band; mean absolute error {mae} AQI. Line: median forecast. Dashed line and dots: observed (filled dot = inside the band).",
   "track.nodata": "No complete backtest for this city and date (missing observations).",

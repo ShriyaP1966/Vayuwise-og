@@ -1568,7 +1568,7 @@
   }
  },
  "insights": [
-  "With a current reading, errors are smallest in Bengaluru (MAE 13.1) and largest in Lucknow (MAE 37.83), where AQI is higher and swings more.",
+  "With a current reading, errors are smallest in Bengaluru (MAE 13.1) and largest in Lucknow (MAE 37.83).",
   "Error grows with lead time: MAE 18.85 at 1-6 h ahead vs 25.61 at 25-36 h.",
   "With a single reading, simply repeating that reading (persistence) is as good or better in: Pune, Hyderabad.",
   "The 80% band is least reliable on 'severe' hours: it contained the observed AQI 61% of the time.",
