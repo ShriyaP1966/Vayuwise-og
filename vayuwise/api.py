@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import mimetypes
 import os
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -80,6 +81,9 @@ from vayuwise.schemas import (
 )
 
 log = logging.getLogger("vayuwise")
+# Explicit types: some hosts map .js to text/plain, which breaks ES module loading.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 WEB_DIR = ROOT / "web"
 REPORTS = ROOT / "reports"
 FORECAST_TTL = 10 * 60
