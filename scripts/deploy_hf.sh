@@ -17,7 +17,7 @@ git -C "$ROOT" archive HEAD Dockerfile .dockerignore requirements.txt vayuwise m
   | tar -x -C "$STAGE"
 cp "$ROOT/deploy/hf/README.md" "$STAGE/README.md"
 
-hf repo create "$SPACE" --repo-type space --space-sdk docker --exist-ok
+hf repo create "$SPACE" --repo-type space --space-sdk docker --no-private --exist-ok
 hf upload "$SPACE" "$STAGE" . --repo-type space --delete "*" \
   --commit-message "Deploy $(git -C "$ROOT" rev-parse --short HEAD) from GitHub main"
 
