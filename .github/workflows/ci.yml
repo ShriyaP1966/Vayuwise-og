@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Lint
+        run: |
+          ruff check vayuwise tests scripts
+          black --check vayuwise tests scripts
+      - name: Type-check
+        run: mypy
+      - name: Tests with coverage
+        run: pytest --ignore=tests/e2e --cov=vayuwise --cov-report=term-missing --cov-fail-under=85
+      - name: Dependency audit
+        run: pip-audit -r requirements.txt
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t vayuwise .
+      - name: Run container
+        run: |
+          docker run -d --name vw -p 7860:7860 vayuwise
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:7860/api/v1/health && break; sleep 2; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install e2e tools
+        run: |
+          pip install pytest==9.2.0 playwright==1.58.0 axe-playwright-python==0.1.4
+          python -m playwright install --with-deps chromium
+      - name: Playwright + axe
+        env:
+          VAYUWISE_URL: http://127.0.0.1:7860
+        run: pytest tests/e2e -q
+      - if: failure()
+        run: docker logs vw
