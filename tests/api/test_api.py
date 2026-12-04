@@ -207,3 +207,53 @@ def test_static_front_end(client: TestClient) -> None:
     r = client.get("/")
     assert r.status_code == 200 and "<h1" in r.text
     assert client.get("/js/app.js").headers["content-type"].startswith("text/javascript")
+
+
+def weather_payload() -> dict[str, list[object]]:
+    df = fake_weather()
+    out: dict[str, list[object]] = {"time": [t.strftime("%Y-%m-%dT%H:%M") for t in df.index]}
+    for v in WEATHER_VARS:
+        out[v] = [round(float(x), 2) for x in df[v]]
+    return out
+
+
+def test_browser_weather_is_used(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    async def broken(city, client):  # type: ignore[no-untyped-def]
+        raise live.UpstreamError("upstream unavailable: HTTPStatusError")
+
+    monkeypatch.setattr(api, "weather_forecast", broken)
+    live.CACHE.clear()
+    body = {"city": "kolkata", "weather": weather_payload()}
+    r = client.post("/api/v1/forecast", json=body)
+    assert r.status_code == 200, r.text
+    hour = r.json()["hours"][3]["time"]
+    e = client.post("/api/v1/explain", json={**body, "hour": hour})
+    assert e.status_code == 200
+    plan = {
+        "city": "kolkata",
+        "weather": body["weather"],
+        "activities": [{"activity": "walk", "start": "18:00", "minutes": 30}],
+    }
+    assert client.post("/api/v1/plan", json=plan).status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("temperature_2m", 999.0), ("relative_humidity_2m", -5.0), ("wind_direction_10m", 400.0)],
+)
+def test_browser_weather_is_validated(client: TestClient, field: str, value: float) -> None:
+    w = weather_payload()
+    w[field][5] = value
+    assert client.post("/api/v1/forecast", json={"city": "delhi", "weather": w}).status_code == 422
+
+
+def test_browser_weather_shape_is_validated(client: TestClient) -> None:
+    w = weather_payload()
+    w["cloud_cover"] = w["cloud_cover"][:-1]
+    assert client.post("/api/v1/forecast", json={"city": "delhi", "weather": w}).status_code == 422
+    w = weather_payload()
+    w["time"] = list(reversed(w["time"]))
+    assert client.post("/api/v1/forecast", json={"city": "delhi", "weather": w}).status_code == 422
+    w = weather_payload()
+    w["humidity"] = w.pop("relative_humidity_2m")
+    assert client.post("/api/v1/forecast", json={"city": "delhi", "weather": w}).status_code == 422

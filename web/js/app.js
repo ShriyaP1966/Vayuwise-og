@@ -7,7 +7,9 @@ import { downloadIcs, shareCard } from "./share.js";
 
 const $ = (sel) => document.querySelector(sel);
 const ACTIVITIES = ["walk", "brisk_walk", "jog", "run", "cycling", "commute", "desk", "sleep"];
-const state = { city: "delhi", reading: null, forecast: null, track: null, plan: null };
+const state = { city: "delhi", cities: [], reading: null, forecast: null, track: null, plan: null };
+
+const weather = () => api.getWeather(state.cities.find((c) => c.key === state.city));
 
 function store(key, value) {
   try {
@@ -48,7 +50,7 @@ async function loadForecast() {
   status(t("status.loading"));
   try {
     const { data, saved } = await api.getForecast({
-      city: state.city, current_aqi: state.reading, lang: lang(),
+      city: state.city, current_aqi: state.reading, lang: lang(), weather: await weather(),
       activity: $("#clear-activity").value || "walk",
       duration_minutes: Number($("#clear-duration").value || 60),
       profile: $("#advice-profile").value || "runner",
@@ -164,7 +166,7 @@ async function loadWhy() {
   try {
     const e = await api.explain({
       city: state.city, hour: $("#why-hour").value, current_aqi: state.reading,
-      lang: lang(), lime: $("#why-lime").checked,
+      lang: lang(), lime: $("#why-lime").checked, weather: await weather(),
     });
     const max = Math.max(5, ...e.drivers.map((d) => Math.abs(d.points)));
     const bars = (list) => `<ul class="drivers">${list.map((d) => {
@@ -245,7 +247,7 @@ async function submitPlan(ev) {
   const btn = ev.submitter;
   if (btn) btn.disabled = true;
   try {
-    const p = await api.plan({ city: state.city, activities: readPlan(), current_aqi: state.reading, profile: $("#budget-profile").value, lang: lang() });
+    const p = await api.plan({ city: state.city, activities: readPlan(), current_aqi: state.reading, profile: $("#budget-profile").value, lang: lang(), weather: await weather() });
     state.plan = p;
     const sugg = p.suggestions.map((s) => `<p class="suggestion">${esc(t("budget.move", "", {
       activity: t("activity." + s.activity), from: fmtTime(s.from_start), to: `${fmtDay(s.to_start)} ${fmtTime(s.to_start)}`,
@@ -347,6 +349,7 @@ async function boot() {
   activityOptions($("#clear-activity"), "walk");
 
   const cities = await api.getCities().catch(() => []);
+  state.cities = cities;
   const hash = location.hash.replace("#", "");
   const savedCity = store("vayuwise:city");
   state.city = cities.some((c) => c.key === hash) ? hash : cities.some((c) => c.key === savedCity) ? savedCity : "delhi";

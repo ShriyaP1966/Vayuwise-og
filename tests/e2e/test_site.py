@@ -47,9 +47,43 @@ def test_security_headers() -> None:
         assert h in r.headers, h
 
 
+WEATHER_VARS = [
+    "temperature_2m",
+    "relative_humidity_2m",
+    "dew_point_2m",
+    "precipitation",
+    "surface_pressure",
+    "cloud_cover",
+    "wind_speed_10m",
+    "wind_direction_10m",
+    "shortwave_radiation",
+]
+
+
+def browser_weather(lat: float, lon: float) -> dict[str, object]:
+    """Fetch weather the way the front end does (client-side Open-Meteo call)."""
+    r = httpx.get(
+        "https://api.open-meteo.com/v1/forecast",
+        params={
+            "latitude": lat,
+            "longitude": lon,
+            "hourly": ",".join(WEATHER_VARS),
+            "timezone": "Asia/Kolkata",
+            "past_days": 1,
+            "forecast_days": 3,
+        },
+        timeout=30,
+    )
+    r.raise_for_status()
+    hourly = r.json()["hourly"]
+    return {"time": hourly["time"], **{v: hourly[v] for v in WEATHER_VARS}}
+
+
 @pytest.mark.parametrize("city", CITIES)
 def test_forecast_every_city(city: str) -> None:
-    r = httpx.post(BASE + "/api/v1/forecast", json={"city": city}, timeout=60)
+    info = {c["key"]: c for c in httpx.get(BASE + "/api/v1/cities", timeout=60).json()}[city]
+    body = {"city": city, "weather": browser_weather(info["lat"], info["lon"])}
+    r = httpx.post(BASE + "/api/v1/forecast", json=body, timeout=60)
     assert r.status_code == 200, r.text
     data = r.json()
     assert data["hours"], city

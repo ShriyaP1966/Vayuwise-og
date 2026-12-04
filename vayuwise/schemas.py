@@ -6,7 +6,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from vayuwise.budget import Activity, Profile
 from vayuwise.i18n import Lang
@@ -42,6 +42,49 @@ class AdviceProfile(StrEnum):
     ASTHMA = "asthma"
 
 
+# Plausible physical bounds for browser-supplied Open-Meteo values (None = missing).
+WEATHER_BOUNDS: dict[str, tuple[float, float]] = {
+    "temperature_2m": (-60, 60),
+    "relative_humidity_2m": (0, 100),
+    "dew_point_2m": (-80, 45),
+    "precipitation": (-1, 500),
+    "surface_pressure": (300, 1100),
+    "cloud_cover": (0, 100),
+    "wind_speed_10m": (0, 400),
+    "wind_direction_10m": (0, 360),
+    "shortwave_radiation": (-20, 1500),  # Open-Meteo reports small negatives at night
+}
+Series = Annotated[list[float | None], Field(min_length=24, max_length=168)]
+
+
+class WeatherIn(Strict):
+    """Hourly Open-Meteo forecast fetched by the visitor's browser (IST, naive timestamps)."""
+
+    time: Annotated[list[datetime], Field(min_length=24, max_length=168)]
+    temperature_2m: Series
+    relative_humidity_2m: Series
+    dew_point_2m: Series
+    precipitation: Series
+    surface_pressure: Series
+    cloud_cover: Series
+    wind_speed_10m: Series
+    wind_direction_10m: Series
+    shortwave_radiation: Series
+
+    @model_validator(mode="after")
+    def check(self) -> WeatherIn:
+        n = len(self.time)
+        if any(b <= a for a, b in zip(self.time, self.time[1:], strict=False)):
+            raise ValueError("weather times must increase")
+        for name, (lo, hi) in WEATHER_BOUNDS.items():
+            values = getattr(self, name)
+            if len(values) != n:
+                raise ValueError(f"{name} length differs from time")
+            if any(v is not None and not lo <= v <= hi for v in values):
+                raise ValueError(f"{name} outside plausible range")
+        return self
+
+
 class ForecastRequest(Strict):
     city: CityKey
     current_aqi: AqiValue | None = Field(
@@ -51,6 +94,7 @@ class ForecastRequest(Strict):
     activity: Activity = Activity.WALK
     duration_minutes: Annotated[int, Field(ge=15, le=240)] = 60
     profile: AdviceProfile = AdviceProfile.RUNNER
+    weather: WeatherIn | None = None
 
 
 class ExplainRequest(Strict):
@@ -59,6 +103,7 @@ class ExplainRequest(Strict):
     current_aqi: AqiValue | None = None
     lang: Lang = Lang.EN
     lime: bool = False
+    weather: WeatherIn | None = None
 
 
 class ActivityIn(Strict):
@@ -76,6 +121,7 @@ class PlanRequest(Strict):
     current_aqi: AqiValue | None = None
     profile: Profile = Profile.ADULT
     lang: Lang = Lang.EN
+    weather: WeatherIn | None = None
 
 
 class AnchorOut(BaseModel):

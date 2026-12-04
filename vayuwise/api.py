@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import mimetypes
@@ -59,6 +60,7 @@ from vayuwise.live import (
     cpcb_observation,
     new_client,
     now_ist,
+    parse_weather,
     probe_upstreams,
     weather_forecast,
 )
@@ -78,6 +80,7 @@ from vayuwise.schemas import (
     PlanResponse,
     Reliability,
     SuggestionOut,
+    WeatherIn,
     WindowOut,
 )
 
@@ -101,9 +104,9 @@ SOURCES = [
 
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-    "font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; "
-    "base-uri 'none'; form-action 'self'; object-src 'none'; "
-    "frame-ancestors 'self' https://huggingface.co"
+    "font-src 'self'; connect-src 'self' https://api.open-meteo.com; manifest-src 'self'; "
+    "worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; "
+    "frame-ancestors 'none'"
 )
 SECURITY_HEADERS = {
     "Content-Security-Policy": CSP,
@@ -208,15 +211,26 @@ class ForecastResult:
     generated_at: datetime
 
 
-async def compute_forecast(city: str, current_aqi: float | None) -> ForecastResult:
+def weather_digest(weather: WeatherIn | None) -> str:
+    if weather is None:
+        return "server"
+    return hashlib.sha256(weather.model_dump_json().encode()).hexdigest()[:16]
+
+
+async def compute_forecast(
+    city: str, current_aqi: float | None, weather_in: WeatherIn | None = None
+) -> ForecastResult:
     """Cached forecast for (city, user reading); shared by forecast, explain and plan."""
     now = now_ist()
-    key = f"forecast:{city}:{current_aqi}:{now:%Y%m%d%H}"
+    key = f"forecast:{city}:{current_aqi}:{now:%Y%m%d%H}:{weather_digest(weather_in)}"
 
     async def load() -> ForecastResult:
         client = STATE["client"]
         c = CITIES[city]
-        weather = await weather_forecast(c, client)
+        if weather_in is not None:  # fetched from Open-Meteo by the visitor's browser
+            weather = parse_weather({"hourly": weather_in.model_dump(mode="json")})
+        else:
+            weather = await weather_forecast(c, client)
         observation = None
         if current_aqi is not None:
             anchor: Anchor | None = Anchor(current_aqi, now, "user", "Entered by you")
@@ -335,7 +349,7 @@ async def model_info() -> dict[str, Any]:
 @limiter.limit(RATE_LIMIT)
 async def forecast(request: Request, body: ForecastRequest) -> ForecastResponse:
     city = str(body.city.value)
-    res = await compute_forecast(city, body.current_aqi)
+    res = await compute_forecast(city, body.current_aqi, body.weather)
     p = res.preds
     times = _hour_times(res.rows)
     hours = [
@@ -409,10 +423,13 @@ async def forecast(request: Request, body: ForecastRequest) -> ForecastResponse:
 
 
 async def shap_for(
-    city: str, current_aqi: float | None
+    city: str, current_aqi: float | None, weather_in: WeatherIn | None = None
 ) -> tuple[ForecastResult, list[HourExplanation]]:
-    res = await compute_forecast(city, current_aqi)
-    key = f"shap:{city}:{current_aqi}:{res.generated_at:%Y%m%d%H}:{res.origin:%Y%m%d%H}"
+    res = await compute_forecast(city, current_aqi, weather_in)
+    key = (
+        f"shap:{city}:{current_aqi}:{res.generated_at:%Y%m%d%H}:{res.origin:%Y%m%d%H}:"
+        f"{weather_digest(weather_in)}"
+    )
 
     async def load() -> list[HourExplanation]:
         return await run_in_threadpool(state().explainer.shap_hours, res.rows)
@@ -441,7 +458,7 @@ def _drivers(lang: Lang, contributions: dict[str, float]) -> list[DriverOut]:
 @limiter.limit(RATE_LIMIT)
 async def explain(request: Request, body: ExplainRequest) -> ExplainResponse:
     city = str(body.city.value)
-    res, hours = await shap_for(city, body.current_aqi)
+    res, hours = await shap_for(city, body.current_aqi, body.weather)
     target = pd.Timestamp(body.hour).floor("h")
     idx = [i for i, h in enumerate(hours) if h.target_time == target]
     if not idx:
@@ -505,7 +522,7 @@ def clip_to_day(item: PlannedActivity, day_end: datetime) -> PlannedActivity:
 @limiter.limit(RATE_LIMIT)
 async def plan(request: Request, body: PlanRequest) -> PlanResponse:
     city = str(body.city.value)
-    res = await compute_forecast(city, body.current_aqi)
+    res = await compute_forecast(city, body.current_aqi, body.weather)
     times = _hour_times(res.rows)
     day_start = times[0]
     air = HourlyAir(
