@@ -7,6 +7,7 @@ and an in-process TTL cache, so each upstream is hit at most once per city per T
 from __future__ import annotations
 
 import asyncio
+import logging
 import math
 import time
 import xml.etree.ElementTree as ET  # noqa: S405 - parses a fixed government feed, see _parse_feed
@@ -21,6 +22,7 @@ import pandas as pd
 
 from vayuwise.config import CITIES, WEATHER_VARS, City
 
+log = logging.getLogger("vayuwise.live")
 IST = ZoneInfo("Asia/Kolkata")
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 CPCB_FEED_URL = "https://airquality.cpcb.gov.in/caaqms/rss_feed"
@@ -84,8 +86,43 @@ async def _get(client: httpx.AsyncClient, url: str, params: dict[str, Any] | Non
             return resp.content
         except (httpx.HTTPError, httpx.InvalidURL) as exc:
             last = exc
+            log.warning("upstream %s failed: %s", httpx.URL(url).host, _describe(exc))
             await asyncio.sleep(0.5 * (attempt + 1))
     raise UpstreamError(f"upstream unavailable: {type(last).__name__}")
+
+
+def _describe(exc: Exception) -> str:
+    """Short, secret-free description of an upstream failure."""
+    if isinstance(exc, httpx.HTTPStatusError):
+        return f"HTTP {exc.response.status_code}"
+    return type(exc).__name__
+
+
+async def probe_upstreams(client: httpx.AsyncClient) -> dict[str, str]:
+    """One uncached request to each fixed upstream; 'ok' or a short failure description."""
+    city = CITIES["delhi"]
+    checks = {
+        "open_meteo": (
+            OPEN_METEO_URL,
+            {
+                "latitude": city.lat,
+                "longitude": city.lon,
+                "hourly": "temperature_2m",
+                "forecast_days": 1,
+                "timezone": "Asia/Kolkata",
+            },
+        ),
+        "cpcb_feed": (CPCB_FEED_URL, None),
+    }
+    out = {}
+    for name, (url, params) in checks.items():
+        try:
+            resp = await client.get(url, params=params, headers={"User-Agent": USER_AGENT})
+            resp.raise_for_status()
+            out[name] = "ok"
+        except (httpx.HTTPError, httpx.InvalidURL) as exc:
+            out[name] = _describe(exc)
+    return out
 
 
 # --- Weather -------------------------------------------------------------------------------

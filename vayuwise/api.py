@@ -59,6 +59,7 @@ from vayuwise.live import (
     cpcb_observation,
     new_client,
     now_ist,
+    probe_upstreams,
     weather_forecast,
 )
 from vayuwise.model import ForecastModel
@@ -300,6 +301,13 @@ def _hour_times(rows: pd.DataFrame) -> list[datetime]:
 @app.get("/api/v1/health")
 async def health() -> dict[str, Any]:
     return {"status": "ok", "model_loaded": "app" in STATE, "version": __version__}
+
+
+@app.get("/api/v1/health/upstreams")
+@limiter.limit("6/minute")
+async def health_upstreams(request: Request) -> dict[str, str]:
+    """Reachability of the fixed upstream data sources from this host."""
+    return await probe_upstreams(STATE["client"])
 
 
 @app.get("/api/v1/cities")

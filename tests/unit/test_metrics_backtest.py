@@ -160,3 +160,17 @@ def test_now_ist_and_client() -> None:
     client = live.new_client()
     assert client.follow_redirects is False
     asyncio.run(client.aclose())
+
+
+def test_probe_upstreams_reports_status() -> None:
+    async def run() -> dict[str, str]:
+        transport = _transport(
+            {
+                "api.open-meteo.com": httpx.Response(429),
+                "airquality.cpcb.gov.in": httpx.Response(200, content=b"<AqIndex/>"),
+            }
+        )
+        async with httpx.AsyncClient(transport=transport) as client:
+            return await live.probe_upstreams(client)
+
+    assert asyncio.run(run()) == {"open_meteo": "HTTP 429", "cpcb_feed": "ok"}
