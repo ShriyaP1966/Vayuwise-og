@@ -16,7 +16,18 @@ Plan targets: forecast p95 under 800 ms warm, explain under 3 s. Met locally.
 Before the warm-up, the first explain requests built the SHAP explainer concurrently and explain
 p95 was 11.1 s; building it once at startup removed that.
 
-**Live** (Render free instance, sequential requests, not a load test): before caching CPCB-feed
-failures, a city's first forecast took about 12 s because the CPCB feed times out from Render;
-repeat forecasts took 0.24-0.27 s and explain about 2.5 s. See the README for the numbers after
-that fix. The free instance is far smaller than the laptop, so live latency is higher.
+**Live** (Render free instance, sequential requests from India, not a load test):
+
+| Request | Before caching CPCB failures | After |
+|---|---|---|
+| First forecast for a city | ~12 s (two CPCB connection timeouts) | 0.42-0.54 s |
+| Repeat forecast (cached) | 0.24-0.27 s | 0.23-0.29 s |
+| Explain (SHAP, 36 hours) | ~2.5 s | 2.42-2.51 s |
+
+The free instance has a small CPU share, so explain is slower than locally but within the 3 s
+target. The live site was not load-tested, to stay within the host's fair use.
+
+**Lighthouse** (13.7.0, mobile preset) on https://vayuwise.onrender.com: performance 94,
+accessibility 100, best practices 100, SEO 100 (FCP 1.1 s, LCP 2.4 s, TBT 190 ms, CLS 0.049).
+The desktop preset failed to record a trace (Lighthouse error NO_NAVSTART) on two attempts; its
+accessibility, best-practices and SEO scores were 100.

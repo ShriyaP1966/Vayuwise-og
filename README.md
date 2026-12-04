@@ -175,15 +175,19 @@ model_version`, reconciled later against Tier 1 observations, in an external dat
   only, fixed upstream hosts (no user-supplied URLs), timeouts and retries, safe error messages,
   no accounts, no tracking (FastAPI's built-in telemetry is switched off), non-root Docker,
   `pip-audit` in CI.
-- **Testing:** 113 unit and API tests (AQI maths, dose, optimiser, features, leakage, conformal
+- **Testing:** 114 unit and API tests (AQI maths, dose, optimiser, features, leakage, conformal
   coverage, i18n wording, API contracts with upstreams mocked), Hypothesis property tests,
-  92% coverage (training script excluded), and Playwright + axe end-to-end tests (zero violations,
-  light and dark) against the built container in CI and against the live URL.
+  92% coverage (training script excluded), and 14 Playwright + axe end-to-end tests (zero
+  violations, light and dark; all 9 cities; language switch; offline fallback) that pass against the
+  built container in CI and against the live URL.
 - **Accessibility:** landmarks, one `h1`, skip link, labelled controls, visible focus, keyboard
   use, `aria-live` results, text summary and data table for every chart, category = colour + text +
   shape, `prefers-reduced-motion`, 44 px targets, language switching sets `lang`.
-- **Performance:** about 38 KB of JS (12 KB gzipped), no framework, self-hosted fonts, gzip, cached upstream calls,
-  models loaded once.
+- **Performance:** about 38 KB of JS (12 KB gzipped), no framework, self-hosted fonts, gzip, cached
+  upstream calls, models and SHAP explainer loaded once. Lighthouse (mobile) on the live URL:
+  performance 94, accessibility 100, best practices 100, SEO 100. Live latency: first forecast for a
+  city 0.4-0.5 s, cached 0.2-0.3 s, explain about 2.5 s; locally p95 under 420 ms (forecast) and
+  810 ms (explain) at 10-20 concurrent requests ([reports/loadtest.md](reports/loadtest.md)).
 
 ## Run it
 
