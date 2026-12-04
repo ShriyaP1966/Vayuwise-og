@@ -17,18 +17,41 @@ import time
 
 import httpx
 
-CITIES = ["delhi", "mumbai", "pune", "bengaluru", "hyderabad", "chennai", "kolkata", "lucknow",
-          "ahmedabad"]
-VARS = ["temperature_2m", "relative_humidity_2m", "dew_point_2m", "precipitation",
-        "surface_pressure", "cloud_cover", "wind_speed_10m", "wind_direction_10m",
-        "shortwave_radiation"]
+CITIES = [
+    "delhi",
+    "mumbai",
+    "pune",
+    "bengaluru",
+    "hyderabad",
+    "chennai",
+    "kolkata",
+    "lucknow",
+    "ahmedabad",
+]
+VARS = [
+    "temperature_2m",
+    "relative_humidity_2m",
+    "dew_point_2m",
+    "precipitation",
+    "surface_pressure",
+    "cloud_cover",
+    "wind_speed_10m",
+    "wind_direction_10m",
+    "shortwave_radiation",
+]
 
 
 async def weather(client: httpx.AsyncClient, lat: float, lon: float) -> dict[str, object]:
     r = await client.get(
         "https://api.open-meteo.com/v1/forecast",
-        params={"latitude": lat, "longitude": lon, "hourly": ",".join(VARS),
-                "timezone": "Asia/Kolkata", "past_days": 1, "forecast_days": 3},
+        params={
+            "latitude": lat,
+            "longitude": lon,
+            "hourly": ",".join(VARS),
+            "timezone": "Asia/Kolkata",
+            "past_days": 1,
+            "forecast_days": 3,
+        },
     )
     h = r.json()["hourly"]
     return {"time": h["time"], **{v: h[v] for v in VARS}}
@@ -68,11 +91,15 @@ async def main(base: str, n: int, concurrency: int) -> None:
         await asyncio.gather(*(one(i) for i in range(n)))
         wall = time.perf_counter() - start
 
-    print(f"{n} requests, concurrency {concurrency}, {wall:.1f} s, {n / wall:.1f} req/s, "
-          f"errors {errors}")
+    print(
+        f"{n} requests, concurrency {concurrency}, {wall:.1f} s, {n / wall:.1f} req/s, "
+        f"errors {errors}"
+    )
     for kind, v in results.items():
-        print(f"{kind:9s} n={len(v):4d} p50={statistics.median(v):7.0f} ms  "
-              f"p95={pct(v, 0.95):7.0f} ms  max={max(v):7.0f} ms")
+        print(
+            f"{kind:9s} n={len(v):4d} p50={statistics.median(v):7.0f} ms  "
+            f"p95={pct(v, 0.95):7.0f} ms  max={max(v):7.0f} ms"
+        )
 
 
 if __name__ == "__main__":
