@@ -5,3 +5,8 @@ weather/
 .env
 __pycache__/
 .venv/
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
