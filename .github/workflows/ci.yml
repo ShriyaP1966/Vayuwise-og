@@ -45,7 +45,7 @@ jobs:
           python-version: "3.14"
       - name: Install e2e tools
         run: |
-          pip install pytest==9.2.0 playwright==1.58.0 axe-playwright-python==0.1.4
+          pip install pytest==9.2.0 httpx==0.29.0 playwright==1.65.3 axe-playwright-python==0.1.10
           python -m playwright install --with-deps chromium
       - name: Playwright + axe
         env:
