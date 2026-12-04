@@ -1,0 +1,13 @@
+# Render Blueprint: one free Docker web service built from the Dockerfile.
+services:
+  - type: web
+    name: vayuwise
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: VAYUWISE_RATE_LIMIT
+        value: 60/minute
