@@ -101,7 +101,7 @@ def _describe(exc: Exception) -> str:
 async def probe_upstreams(client: httpx.AsyncClient) -> dict[str, str]:
     """One uncached request to each fixed upstream; 'ok' or a short failure description."""
     city = CITIES["delhi"]
-    checks = {
+    checks: dict[str, tuple[str, dict[str, Any] | None]] = {
         "open_meteo": (
             OPEN_METEO_URL,
             {
