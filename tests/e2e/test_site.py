@@ -103,6 +103,7 @@ def test_page_flow_and_axe(browser) -> None:  # type: ignore[no-untyped-def]
     page.wait_for_selector("#why-result .drivers", timeout=60_000)
     page.click("#budget-form button[type=submit]")
     page.wait_for_selector("#budget-result .meter", timeout=60_000)
+    page.locator("#track").scroll_into_view_if_needed()
     page.wait_for_selector("#track-chart svg", timeout=60_000)
     page.click("#table-toggle")
     assert page.locator("#forecast-table-wrap table").is_visible()

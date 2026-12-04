@@ -366,7 +366,7 @@ async function boot() {
   $("#city").addEventListener("change", (e) => {
     state.city = e.target.value; store("vayuwise:city", state.city);
     history.replaceState(null, "", `#${state.city}`);
-    loadForecast(); loadTrack();
+    loadForecast(); if (state.trackStarted) loadTrack();
   });
   $("#lang").addEventListener("change", async (e) => {
     store("vayuwise:lang", e.target.value);
@@ -374,7 +374,7 @@ async function boot() {
     $("#legend").innerHTML = legendHTML();
     activityOptions($("#clear-activity"), $("#clear-activity").value);
     applyTheme(document.documentElement.dataset.theme);
-    loadForecast(); loadTrack();
+    loadForecast(); if (state.trackStarted) loadTrack();
   });
   $("#theme").addEventListener("click", () => {
     const dark = $("#theme").getAttribute("aria-pressed") !== "true";
@@ -417,7 +417,13 @@ async function boot() {
   $("#track-date").addEventListener("change", loadTrack);
 
   await loadForecast();
-  loadTrack();
+  // The Track Record is far down the page: load it only when it comes near the viewport.
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); state.trackStarted = true; loadTrack(); }
+    }, { rootMargin: "300px" });
+    io.observe($("#track"));
+  } else { state.trackStarted = true; loadTrack(); }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 

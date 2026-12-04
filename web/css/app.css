@@ -135,7 +135,7 @@ select, input[type="number"], input[type="time"], input[type="date"] {
 }
 .card-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
 .status:empty { display: none; }
-.status { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--clay); padding: 10px 14px; border-radius: 10px; margin-top: 12px; }
+.status { position: fixed; z-index: 20; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--clay); padding: 10px 14px; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
 .chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
   border: 1px solid var(--border); font-size: 0.85rem; font-weight: 600; background: var(--paper);
@@ -153,10 +153,15 @@ select, input[type="number"], input[type="time"], input[type="date"] {
 .check input { width: 22px; height: 22px; accent-color: var(--moss); }
 .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .result { margin-top: 8px; min-height: 2.5rem; }
+#anchor-detail { min-height: 3.2em; }
+#clear-result { min-height: 7.5rem; }
+#forecast-summary { min-height: 3.2em; }
+#reliability { min-height: 1.6em; }
+#source-chip { min-width: 12rem; justify-content: center; }
 
 /* Charts */
 .chart-figure { margin: 12px 0 0; }
-.chart { width: 100%; min-height: 240px; }
+.chart { width: 100%; aspect-ratio: 720 / 280; }
 .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
 .chart text { fill: var(--ink-muted); font-size: 11px; font-family: var(--font-body); }
 .chart .axis { stroke: var(--border); }
@@ -178,7 +183,7 @@ select, input[type="number"], input[type="time"], input[type="date"] {
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend svg { width: 14px; height: 14px; }
 .skeleton { background: linear-gradient(90deg, var(--border), var(--paper), var(--border)); background-size: 200% 100%; border-radius: 10px; animation: shimmer 1.4s infinite; }
-.skeleton-chart { height: 240px; }
+.skeleton-chart { height: 100%; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
 /* Category badge (text + shape, never colour alone) */
