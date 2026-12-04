@@ -1,0 +1,23 @@
+# Pinned to the versions verified together on Python 3.14.
+# Data and ML
+pandas==3.1.2
+numpy==2.5.5
+pyarrow==26.0.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+shap==0.54.1
+lime==0.2.0.1
+# API
+fastapi==0.165.1
+uvicorn==0.55.0
+httpx==0.29.0
+pydantic==2.14.4
+slowapi==0.1.10
+# Testing and quality
+pytest==9.2.0
+pytest-cov==7.1.0
+hypothesis==6.170.28
+ruff==0.17.6
+black==26.10.1
+mypy==2.4.1
+pip-audit==2.10.1
