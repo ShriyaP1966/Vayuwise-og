@@ -53,6 +53,11 @@ def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
 
     monkeypatch.setattr(api, "weather_forecast", weather)
     monkeypatch.setattr(api, "cpcb_observation", observation)
+
+    async def no_feed(client):  # type: ignore[no-untyped-def]
+        return {}
+
+    monkeypatch.setattr(api, "cpcb_feed", no_feed)
     monkeypatch.setattr(api, "now_ist", lambda: NOW)
     with TestClient(api.app) as c:
         yield c

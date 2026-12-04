@@ -77,9 +77,14 @@ class TTLCache:
 CACHE = TTLCache()
 
 
-async def _get(client: httpx.AsyncClient, url: str, params: dict[str, Any] | None = None) -> bytes:
+async def _get(
+    client: httpx.AsyncClient,
+    url: str,
+    params: dict[str, Any] | None = None,
+    attempts: int = 2,
+) -> bytes:
     last: Exception | None = None
-    for attempt in range(2):
+    for attempt in range(attempts):
         try:
             resp = await client.get(url, params=params, headers={"User-Agent": USER_AGENT})
             resp.raise_for_status()
@@ -248,14 +253,24 @@ def summarise_city(city: str, stations: list[Station], now: datetime) -> CityObs
 async def cpcb_observation(city: City, client: httpx.AsyncClient) -> CityObservation | None:
     """Latest CPCB city observation, or None if the feed is down or has no fresh readings."""
 
-    async def load() -> dict[str, list[Station]]:
-        return _parse_feed(await _get(client, CPCB_FEED_URL))
-
-    try:
-        feed = await CACHE.get("cpcb:feed", CPCB_TTL, load)
-    except (UpstreamError, ET.ParseError):
-        return None
+    feed = await cpcb_feed(client)
     return summarise_city(city.key, feed.get(city.key, []), now_ist())
+
+
+async def cpcb_feed(client: httpx.AsyncClient) -> dict[str, list[Station]]:
+    """Stations per city from the CPCB feed; {} when unreachable.
+
+    Failures are cached for CPCB_TTL too, so a host that cannot reach the feed pays the
+    connection timeout once per TTL rather than on every forecast.
+    """
+
+    async def load() -> dict[str, list[Station]]:
+        try:
+            return _parse_feed(await _get(client, CPCB_FEED_URL, attempts=1))
+        except (UpstreamError, ET.ParseError):
+            return {}
+
+    return await CACHE.get("cpcb:feed", CPCB_TTL, load)
 
 
 def new_client() -> httpx.AsyncClient:

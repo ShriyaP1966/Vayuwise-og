@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -57,6 +58,7 @@ from vayuwise.live import (
     CACHE,
     CityObservation,
     UpstreamError,
+    cpcb_feed,
     cpcb_observation,
     new_client,
     now_ist,
@@ -137,11 +139,16 @@ def state() -> AppState:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     model = ForecastModel.load(MODEL_DIR)
     metrics = json.loads((REPORTS / "metrics.json").read_text(encoding="utf-8"))
-    STATE["app"] = AppState(model, Explainer(model), metrics)
+    explainer = Explainer(model)
+    await run_in_threadpool(lambda: explainer.tree)  # warm-up: build SHAP explainer once
+    STATE["app"] = AppState(model, explainer, metrics)
     STATE["client"] = new_client()
+    # Prefetch the CPCB feed in the background so the first visitor does not wait on it.
+    prefetch = asyncio.create_task(cpcb_feed(STATE["client"]))
     try:
         yield
     finally:
+        prefetch.cancel()
         await STATE["client"].aclose()
 
 

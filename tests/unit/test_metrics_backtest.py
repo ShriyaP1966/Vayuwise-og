@@ -174,3 +174,21 @@ def test_probe_upstreams_reports_status() -> None:
             return await live.probe_upstreams(client)
 
     assert asyncio.run(run()) == {"open_meteo": "HTTP 429", "cpcb_feed": "ok"}
+
+
+def test_cpcb_failure_is_cached() -> None:
+    live.CACHE.clear()
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        raise httpx.ConnectTimeout("timed out", request=request)
+
+    async def run() -> None:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            for key in ("delhi", "mumbai", "pune"):
+                assert await live.cpcb_observation(CITIES[key], client) is None
+
+    asyncio.run(run())
+    assert calls["n"] == 1  # one attempt, then the failure is cached
+    live.CACHE.clear()
