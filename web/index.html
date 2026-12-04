@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vayuwise: hourly air quality forecast and clear hours</title>
+  <meta name="description" content="Hourly AQI forecasts for 9 Indian cities with calibrated uncertainty, plain-language reasons, a public track record and a plan for your day.">
+  <meta name="theme-color" content="#3E6B4F">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="#top" aria-label="Vayuwise home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <circle cx="16" cy="16" r="15" fill="#3E6B4F"/>
+          <path d="M7 13c4-3 8 3 12 0s5-2 6-1M7 19c4-3 8 3 12 0s5-2 6-1" fill="none" stroke="#F6F3EC" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Vayuwise</span>
+      </a>
+      <div class="controls">
+        <label class="control">
+          <span data-i18n="city">City</span>
+          <select id="city" name="city"></select>
+        </label>
+        <label class="control">
+          <span data-i18n="language">Language</span>
+          <select id="lang" name="lang">
+            <option value="en">English</option>
+            <option value="hi" lang="hi">हिन्दी</option>
+            <option value="mr" lang="mr">मराठी</option>
+          </select>
+        </label>
+        <button id="theme" class="icon-btn" type="button" aria-pressed="false">
+          <span data-i18n="theme.dark">Dark theme</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title"><span data-i18n="tagline">Know why the air is bad. Pick your clear hour.</span></h1>
+        <p class="lede" data-i18n="lede">Hourly air quality forecasts for the next 36 hours, how sure they are, why the model expects them, and when the air is better for you.</p>
+      </section>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+
+      <!-- Hero: next 36 hours -->
+      <section class="card hero" id="forecast" aria-labelledby="forecast-title">
+        <div class="card-head">
+          <h2 id="forecast-title" data-i18n="forecast.title">Next 36 hours</h2>
+          <div id="source-chip" class="chip" data-tier="none"></div>
+        </div>
+        <p id="anchor-detail" class="small muted"></p>
+        <form id="reading-form" class="inline-form" novalidate>
+          <label for="current-aqi" data-i18n="reading.label">Have a current AQI reading? (from CPCB or any app you trust)</label>
+          <div class="inline-row">
+            <input id="current-aqi" name="current_aqi" type="number" inputmode="numeric" min="1" max="500" step="1" aria-describedby="reading-help">
+            <button type="submit" class="btn" data-i18n="reading.use">Use reading</button>
+            <button type="button" id="reading-clear" class="btn btn-quiet" data-i18n="reading.clear">Clear</button>
+          </div>
+          <p id="reading-help" class="small muted" data-i18n="reading.help">Optional. Between 1 and 500. We never store it.</p>
+        </form>
+        <figure class="chart-figure">
+          <div id="forecast-chart" class="chart" aria-busy="true">
+            <div class="skeleton skeleton-chart"></div>
+          </div>
+          <figcaption id="forecast-summary" class="summary" aria-live="polite"></figcaption>
+        </figure>
+        <div class="legend" id="legend" aria-label="AQI categories"></div>
+        <div class="row-actions">
+          <button type="button" id="table-toggle" class="btn btn-quiet" aria-expanded="false" aria-controls="forecast-table-wrap" data-i18n="forecast.table">Show data table</button>
+          <button type="button" id="speak" class="btn btn-quiet" data-i18n="forecast.speak">Read summary aloud</button>
+        </div>
+        <div id="forecast-table-wrap" class="table-wrap" tabindex="0" role="region" aria-label="Hourly forecast table" hidden></div>
+        <p id="reliability" class="small"></p>
+      </section>
+
+      <!-- Clear Hour -->
+      <section class="card" id="clear-hour" aria-labelledby="clear-title">
+        <h2 id="clear-title" data-i18n="clear.title">Clear Hour</h2>
+        <p class="muted" data-i18n="clear.intro">The window with the lowest forecast pollution for your activity, between 5 AM and 10 PM.</p>
+        <form id="clear-form" class="grid-form">
+          <label><span data-i18n="clear.activity">Activity</span>
+            <select id="clear-activity" name="activity"></select>
+          </label>
+          <label><span data-i18n="clear.duration">Duration</span>
+            <select id="clear-duration" name="duration">
+              <option value="30">30 min</option>
+              <option value="60" selected>1 h</option>
+              <option value="90">1 h 30 min</option>
+              <option value="120">2 h</option>
+            </select>
+          </label>
+        </form>
+        <div id="clear-result" class="result" aria-live="polite"></div>
+      </section>
+
+      <!-- Why panel -->
+      <section class="card" id="why" aria-labelledby="why-title">
+        <h2 id="why-title" data-i18n="why.title">Why the model expects this</h2>
+        <form class="grid-form" id="why-form">
+          <label><span data-i18n="why.hour">Forecast hour</span>
+            <select id="why-hour" name="hour"></select>
+          </label>
+          <label class="check"><input type="checkbox" id="why-lime"> <span data-i18n="why.lime">Also show a second method (LIME)</span></label>
+        </form>
+        <div id="why-result" class="result" aria-live="polite"></div>
+        <h3 data-i18n="why.strip">How the drivers change across the forecast</h3>
+        <div id="why-strip" class="strip" tabindex="0" role="region" aria-label="Driver contributions by hour"></div>
+        <details class="how">
+          <summary data-i18n="why.how">How we know</summary>
+          <p data-i18n="why.how1">The model is a set of gradient-boosted trees trained on 2018-2021 CPCB hourly AQI and weather. For each hour we measure how much each group of inputs moved the model's forecast up or down (SHAP values), in AQI points.</p>
+          <p data-i18n="why.how2">These describe how the model used its inputs, not what physically produced the pollution. LIME is a second, independent way to describe the same model; the two can differ, and that difference is not a measure of how uncertain the forecast is.</p>
+        </details>
+      </section>
+
+      <!-- Saans Budget -->
+      <section class="card" id="budget" aria-labelledby="budget-title">
+        <h2 id="budget-title" data-i18n="budget.title">Saans Budget</h2>
+        <p class="muted" data-i18n="budget.intro">How much polluted air will your plan for the next 24 hours make you breathe? Add up to 6 activities.</p>
+        <form id="budget-form">
+          <label class="inline-label"><span data-i18n="budget.profile">Who is this for?</span>
+            <select id="budget-profile" name="profile">
+              <option value="adult" data-i18n="profile.adult">Adult</option>
+              <option value="child" data-i18n="profile.child">Child (6-10)</option>
+              <option value="elder" data-i18n="profile.elder">Older adult (61-70)</option>
+            </select>
+          </label>
+          <ol id="activities" class="activities"></ol>
+          <div class="row-actions">
+            <button type="button" id="add-activity" class="btn btn-quiet" data-i18n="budget.add">Add activity</button>
+            <button type="submit" class="btn" data-i18n="budget.calc">Calculate my budget</button>
+          </div>
+        </form>
+        <div id="budget-result" class="result" aria-live="polite"></div>
+        <details class="how">
+          <summary data-i18n="budget.assumptions">Assumptions</summary>
+          <ul id="budget-assumptions" class="small"></ul>
+        </details>
+      </section>
+
+      <!-- Advice -->
+      <section class="card" id="advice" aria-labelledby="advice-title">
+        <h2 id="advice-title" data-i18n="advice.title">Advice for you</h2>
+        <label class="inline-label"><span data-i18n="advice.profile">Profile</span>
+          <select id="advice-profile">
+            <option value="runner" data-i18n="profile.runner">Runner</option>
+            <option value="commuter" data-i18n="profile.commuter">Commuter</option>
+            <option value="child" data-i18n="profile.child">Child (6-10)</option>
+            <option value="elder" data-i18n="profile.elder">Older adult (61-70)</option>
+            <option value="asthma" data-i18n="profile.asthma">Asthma or allergies</option>
+          </select>
+        </label>
+        <div id="advice-result" class="result" aria-live="polite"></div>
+        <p class="small muted" data-i18n="advice.note">Rule-based from CPCB category descriptions. Not medical advice.</p>
+      </section>
+
+      <!-- Track record -->
+      <section class="card" id="track" aria-labelledby="track-title">
+        <h2 id="track-title" data-i18n="track.title">Track Record: forecast vs reality</h2>
+        <p class="label-banner" data-i18n="track.label">Historical backtest on 2023 data, not live results.</p>
+        <form id="track-form" class="grid-form">
+          <label><span data-i18n="track.date">Date in 2023</span>
+            <input type="date" id="track-date" min="2023-01-01" max="2023-12-30" value="2023-11-14">
+          </label>
+        </form>
+        <figure class="chart-figure">
+          <div id="track-chart" class="chart"></div>
+          <figcaption id="track-summary" class="summary" aria-live="polite"></figcaption>
+        </figure>
+        <h3 data-i18n="track.insights">Where it does well, and where it struggles</h3>
+        <ul id="track-insights"></ul>
+        <h3 data-i18n="track.decision">Does choosing the Clear Hour help?</h3>
+        <div id="track-decision"></div>
+        <h3 data-i18n="track.tables">Errors in detail</h3>
+        <div id="track-tables"></div>
+      </section>
+
+      <!-- About -->
+      <section class="card" id="about" aria-labelledby="about-title">
+        <h2 id="about-title" data-i18n="about.title">About Vayuwise</h2>
+        <p data-i18n="about.problem">People in Indian cities plan walks, runs, school drop-offs and commutes around a single AQI number. That number doesn't say when the air will be better, how sure the forecast is, or why. Vayuwise forecasts hourly air quality with calibrated uncertainty, explains the model's drivers in plain language, shows its own track record, and plans your day to minimise how much polluted air you actually breathe.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Feature map">
+          <table>
+            <caption data-i18n="about.mapcap">How each feature answers the problem</caption>
+            <thead><tr><th scope="col" data-i18n="about.question">Question</th><th scope="col" data-i18n="about.feature">Feature</th></tr></thead>
+            <tbody>
+              <tr><td data-i18n="about.q1">When will the air be better?</td><td data-i18n="about.f1">Hourly forecast and Clear Hour</td></tr>
+              <tr><td data-i18n="about.q2">How sure is the forecast?</td><td data-i18n="about.f2">Calibrated 80% band and Track Record</td></tr>
+              <tr><td data-i18n="about.q3">Why does the model expect this?</td><td data-i18n="about.f3">Why panel (SHAP, optional LIME)</td></tr>
+              <tr><td data-i18n="about.q4">How much will my day make me breathe?</td><td data-i18n="about.f4">Saans Budget and its optimiser</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small" data-i18n="about.citylevel">Forecasts are city-level (the mean of a city's CPCB stations), not for your street.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong data-i18n="footer.notmedical">Not medical advice.</strong> <span data-i18n="footer.modelled">Forecasts are model output, not CPCB measurements. Observed readings are labelled with their source and time.</span></p>
+      <ul class="sources">
+        <li>Contains data derived from CPCB via <a href="https://github.com/Vonter/india-cpcb-aqi">Vonter/india-cpcb-aqi</a> (ODbL).</li>
+        <li>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0).</li>
+        <li>Current readings: <a href="https://airquality.cpcb.gov.in/">CPCB station feed</a>.</li>
+        <li><a href="https://github.com/ShriyaP1966/Vayuwise/blob/main/MODEL_CARD.md" data-i18n="footer.modelcard">Model card</a> · <a href="https://github.com/ShriyaP1966/Vayuwise" data-i18n="footer.source">Source code</a></li>
+      </ul>
+    </div>
+  </footer>
+  <noscript><p class="wrap">Vayuwise needs JavaScript to load forecasts.</p></noscript>
+</body>
+</html>
