@@ -19,6 +19,7 @@ from typing import Annotated, Any
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
@@ -38,6 +39,7 @@ from vayuwise.budget import (
     PlanError,
     PlannedActivity,
     Profile,
+    Suggestion,
     activity_dose,
     budget_ug,
     next_best,
@@ -126,7 +128,9 @@ SECURITY_HEADERS = {
     "Referrer-Policy": "no-referrer",
     "Permissions-Policy": "geolocation=(), camera=(), microphone=(), payment=()",
     "Cross-Origin-Opener-Policy": "same-origin",
+    "X-Frame-Options": "DENY",
 }
+MAX_BODY_BYTES = 512 * 1024  # largest real request (Compare, 9 cities of weather) is far smaller
 
 
 @dataclass
@@ -185,6 +189,20 @@ if CORS_ORIGINS:
 
 
 @app.middleware("http")
+async def limit_body(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Reject oversized or unsized POST bodies before they are read."""
+    if request.method == "POST":
+        size = request.headers.get("content-length")
+        if size is None or not size.isdigit():
+            return JSONResponse({"detail": "A Content-Length header is required."}, 411)
+        if int(size) > MAX_BODY_BYTES:
+            return JSONResponse({"detail": "Request body is too large."}, 413)
+    return await call_next(request)
+
+
+@app.middleware("http")
 async def headers(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
@@ -206,6 +224,16 @@ async def upstream_error(_: Request, exc: UpstreamError) -> JSONResponse:
     return JSONResponse(
         {"detail": "Weather forecast is temporarily unavailable. Please retry."}, 503
     )
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_input(_: Request, exc: RequestValidationError) -> JSONResponse:
+    """Friendly 422: name the field and the rule, never echo the submitted value back."""
+    parts = []
+    for err in exc.errors()[:5]:
+        where = ".".join(str(x) for x in err.get("loc", ()) if x not in ("body", "query"))
+        parts.append(f"{where}: {err.get('msg', 'invalid value')}" if where else err.get("msg", ""))
+    return JSONResponse({"detail": "Invalid input. " + "; ".join(parts)}, 422)
 
 
 @app.exception_handler(Exception)
@@ -565,29 +593,26 @@ def clip_to_day(item: PlannedActivity, day_end: datetime) -> PlannedActivity:
     return replace(item, minutes=minutes, latest=latest)
 
 
-@app.post("/api/v1/plan", response_model=PlanResponse)
-@limiter.limit(RATE_LIMIT)
-async def plan(request: Request, body: PlanRequest) -> PlanResponse:
-    city = str(body.city.value)
-    res = await compute_forecast(city, body.current_aqi, body.weather)
-    times = _hour_times(res.rows)
-    air = HourlyAir(
-        times[0],
-        res.preds["p10"].to_numpy(),
-        res.preds["p50"].to_numpy(),
-        res.preds["p90"].to_numpy(),
-    )
-    # The selected calendar day, limited to future hours the forecast covers.
-    midnight = times[0].replace(hour=0) + timedelta(days=1 if body.day == "tomorrow" else 0)
-    if body.day == "today" and times[0].hour == 0:
+def _plan_window(
+    times: list[datetime], air: HourlyAir, day: str
+) -> tuple[datetime, datetime, datetime]:
+    """Midnight, start and end of the selected day, limited to future hours the forecast covers."""
+    midnight = times[0].replace(hour=0) + timedelta(days=1 if day == "tomorrow" else 0)
+    if day == "today" and times[0].hour == 0:
         midnight -= timedelta(days=1)
     window_start = max(midnight, air.start)
     window_end = min(midnight + timedelta(days=1), air.end)
     if window_end - window_start < timedelta(hours=1):
         raise HTTPException(422, "The forecast does not cover that day yet.")
-    minutes = int((window_end - window_start).total_seconds() // 60)
+    return midnight, window_start, window_end
+
+
+def _plan_items(
+    activities: list[ActivityIn], midnight: datetime, window_start: datetime, window_end: datetime
+) -> list[PlannedActivity]:
+    """Convert requested activities, rejecting starts outside the window and clipping to it."""
     items = []
-    for a in body.activities:
+    for a in activities:
         item = to_planned(a, midnight)
         if item.start < window_start or item.start >= window_end:
             raise HTTPException(422, "An activity starts outside the hours still ahead that day.")
@@ -598,21 +623,50 @@ async def plan(request: Request, body: PlanRequest) -> PlanResponse:
             latest = min(item.latest or last, last)
             item = replace(item, earliest=earliest, latest=latest)
         items.append(item)
+    return items
+
+
+def _alternatives(
+    after_items: list[PlannedActivity],
+    sugg: list[Suggestion],
+    air: HourlyAir,
+    profile: Profile,
+) -> list[tuple[int, PlannedActivity, float, tuple[datetime, float]]]:
+    """Next-best start for each movable activity the optimiser left in place."""
+    conc = {k: air.minute_pm25(k) for k in ("p10", "p50", "p90")}
+    out = []
+    for i, item in enumerate(after_items):
+        if not item.movable or any(s.index == i for s in sugg):
+            continue
+        alt = next_best(i, after_items, air, profile)
+        if alt is not None:
+            out.append((i, item, activity_dose(item, air, profile, conc).mid, alt))
+    return out
+
+
+@app.post("/api/v1/plan", response_model=PlanResponse)
+@limiter.limit(RATE_LIMIT)
+async def plan(request: Request, body: PlanRequest) -> PlanResponse:
+    """Dose of a day's activities against a clean-air budget, with better start times."""
+    city = str(body.city.value)
+    res = await compute_forecast(city, body.current_aqi, body.weather)
+    times = _hour_times(res.rows)
+    air = HourlyAir(
+        times[0],
+        res.preds["p10"].to_numpy(),
+        res.preds["p50"].to_numpy(),
+        res.preds["p90"].to_numpy(),
+    )
+    midnight, window_start, window_end = _plan_window(times, air, body.day)
+    minutes = int((window_end - window_start).total_seconds() // 60)
+    items = _plan_items(body.activities, midnight, window_start, window_end)
     profile: Profile = body.profile
     ref = budget_ug(profile) * minutes / DAY_MINUTES
     try:
         before = plan_dose(items, air, profile, window_start, minutes)
         after_items, sugg = optimise(items, air, profile)
         after = plan_dose(after_items, air, profile, window_start, minutes)
-        conc = {k: air.minute_pm25(k) for k in ("p10", "p50", "p90")}
-        alternatives = []
-        for i, item in enumerate(after_items):
-            if not item.movable or any(s.index == i for s in sugg):
-                continue
-            alt = next_best(i, after_items, air, profile)
-            if alt is not None:
-                current = activity_dose(item, air, profile, conc).mid
-                alternatives.append((i, item, current, alt))
+        alternatives = _alternatives(after_items, sugg, air, profile)
     except PlanError as exc:
         raise HTTPException(422, str(exc)) from exc
 

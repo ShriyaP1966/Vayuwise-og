@@ -26,7 +26,7 @@ class CityKey(StrEnum):
     AHMEDABAD = "ahmedabad"
 
 
-AqiValue = Annotated[float, Field(ge=1, le=500)]
+AqiValue = Annotated[float, Field(ge=1, le=500, strict=True)]  # no bool or string coercion
 HHMM = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
 
