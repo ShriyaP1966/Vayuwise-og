@@ -18,6 +18,7 @@
 | Open-Meteo Historical (ERA5 reanalysis), hourly, IST | Training weather | CC BY 4.0 |
 | Open-Meteo Forecast | Serving weather (fetched by the visitor's browser; server fetch as fallback) | CC BY 4.0 |
 | CPCB station RSS feed | Current reading at serving time when reachable | CPCB public feed |
+| Open-Meteo Air Quality (CAMS) | Evaluated as a modelled current reading; failed validation in all 9 cities, not used (`reports/tier2_validation.json`) | CC BY 4.0 |
 
 Hours with an observed city AQI, 2018-2023 (of 52,584 per city): Ahmedabad 51,178; Bengaluru
 52,421; Chennai 52,327; Delhi 52,456; Hyderabad 52,414; Kolkata 49,659 (68.5% in 2018); Lucknow

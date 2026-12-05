@@ -161,11 +161,12 @@ and has Hypothesis round-trip tests.
 | Tier | Status on the live site |
 |---|---|
 | 1. CPCB station feed (`airquality.cpcb.gov.in` RSS) | Works key-less and covers all 9 cities from India, but **times out from the hosting provider** (Render, Singapore). The deployed app falls back automatically; with a host in India it shows the mean of fresh stations, the nearest station, its distance, the observation time and "observed station reading, not your doorstep". |
-| 2. Modelled estimate (Open-Meteo Air Quality / CAMS) | **Not built.** It needs the validation in PLAN.md (bias correction on 2022, correlation ≥ 0.6 on 2023) before it could be shown. |
+| 2. Modelled estimate (Open-Meteo Air Quality / CAMS) | **Validated and disabled in every city.** `scripts/validate_tier2.py` builds an approximate AQI from CAMS pollutants, fits a per-city correction on Aug-Dec 2022 and tests on 2023 ([reports/tier2_validation.json](reports/tier2_validation.json)). Correlation with CPCB was 0.25-0.71; only Mumbai (0.65) and Kolkata (0.71) reached 0.6, and neither passed the other checks: Mumbai's corrected estimate was worse than the seasonal average (MAE 34.3 vs 31.2), and forecasts started from Kolkata's kept only 63% band coverage. |
 | 3. Your reading, or none | Enter an AQI from CPCB or any app you trust (not stored). With no reading, the forecast uses weather, season and time only, and only where that situation was validated (≥ 70% coverage in 2023). A typical value is never shown as if it were the current AQI. |
 
-**Live forecast-vs-reality logging (Phase B) is not built**; the Track Record page says so. The
-intended schema: `city, created_at, target_time, p10, p50, p90, anchor_tier, anchor_source,
+**Live forecast-vs-reality logging (Phase B) is not built**; the Track Record page says so. It
+needs Tier 1 observations to reconcile against, and the CPCB feed is unreachable from the host, so
+logged forecasts could not be scored yet. The intended schema: `city, created_at, target_time, p10, p50, p90, anchor_tier, anchor_source,
 model_version`, reconciled later against Tier 1 observations, in an external database.
 
 ## Engineering
