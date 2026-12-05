@@ -1,7 +1,27 @@
-# Vayuwise build status (updated 5 Dec 2026, ~14:50 IST: build complete)
+# Vayuwise build status (updated 5 Dec 2026, ~16:50 IST: UI v2 live)
 
 **Live URL: https://vayuwise.onrender.com** (deployed, verified). Deadline: submission Sat 5 Dec 2026,
 8:00 PM IST with a live URL; a working deploy was required by 4:00 PM IST and already exists.
+
+## UI v2 (5 Dec 2026 afternoon)
+
+- Known-good state tagged `v1-stable` (b8fd733); work done on branch `ui-v2`, merged to `main`.
+- Tabbed site: Home (live preview), Forecast, Why, Saans Budget, Compare, Track Record, Health Guide,
+  About, plus FAQ, Help and Contact, Privacy, Terms; wide 12-column layout; labelled header
+  controls; mobile menu; multi-column footer with resources and disclaimer.
+- Fixes: read-aloud stop/pause/cancel; every string in Hindi and Marathi (Track Record insights now
+  keys + parameters); Why strip rebuilt (no clipped labels); "How we know" and "Assumptions" filled;
+  Saans Budget Today/Tomorrow with future hours only, next-best alternative and an unusual-reading
+  note; chart legend replaces on-plot labels.
+- New: `/api/v1/compare` (all 9 cities, one request), calibration and error-by-horizon charts, CSV
+  download, last-updated line.
+- Verified on the live URL: 20/20 Playwright + axe tests (every tab, three languages, read-aloud
+  stop, mobile, offline); Lighthouse live Home 97/100/100/100; Forecast tab 93/100/100/100 locally
+  (live hash URL could not be traced by Lighthouse).
+- **Open decision for Shriya:** the GitHub repository is private, so the model card, source code and
+  issues links on the site return 404 for visitors. Make it public (GitHub → Settings → General →
+  Danger Zone → Change visibility) if judges should see the code; the links then work as written.
+- Not done: PWA install prompt (optional extra).
 
 ## Done (by PLAN.md section)
 

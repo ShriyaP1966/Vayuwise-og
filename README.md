@@ -23,12 +23,21 @@ Not medical advice. Forecasts are model output, not CPCB measurements.
 | How much will my day make me breathe? | **Saans Budget** (signature feature) | Turns up to 6 activities into a PM2.5-equivalent dose, compares it with a clean-air day, and suggests better start times |
 | What should I do? | **Advice by profile** | Runner, commuter, child, older adult, asthma: rule-based from CPCB's category health statements |
 
-Also: English, Hindi and Marathi; read-aloud; light and dark themes; offline fallback to the last
-saved forecast; `.ics` calendar export and a share card (both generated in the browser).
+The site has tabs for **Home, Forecast, Why, Saans Budget, Compare** (all 9 cities from one
+request), **Track Record, Health Guide** and **About**, plus FAQ, Help and Contact, Privacy and Terms.
+Also: English, Hindi and Marathi; read-aloud you can pause and stop; light and dark themes;
+offline fallback to the last saved forecast; CSV download; `.ics` calendar export and a share card
+(both generated in the browser). The city, language, theme and a typed reading carry across tabs;
+the reading lives only in memory and the URL and is never stored.
 
-| Mobile | Why panel | Track Record |
+**Translations are drafts.** The Hindi and Marathi text was written for this project and has not yet
+been reviewed by native speakers.
+
+| Home | Why | Saans Budget |
 |---|---|---|
-| ![Mobile view](docs/screenshots/mobile.png) | ![Why panel](docs/screenshots/why.png) | ![Track record](docs/screenshots/track.png) |
+| ![Home with live preview](docs/screenshots/home.png) | ![Why panel](docs/screenshots/why.png) | ![Saans Budget result](docs/screenshots/budget.png) |
+| **Compare** | **Track Record** | **Mobile (Hindi)** |
+| ![Compare cities](docs/screenshots/compare.png) | ![Track record](docs/screenshots/track.png) | ![Mobile view in Hindi](docs/screenshots/mobile.png) |
 
 ## Results (2023 held-out test, real runs)
 
@@ -176,19 +185,25 @@ model_version`, reconciled later against Tier 1 observations, in an external dat
   only, fixed upstream hosts (no user-supplied URLs), timeouts and retries, safe error messages,
   no accounts, no tracking (FastAPI's built-in telemetry is switched off), non-root Docker,
   `pip-audit` in CI.
-- **Testing:** 114 unit and API tests (AQI maths, dose, optimiser, features, leakage, conformal
-  coverage, i18n wording, API contracts with upstreams mocked), Hypothesis property tests,
-  92% coverage (training script excluded), and 14 Playwright + axe end-to-end tests (zero
-  violations, light and dark; all 9 cities; language switch; offline fallback) that pass against the
-  built container in CI and against the live URL.
+- **Testing:** 125 unit and API tests (AQI maths, dose, optimiser, features, leakage, conformal
+  coverage, i18n wording, locale parity and placeholders, API contracts with upstreams mocked),
+  Hypothesis property tests, 92% coverage (training script excluded), and 20 Playwright + axe
+  end-to-end tests: every tab and footer page with zero axe violations in English, Hindi and
+  Marathi (and dark theme), a scan for leftover English in Hindi and Marathi pages, read-aloud
+  stop, routing, mobile menu, no horizontal scroll at 360 px, all 9 cities and the offline fallback.
+  They pass against the built container in CI and against the live URL. `scripts/check_links.py`
+  checks every internal route and external link.
 - **Accessibility:** landmarks, one `h1`, skip link, labelled controls, visible focus, keyboard
   use, `aria-live` results, text summary and data table for every chart, category = colour + text +
   shape, `prefers-reduced-motion`, 44 px targets, language switching sets `lang`.
-- **Performance:** about 38 KB of JS (12 KB gzipped), no framework, self-hosted fonts, gzip, cached
-  upstream calls, models and SHAP explainer loaded once. Lighthouse (mobile) on the live URL:
-  performance 94, accessibility 100, best practices 100, SEO 100. Live latency: first forecast for a
-  city 0.4-0.5 s, cached 0.2-0.3 s, explain about 2.5 s; locally p95 under 420 ms (forecast) and
-  810 ms (explain) at 10-20 concurrent requests ([reports/loadtest.md](reports/loadtest.md)).
+- **Performance:** about 56 KB of JS (17 KB gzipped), no framework, self-hosted fonts, gzip, cached
+  upstream calls, models and SHAP explainer loaded once, no layout shift (pages render before data
+  arrives into reserved space). Lighthouse 13.7 (mobile): live Home page 97 performance, 100
+  accessibility, 100 best practices, 100 SEO; the Forecast tab measured 93 / 100 / 100 / 100 against
+  the same build locally (Lighthouse could not record a trace for the live hash URL, error
+  NO_NAVSTART). Live latency: first forecast for a city 0.4-0.5 s, cached 0.2-0.3 s, explain about
+  2.5 s; locally p95 under 420 ms (forecast) and 810 ms (explain) at 10-20 concurrent requests
+  ([reports/loadtest.md](reports/loadtest.md)).
 
 ## Run it
 
