@@ -1,0 +1,1610 @@
+{
+  "model_version": "1.0.0",
+  "trained_at": "2026-12-04T20:35:18Z",
+  "test_period": "2023-01-01 to 2023-12-31 (origins), IST",
+  "nominal_coverage": 0.8,
+  "rows": {
+    "train": 1849467,
+    "calib": 465921,
+    "test": 468055
+  },
+  "notes": [
+    "Point forecast = calibrated median (q50) of the LightGBM quantile model.",
+    "Scenario 'full'/'single' rows are evaluated only where a real anchor existed.",
+    "Random forest baseline trained on a 300k-row subsample of the training rows.",
+    "Persistence = AQI at the origin; climatology = 2018-2021 city-month-hour mean."
+  ],
+  "scenarios": {
+    "full": {
+      "overall": {
+        "n": 467909,
+        "model": {
+          "mae": 22.0,
+          "rmse": 33.72,
+          "r2": 0.784
+        },
+        "random_forest": {
+          "mae": 23.96,
+          "rmse": 35.73,
+          "r2": 0.758
+        },
+        "persistence": {
+          "mae": 28.41,
+          "rmse": 44.6,
+          "r2": 0.622
+        },
+        "climatology": {
+          "mae": 37.36,
+          "rmse": 53.21,
+          "r2": 0.462
+        },
+        "interval": {
+          "coverage": 0.81,
+          "mean_width": 74.5
+        }
+      },
+      "pinball": {
+        "q10": 4.46,
+        "q50": 11.0,
+        "q90": 5.98
+      },
+      "raw_quantile_interval": {
+        "coverage": 0.793,
+        "mean_width": 72.6
+      },
+      "by_horizon_band": {
+        "1-6": {
+          "n": 78153,
+          "model": {
+            "mae": 17.46,
+            "rmse": 26.77,
+            "r2": 0.866
+          },
+          "random_forest": {
+            "mae": 19.99,
+            "rmse": 29.92,
+            "r2": 0.832
+          },
+          "persistence": {
+            "mae": 21.64,
+            "rmse": 36.05,
+            "r2": 0.757
+          },
+          "climatology": {
+            "mae": 37.62,
+            "rmse": 53.47,
+            "r2": 0.464
+          },
+          "interval": {
+            "coverage": 0.817,
+            "mean_width": 62.5
+          }
+        },
+        "7-12": {
+          "n": 78041,
+          "model": {
+            "mae": 21.52,
+            "rmse": 32.74,
+            "r2": 0.798
+          },
+          "random_forest": {
+            "mae": 23.23,
+            "rmse": 34.49,
+            "r2": 0.775
+          },
+          "persistence": {
+            "mae": 29.83,
+            "rmse": 45.81,
+            "r2": 0.604
+          },
+          "climatology": {
+            "mae": 37.41,
+            "rmse": 53.3,
+            "r2": 0.464
+          },
+          "interval": {
+            "coverage": 0.81,
+            "mean_width": 72.7
+          }
+        },
+        "13-24": {
+          "n": 155967,
+          "model": {
+            "mae": 22.29,
+            "rmse": 34.16,
+            "r2": 0.774
+          },
+          "random_forest": {
+            "mae": 24.1,
+            "rmse": 35.94,
+            "r2": 0.75
+          },
+          "persistence": {
+            "mae": 27.43,
+            "rmse": 42.66,
+            "r2": 0.648
+          },
+          "climatology": {
+            "mae": 37.09,
+            "rmse": 52.9,
+            "r2": 0.459
+          },
+          "interval": {
+            "coverage": 0.81,
+            "mean_width": 74.9
+          }
+        },
+        "25-36": {
+          "n": 155748,
+          "model": {
+            "mae": 24.22,
+            "rmse": 36.76,
+            "r2": 0.745
+          },
+          "random_forest": {
+            "mae": 26.19,
+            "rmse": 38.67,
+            "r2": 0.718
+          },
+          "persistence": {
+            "mae": 32.07,
+            "rmse": 49.5,
+            "r2": 0.538
+          },
+          "climatology": {
+            "mae": 37.49,
+            "rmse": 53.36,
+            "r2": 0.463
+          },
+          "interval": {
+            "coverage": 0.807,
+            "mean_width": 81.1
+          }
+        }
+      },
+      "by_city": {
+        "delhi": {
+          "n": 52302,
+          "model": {
+            "mae": 35.19,
+            "rmse": 50.42,
+            "r2": 0.808
+          },
+          "random_forest": {
+            "mae": 38.63,
+            "rmse": 53.18,
+            "r2": 0.787
+          },
+          "persistence": {
+            "mae": 55.39,
+            "rmse": 78.24,
+            "r2": 0.538
+          },
+          "climatology": {
+            "mae": 52.73,
+            "rmse": 67.42,
+            "r2": 0.657
+          },
+          "interval": {
+            "coverage": 0.784,
+            "mean_width": 110.6
+          }
+        },
+        "mumbai": {
+          "n": 52320,
+          "model": {
+            "mae": 18.09,
+            "rmse": 26.83,
+            "r2": 0.807
+          },
+          "random_forest": {
+            "mae": 19.6,
+            "rmse": 28.86,
+            "r2": 0.777
+          },
+          "persistence": {
+            "mae": 21.82,
+            "rmse": 32.08,
+            "r2": 0.725
+          },
+          "climatology": {
+            "mae": 31.12,
+            "rmse": 43.69,
+            "r2": 0.489
+          },
+          "interval": {
+            "coverage": 0.824,
+            "mean_width": 60.1
+          }
+        },
+        "pune": {
+          "n": 49637,
+          "model": {
+            "mae": 25.68,
+            "rmse": 37.62,
+            "r2": 0.335
+          },
+          "random_forest": {
+            "mae": 24.0,
+            "rmse": 34.4,
+            "r2": 0.444
+          },
+          "persistence": {
+            "mae": 28.81,
+            "rmse": 42.37,
+            "r2": 0.156
+          },
+          "climatology": {
+            "mae": 36.68,
+            "rmse": 47.98,
+            "r2": -0.082
+          },
+          "interval": {
+            "coverage": 0.746,
+            "mean_width": 72.0
+          }
+        },
+        "bengaluru": {
+          "n": 52302,
+          "model": {
+            "mae": 12.76,
+            "rmse": 18.74,
+            "r2": 0.542
+          },
+          "random_forest": {
+            "mae": 13.35,
+            "rmse": 19.16,
+            "r2": 0.521
+          },
+          "persistence": {
+            "mae": 17.25,
+            "rmse": 24.07,
+            "r2": 0.244
+          },
+          "climatology": {
+            "mae": 17.75,
+            "rmse": 24.13,
+            "r2": 0.24
+          },
+          "interval": {
+            "coverage": 0.791,
+            "mean_width": 39.0
+          }
+        },
+        "hyderabad": {
+          "n": 52302,
+          "model": {
+            "mae": 13.03,
+            "rmse": 17.47,
+            "r2": 0.425
+          },
+          "random_forest": {
+            "mae": 13.54,
+            "rmse": 17.97,
+            "r2": 0.391
+          },
+          "persistence": {
+            "mae": 13.54,
+            "rmse": 18.27,
+            "r2": 0.371
+          },
+          "climatology": {
+            "mae": 20.71,
+            "rmse": 27.61,
+            "r2": -0.437
+          },
+          "interval": {
+            "coverage": 0.834,
+            "mean_width": 46.7
+          }
+        },
+        "chennai": {
+          "n": 52146,
+          "model": {
+            "mae": 15.65,
+            "rmse": 24.19,
+            "r2": 0.49
+          },
+          "random_forest": {
+            "mae": 16.74,
+            "rmse": 25.07,
+            "r2": 0.452
+          },
+          "persistence": {
+            "mae": 22.52,
+            "rmse": 33.61,
+            "r2": 0.015
+          },
+          "climatology": {
+            "mae": 21.8,
+            "rmse": 30.64,
+            "r2": 0.182
+          },
+          "interval": {
+            "coverage": 0.875,
+            "mean_width": 63.3
+          }
+        },
+        "kolkata": {
+          "n": 52302,
+          "model": {
+            "mae": 21.95,
+            "rmse": 32.93,
+            "r2": 0.798
+          },
+          "random_forest": {
+            "mae": 25.62,
+            "rmse": 37.52,
+            "r2": 0.738
+          },
+          "persistence": {
+            "mae": 29.65,
+            "rmse": 46.3,
+            "r2": 0.602
+          },
+          "climatology": {
+            "mae": 42.61,
+            "rmse": 60.77,
+            "r2": 0.313
+          },
+          "interval": {
+            "coverage": 0.8,
+            "mean_width": 73.4
+          }
+        },
+        "lucknow": {
+          "n": 52302,
+          "model": {
+            "mae": 34.73,
+            "rmse": 48.43,
+            "r2": 0.544
+          },
+          "random_forest": {
+            "mae": 39.13,
+            "rmse": 52.86,
+            "r2": 0.457
+          },
+          "persistence": {
+            "mae": 37.96,
+            "rmse": 54.43,
+            "r2": 0.424
+          },
+          "climatology": {
+            "mae": 71.79,
+            "rmse": 90.28,
+            "r2": -0.584
+          },
+          "interval": {
+            "coverage": 0.744,
+            "mean_width": 106.7
+          }
+        },
+        "ahmedabad": {
+          "n": 52296,
+          "model": {
+            "mae": 21.07,
+            "rmse": 30.0,
+            "r2": 0.603
+          },
+          "random_forest": {
+            "mae": 25.05,
+            "rmse": 33.4,
+            "r2": 0.508
+          },
+          "persistence": {
+            "mae": 28.73,
+            "rmse": 42.39,
+            "r2": 0.207
+          },
+          "climatology": {
+            "mae": 40.98,
+            "rmse": 50.69,
+            "r2": -0.133
+          },
+          "interval": {
+            "coverage": 0.889,
+            "mean_width": 98.9
+          }
+        }
+      },
+      "by_category": {
+        "good": {
+          "n": 40588,
+          "model": {
+            "mae": 10.79,
+            "rmse": 16.31,
+            "r2": -5.18
+          },
+          "random_forest": {
+            "mae": 14.39,
+            "rmse": 21.61,
+            "r2": -9.851
+          },
+          "persistence": {
+            "mae": 14.07,
+            "rmse": 21.95,
+            "r2": -10.197
+          },
+          "climatology": {
+            "mae": 30.95,
+            "rmse": 46.51,
+            "r2": -49.275
+          },
+          "interval": {
+            "coverage": 0.723,
+            "mean_width": 34.8
+          }
+        },
+        "satisfactory": {
+          "n": 219690,
+          "model": {
+            "mae": 13.59,
+            "rmse": 21.49,
+            "r2": -1.407
+          },
+          "random_forest": {
+            "mae": 16.56,
+            "rmse": 25.97,
+            "r2": -2.514
+          },
+          "persistence": {
+            "mae": 16.95,
+            "rmse": 26.63,
+            "r2": -2.695
+          },
+          "climatology": {
+            "mae": 27.48,
+            "rmse": 42.82,
+            "r2": -8.555
+          },
+          "interval": {
+            "coverage": 0.856,
+            "mean_width": 54.0
+          }
+        },
+        "moderate": {
+          "n": 154669,
+          "model": {
+            "mae": 29.2,
+            "rmse": 39.12,
+            "r2": -1.037
+          },
+          "random_forest": {
+            "mae": 29.97,
+            "rmse": 40.2,
+            "r2": -1.151
+          },
+          "persistence": {
+            "mae": 33.35,
+            "rmse": 45.26,
+            "r2": -1.726
+          },
+          "climatology": {
+            "mae": 44.48,
+            "rmse": 58.31,
+            "r2": -3.525
+          },
+          "interval": {
+            "coverage": 0.783,
+            "mean_width": 94.6
+          }
+        },
+        "poor": {
+          "n": 36319,
+          "model": {
+            "mae": 43.85,
+            "rmse": 55.39,
+            "r2": -2.968
+          },
+          "random_forest": {
+            "mae": 41.76,
+            "rmse": 52.43,
+            "r2": -2.554
+          },
+          "persistence": {
+            "mae": 68.34,
+            "rmse": 82.34,
+            "r2": -7.767
+          },
+          "climatology": {
+            "mae": 60.97,
+            "rmse": 72.41,
+            "r2": -5.781
+          },
+          "interval": {
+            "coverage": 0.783,
+            "mean_width": 133.6
+          }
+        },
+        "very_poor": {
+          "n": 12607,
+          "model": {
+            "mae": 44.62,
+            "rmse": 62.33,
+            "r2": -3.583
+          },
+          "random_forest": {
+            "mae": 48.31,
+            "rmse": 64.53,
+            "r2": -3.911
+          },
+          "persistence": {
+            "mae": 83.64,
+            "rmse": 107.28,
+            "r2": -12.574
+          },
+          "climatology": {
+            "mae": 57.83,
+            "rmse": 76.6,
+            "r2": -5.921
+          },
+          "interval": {
+            "coverage": 0.76,
+            "mean_width": 130.7
+          }
+        },
+        "severe": {
+          "n": 4036,
+          "model": {
+            "mae": 48.75,
+            "rmse": 75.03,
+            "r2": -9.783
+          },
+          "random_forest": {
+            "mae": 57.02,
+            "rmse": 83.02,
+            "r2": -12.202
+          },
+          "persistence": {
+            "mae": 74.65,
+            "rmse": 108.25,
+            "r2": -21.446
+          },
+          "climatology": {
+            "mae": 90.38,
+            "rmse": 104.49,
+            "r2": -19.916
+          },
+          "interval": {
+            "coverage": 0.65,
+            "mean_width": 113.2
+          }
+        }
+      }
+    },
+    "single": {
+      "overall": {
+        "n": 467909,
+        "model": {
+          "mae": 25.1,
+          "rmse": 37.74,
+          "r2": 0.729
+        },
+        "random_forest": {
+          "mae": 27.32,
+          "rmse": 39.98,
+          "r2": 0.696
+        },
+        "persistence": {
+          "mae": 28.41,
+          "rmse": 44.6,
+          "r2": 0.622
+        },
+        "climatology": {
+          "mae": 37.36,
+          "rmse": 53.21,
+          "r2": 0.462
+        },
+        "interval": {
+          "coverage": 0.804,
+          "mean_width": 84.3
+        }
+      },
+      "pinball": {
+        "q10": 4.98,
+        "q50": 12.55,
+        "q90": 6.87
+      },
+      "raw_quantile_interval": {
+        "coverage": 0.78,
+        "mean_width": 81.3
+      },
+      "by_horizon_band": {
+        "1-6": {
+          "n": 78153,
+          "model": {
+            "mae": 21.06,
+            "rmse": 31.79,
+            "r2": 0.811
+          },
+          "random_forest": {
+            "mae": 23.86,
+            "rmse": 35.06,
+            "r2": 0.77
+          },
+          "persistence": {
+            "mae": 21.64,
+            "rmse": 36.05,
+            "r2": 0.757
+          },
+          "climatology": {
+            "mae": 37.62,
+            "rmse": 53.47,
+            "r2": 0.464
+          },
+          "interval": {
+            "coverage": 0.81,
+            "mean_width": 74.8
+          }
+        },
+        "7-12": {
+          "n": 78041,
+          "model": {
+            "mae": 25.27,
+            "rmse": 37.7,
+            "r2": 0.732
+          },
+          "random_forest": {
+            "mae": 27.34,
+            "rmse": 39.82,
+            "r2": 0.701
+          },
+          "persistence": {
+            "mae": 29.83,
+            "rmse": 45.81,
+            "r2": 0.604
+          },
+          "climatology": {
+            "mae": 37.41,
+            "rmse": 53.3,
+            "r2": 0.464
+          },
+          "interval": {
+            "coverage": 0.803,
+            "mean_width": 84.0
+          }
+        },
+        "13-24": {
+          "n": 155967,
+          "model": {
+            "mae": 25.35,
+            "rmse": 38.15,
+            "r2": 0.718
+          },
+          "random_forest": {
+            "mae": 27.5,
+            "rmse": 40.27,
+            "r2": 0.686
+          },
+          "persistence": {
+            "mae": 27.43,
+            "rmse": 42.66,
+            "r2": 0.648
+          },
+          "climatology": {
+            "mae": 37.09,
+            "rmse": 52.9,
+            "r2": 0.459
+          },
+          "interval": {
+            "coverage": 0.802,
+            "mean_width": 84.5
+          }
+        },
+        "25-36": {
+          "n": 155748,
+          "model": {
+            "mae": 26.78,
+            "rmse": 40.04,
+            "r2": 0.698
+          },
+          "random_forest": {
+            "mae": 28.87,
+            "rmse": 42.03,
+            "r2": 0.667
+          },
+          "persistence": {
+            "mae": 32.07,
+            "rmse": 49.5,
+            "r2": 0.538
+          },
+          "climatology": {
+            "mae": 37.49,
+            "rmse": 53.36,
+            "r2": 0.463
+          },
+          "interval": {
+            "coverage": 0.801,
+            "mean_width": 89.0
+          }
+        }
+      },
+      "by_city": {
+        "delhi": {
+          "n": 52302,
+          "model": {
+            "mae": 36.61,
+            "rmse": 51.19,
+            "r2": 0.802
+          },
+          "random_forest": {
+            "mae": 39.27,
+            "rmse": 53.76,
+            "r2": 0.782
+          },
+          "persistence": {
+            "mae": 55.39,
+            "rmse": 78.24,
+            "r2": 0.538
+          },
+          "climatology": {
+            "mae": 52.73,
+            "rmse": 67.42,
+            "r2": 0.657
+          },
+          "interval": {
+            "coverage": 0.813,
+            "mean_width": 124.2
+          }
+        },
+        "mumbai": {
+          "n": 52320,
+          "model": {
+            "mae": 20.86,
+            "rmse": 30.38,
+            "r2": 0.753
+          },
+          "random_forest": {
+            "mae": 21.62,
+            "rmse": 31.5,
+            "r2": 0.735
+          },
+          "persistence": {
+            "mae": 21.82,
+            "rmse": 32.08,
+            "r2": 0.725
+          },
+          "climatology": {
+            "mae": 31.12,
+            "rmse": 43.69,
+            "r2": 0.489
+          },
+          "interval": {
+            "coverage": 0.808,
+            "mean_width": 65.8
+          }
+        },
+        "pune": {
+          "n": 49637,
+          "model": {
+            "mae": 29.96,
+            "rmse": 41.4,
+            "r2": 0.194
+          },
+          "random_forest": {
+            "mae": 27.81,
+            "rmse": 38.38,
+            "r2": 0.308
+          },
+          "persistence": {
+            "mae": 28.81,
+            "rmse": 42.37,
+            "r2": 0.156
+          },
+          "climatology": {
+            "mae": 36.68,
+            "rmse": 47.98,
+            "r2": -0.082
+          },
+          "interval": {
+            "coverage": 0.682,
+            "mean_width": 75.5
+          }
+        },
+        "bengaluru": {
+          "n": 52302,
+          "model": {
+            "mae": 13.24,
+            "rmse": 19.54,
+            "r2": 0.501
+          },
+          "random_forest": {
+            "mae": 14.06,
+            "rmse": 19.76,
+            "r2": 0.49
+          },
+          "persistence": {
+            "mae": 17.25,
+            "rmse": 24.07,
+            "r2": 0.244
+          },
+          "climatology": {
+            "mae": 17.75,
+            "rmse": 24.13,
+            "r2": 0.24
+          },
+          "interval": {
+            "coverage": 0.809,
+            "mean_width": 42.4
+          }
+        },
+        "hyderabad": {
+          "n": 52302,
+          "model": {
+            "mae": 15.34,
+            "rmse": 20.32,
+            "r2": 0.222
+          },
+          "random_forest": {
+            "mae": 16.41,
+            "rmse": 21.6,
+            "r2": 0.121
+          },
+          "persistence": {
+            "mae": 13.54,
+            "rmse": 18.27,
+            "r2": 0.371
+          },
+          "climatology": {
+            "mae": 20.71,
+            "rmse": 27.61,
+            "r2": -0.437
+          },
+          "interval": {
+            "coverage": 0.822,
+            "mean_width": 49.8
+          }
+        },
+        "chennai": {
+          "n": 52146,
+          "model": {
+            "mae": 16.52,
+            "rmse": 25.35,
+            "r2": 0.44
+          },
+          "random_forest": {
+            "mae": 17.57,
+            "rmse": 25.69,
+            "r2": 0.425
+          },
+          "persistence": {
+            "mae": 22.52,
+            "rmse": 33.61,
+            "r2": 0.015
+          },
+          "climatology": {
+            "mae": 21.8,
+            "rmse": 30.64,
+            "r2": 0.182
+          },
+          "interval": {
+            "coverage": 0.89,
+            "mean_width": 68.0
+          }
+        },
+        "kolkata": {
+          "n": 52302,
+          "model": {
+            "mae": 24.33,
+            "rmse": 36.69,
+            "r2": 0.75
+          },
+          "random_forest": {
+            "mae": 28.67,
+            "rmse": 41.61,
+            "r2": 0.678
+          },
+          "persistence": {
+            "mae": 29.65,
+            "rmse": 46.3,
+            "r2": 0.602
+          },
+          "climatology": {
+            "mae": 42.61,
+            "rmse": 60.77,
+            "r2": 0.313
+          },
+          "interval": {
+            "coverage": 0.82,
+            "mean_width": 85.5
+          }
+        },
+        "lucknow": {
+          "n": 52302,
+          "model": {
+            "mae": 44.95,
+            "rmse": 60.59,
+            "r2": 0.287
+          },
+          "random_forest": {
+            "mae": 49.07,
+            "rmse": 64.25,
+            "r2": 0.198
+          },
+          "persistence": {
+            "mae": 37.96,
+            "rmse": 54.43,
+            "r2": 0.424
+          },
+          "climatology": {
+            "mae": 71.79,
+            "rmse": 90.28,
+            "r2": -0.584
+          },
+          "interval": {
+            "coverage": 0.697,
+            "mean_width": 127.5
+          }
+        },
+        "ahmedabad": {
+          "n": 52296,
+          "model": {
+            "mae": 24.28,
+            "rmse": 33.5,
+            "r2": 0.505
+          },
+          "random_forest": {
+            "mae": 31.42,
+            "rmse": 40.53,
+            "r2": 0.275
+          },
+          "persistence": {
+            "mae": 28.73,
+            "rmse": 42.39,
+            "r2": 0.207
+          },
+          "climatology": {
+            "mae": 40.98,
+            "rmse": 50.69,
+            "r2": -0.133
+          },
+          "interval": {
+            "coverage": 0.884,
+            "mean_width": 119.4
+          }
+        }
+      },
+      "by_category": {
+        "good": {
+          "n": 40588,
+          "model": {
+            "mae": 12.4,
+            "rmse": 18.83,
+            "r2": -7.241
+          },
+          "random_forest": {
+            "mae": 17.51,
+            "rmse": 25.24,
+            "r2": -13.812
+          },
+          "persistence": {
+            "mae": 14.07,
+            "rmse": 21.95,
+            "r2": -10.197
+          },
+          "climatology": {
+            "mae": 30.95,
+            "rmse": 46.51,
+            "r2": -49.275
+          },
+          "interval": {
+            "coverage": 0.736,
+            "mean_width": 42.3
+          }
+        },
+        "satisfactory": {
+          "n": 219690,
+          "model": {
+            "mae": 15.63,
+            "rmse": 24.55,
+            "r2": -2.14
+          },
+          "random_forest": {
+            "mae": 18.77,
+            "rmse": 28.98,
+            "r2": -3.377
+          },
+          "persistence": {
+            "mae": 16.95,
+            "rmse": 26.63,
+            "r2": -2.695
+          },
+          "climatology": {
+            "mae": 27.48,
+            "rmse": 42.82,
+            "r2": -8.555
+          },
+          "interval": {
+            "coverage": 0.851,
+            "mean_width": 61.5
+          }
+        },
+        "moderate": {
+          "n": 154669,
+          "model": {
+            "mae": 33.69,
+            "rmse": 44.82,
+            "r2": -1.674
+          },
+          "random_forest": {
+            "mae": 34.86,
+            "rmse": 46.58,
+            "r2": -1.887
+          },
+          "persistence": {
+            "mae": 33.35,
+            "rmse": 45.26,
+            "r2": -1.726
+          },
+          "climatology": {
+            "mae": 44.48,
+            "rmse": 58.31,
+            "r2": -3.525
+          },
+          "interval": {
+            "coverage": 0.765,
+            "mean_width": 105.9
+          }
+        },
+        "poor": {
+          "n": 36319,
+          "model": {
+            "mae": 50.0,
+            "rmse": 61.25,
+            "r2": -3.851
+          },
+          "random_forest": {
+            "mae": 47.76,
+            "rmse": 58.32,
+            "r2": -3.399
+          },
+          "persistence": {
+            "mae": 68.34,
+            "rmse": 82.34,
+            "r2": -7.767
+          },
+          "climatology": {
+            "mae": 60.97,
+            "rmse": 72.41,
+            "r2": -5.781
+          },
+          "interval": {
+            "coverage": 0.766,
+            "mean_width": 149.1
+          }
+        },
+        "very_poor": {
+          "n": 12607,
+          "model": {
+            "mae": 45.06,
+            "rmse": 62.67,
+            "r2": -3.631
+          },
+          "random_forest": {
+            "mae": 46.57,
+            "rmse": 63.64,
+            "r2": -3.776
+          },
+          "persistence": {
+            "mae": 83.64,
+            "rmse": 107.28,
+            "r2": -12.574
+          },
+          "climatology": {
+            "mae": 57.83,
+            "rmse": 76.6,
+            "r2": -5.921
+          },
+          "interval": {
+            "coverage": 0.824,
+            "mean_width": 151.4
+          }
+        },
+        "severe": {
+          "n": 4036,
+          "model": {
+            "mae": 52.16,
+            "rmse": 76.06,
+            "r2": -10.082
+          },
+          "random_forest": {
+            "mae": 58.56,
+            "rmse": 82.23,
+            "r2": -11.952
+          },
+          "persistence": {
+            "mae": 74.65,
+            "rmse": 108.25,
+            "r2": -21.446
+          },
+          "climatology": {
+            "mae": 90.38,
+            "rmse": 104.49,
+            "r2": -19.916
+          },
+          "interval": {
+            "coverage": 0.639,
+            "mean_width": 130.1
+          }
+        }
+      }
+    },
+    "none": {
+      "overall": {
+        "n": 468055,
+        "model": {
+          "mae": 33.42,
+          "rmse": 49.14,
+          "r2": 0.541
+        },
+        "random_forest": {
+          "mae": 34.95,
+          "rmse": 50.14,
+          "r2": 0.522
+        },
+        "persistence": null,
+        "climatology": {
+          "mae": 37.37,
+          "rmse": 53.23,
+          "r2": 0.462
+        },
+        "interval": {
+          "coverage": 0.797,
+          "mean_width": 106.7
+        }
+      },
+      "pinball": {
+        "q10": 6.05,
+        "q50": 16.71,
+        "q90": 9.12
+      },
+      "raw_quantile_interval": {
+        "coverage": 0.755,
+        "mean_width": 100.6
+      },
+      "by_horizon_band": {
+        "1-6": {
+          "n": 78157,
+          "model": {
+            "mae": 33.78,
+            "rmse": 49.57,
+            "r2": 0.54
+          },
+          "random_forest": {
+            "mae": 35.31,
+            "rmse": 50.57,
+            "r2": 0.521
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 37.62,
+            "rmse": 53.47,
+            "r2": 0.464
+          },
+          "interval": {
+            "coverage": 0.797,
+            "mean_width": 107.9
+          }
+        },
+        "7-12": {
+          "n": 78054,
+          "model": {
+            "mae": 33.56,
+            "rmse": 49.41,
+            "r2": 0.539
+          },
+          "random_forest": {
+            "mae": 34.9,
+            "rmse": 50.17,
+            "r2": 0.525
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 37.41,
+            "rmse": 53.31,
+            "r2": 0.463
+          },
+          "interval": {
+            "coverage": 0.795,
+            "mean_width": 106.1
+          }
+        },
+        "13-24": {
+          "n": 156017,
+          "model": {
+            "mae": 33.04,
+            "rmse": 48.6,
+            "r2": 0.543
+          },
+          "random_forest": {
+            "mae": 34.61,
+            "rmse": 49.75,
+            "r2": 0.521
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 37.1,
+            "rmse": 52.91,
+            "r2": 0.458
+          },
+          "interval": {
+            "coverage": 0.797,
+            "mean_width": 105.9
+          }
+        },
+        "25-36": {
+          "n": 155827,
+          "model": {
+            "mae": 33.55,
+            "rmse": 49.34,
+            "r2": 0.541
+          },
+          "random_forest": {
+            "mae": 35.14,
+            "rmse": 50.3,
+            "r2": 0.523
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 37.5,
+            "rmse": 53.38,
+            "r2": 0.463
+          },
+          "interval": {
+            "coverage": 0.796,
+            "mean_width": 107.2
+          }
+        }
+      },
+      "by_city": {
+        "delhi": {
+          "n": 52302,
+          "model": {
+            "mae": 42.72,
+            "rmse": 58.37,
+            "r2": 0.743
+          },
+          "random_forest": {
+            "mae": 43.48,
+            "rmse": 58.14,
+            "r2": 0.745
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 52.73,
+            "rmse": 67.42,
+            "r2": 0.657
+          },
+          "interval": {
+            "coverage": 0.853,
+            "mean_width": 157.4
+          }
+        },
+        "mumbai": {
+          "n": 52320,
+          "model": {
+            "mae": 30.63,
+            "rmse": 43.39,
+            "r2": 0.496
+          },
+          "random_forest": {
+            "mae": 29.23,
+            "rmse": 41.32,
+            "r2": 0.543
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 31.12,
+            "rmse": 43.69,
+            "r2": 0.489
+          },
+          "interval": {
+            "coverage": 0.753,
+            "mean_width": 79.8
+          }
+        },
+        "pune": {
+          "n": 49730,
+          "model": {
+            "mae": 38.17,
+            "rmse": 49.52,
+            "r2": -0.149
+          },
+          "random_forest": {
+            "mae": 34.64,
+            "rmse": 45.66,
+            "r2": 0.023
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 36.77,
+            "rmse": 48.11,
+            "r2": -0.084
+          },
+          "interval": {
+            "coverage": 0.595,
+            "mean_width": 83.2
+          }
+        },
+        "bengaluru": {
+          "n": 52302,
+          "model": {
+            "mae": 15.75,
+            "rmse": 22.42,
+            "r2": 0.344
+          },
+          "random_forest": {
+            "mae": 16.74,
+            "rmse": 22.85,
+            "r2": 0.318
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 17.75,
+            "rmse": 24.13,
+            "r2": 0.24
+          },
+          "interval": {
+            "coverage": 0.844,
+            "mean_width": 54.8
+          }
+        },
+        "hyderabad": {
+          "n": 52302,
+          "model": {
+            "mae": 21.16,
+            "rmse": 28.09,
+            "r2": -0.487
+          },
+          "random_forest": {
+            "mae": 20.9,
+            "rmse": 27.74,
+            "r2": -0.45
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 20.71,
+            "rmse": 27.61,
+            "r2": -0.437
+          },
+          "interval": {
+            "coverage": 0.841,
+            "mean_width": 66.3
+          }
+        },
+        "chennai": {
+          "n": 52199,
+          "model": {
+            "mae": 18.86,
+            "rmse": 28.11,
+            "r2": 0.312
+          },
+          "random_forest": {
+            "mae": 19.52,
+            "rmse": 27.85,
+            "r2": 0.325
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 21.84,
+            "rmse": 30.69,
+            "r2": 0.18
+          },
+          "interval": {
+            "coverage": 0.918,
+            "mean_width": 86.0
+          }
+        },
+        "kolkata": {
+          "n": 52302,
+          "model": {
+            "mae": 33.89,
+            "rmse": 49.19,
+            "r2": 0.55
+          },
+          "random_forest": {
+            "mae": 37.94,
+            "rmse": 53.2,
+            "r2": 0.474
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 42.61,
+            "rmse": 60.77,
+            "r2": 0.313
+          },
+          "interval": {
+            "coverage": 0.825,
+            "mean_width": 114.6
+          }
+        },
+        "lucknow": {
+          "n": 52302,
+          "model": {
+            "mae": 68.25,
+            "rmse": 87.75,
+            "r2": -0.496
+          },
+          "random_forest": {
+            "mae": 70.96,
+            "rmse": 88.93,
+            "r2": -0.537
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 71.79,
+            "rmse": 90.28,
+            "r2": -0.584
+          },
+          "interval": {
+            "coverage": 0.649,
+            "mean_width": 167.1
+          }
+        },
+        "ahmedabad": {
+          "n": 52296,
+          "model": {
+            "mae": 31.55,
+            "rmse": 42.33,
+            "r2": 0.209
+          },
+          "random_forest": {
+            "mae": 41.09,
+            "rmse": 51.25,
+            "r2": -0.159
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 40.98,
+            "rmse": 50.69,
+            "r2": -0.133
+          },
+          "interval": {
+            "coverage": 0.88,
+            "mean_width": 150.0
+          }
+        }
+      },
+      "by_category": {
+        "good": {
+          "n": 40709,
+          "model": {
+            "mae": 19.63,
+            "rmse": 31.07,
+            "r2": -21.329
+          },
+          "random_forest": {
+            "mae": 25.09,
+            "rmse": 36.66,
+            "r2": -30.102
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 31.11,
+            "rmse": 46.7,
+            "r2": -49.45
+          },
+          "interval": {
+            "coverage": 0.737,
+            "mean_width": 63.1
+          }
+        },
+        "satisfactory": {
+          "n": 219708,
+          "model": {
+            "mae": 21.95,
+            "rmse": 34.66,
+            "r2": -5.26
+          },
+          "random_forest": {
+            "mae": 25.06,
+            "rmse": 38.3,
+            "r2": -6.644
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 27.48,
+            "rmse": 42.83,
+            "r2": -8.555
+          },
+          "interval": {
+            "coverage": 0.84,
+            "mean_width": 81.6
+          }
+        },
+        "moderate": {
+          "n": 154676,
+          "model": {
+            "mae": 43.41,
+            "rmse": 57.49,
+            "r2": -3.4
+          },
+          "random_forest": {
+            "mae": 43.19,
+            "rmse": 57.54,
+            "r2": -3.408
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 44.48,
+            "rmse": 58.31,
+            "r2": -3.525
+          },
+          "interval": {
+            "coverage": 0.765,
+            "mean_width": 128.3
+          }
+        },
+        "poor": {
+          "n": 36319,
+          "model": {
+            "mae": 63.36,
+            "rmse": 75.98,
+            "r2": -6.465
+          },
+          "random_forest": {
+            "mae": 59.26,
+            "rmse": 71.6,
+            "r2": -5.629
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 60.97,
+            "rmse": 72.41,
+            "r2": -5.781
+          },
+          "interval": {
+            "coverage": 0.749,
+            "mean_width": 176.0
+          }
+        },
+        "very_poor": {
+          "n": 12607,
+          "model": {
+            "mae": 55.34,
+            "rmse": 73.89,
+            "r2": -5.439
+          },
+          "random_forest": {
+            "mae": 54.08,
+            "rmse": 71.68,
+            "r2": -5.059
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 57.83,
+            "rmse": 76.6,
+            "r2": -5.921
+          },
+          "interval": {
+            "coverage": 0.839,
+            "mean_width": 193.8
+          }
+        },
+        "severe": {
+          "n": 4036,
+          "model": {
+            "mae": 75.85,
+            "rmse": 96.17,
+            "r2": -16.718
+          },
+          "random_forest": {
+            "mae": 78.39,
+            "rmse": 95.31,
+            "r2": -16.402
+          },
+          "persistence": null,
+          "climatology": {
+            "mae": 90.38,
+            "rmse": 104.49,
+            "r2": -19.916
+          },
+          "interval": {
+            "coverage": 0.564,
+            "mean_width": 186.9
+          }
+        }
+      }
+    }
+  }
+}

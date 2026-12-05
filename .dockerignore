@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+data
+weather
+*.zip
+.env
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+tests
+docs
+node_modules
+reports/*.png

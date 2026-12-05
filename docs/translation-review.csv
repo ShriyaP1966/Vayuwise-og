@@ -1,0 +1,369 @@
+﻿key,context,english,hindi,marathi
+about.answer,About page,"How Vayuwise answers it: a 36-hour forecast with an 80% range for 9 cities, the Clear Hour, a Why view of what drives each forecast, the Shwaas Budget day plan, Compare, and an open Track Record of how the model did on 2023, in English, Hindi and Marathi.","Vayuwise इसका जवाब कैसे देता है: 9 शहरों के लिए 80% दायरे के साथ 36 घंटे का पूर्वानुमान, साफ़ घंटा, हर पूर्वानुमान के कारण बताने वाला 'क्यों' पेज, श्वास बजट से दिन की योजना, तुलना, और 2023 में मॉडल के प्रदर्शन का खुला ट्रैक रिकॉर्ड, अंग्रेज़ी, हिंदी और मराठी में।","Vayuwise याचे उत्तर कसे देते: 9 शहरांसाठी 80% श्रेणीसह 36 तासांचा अंदाज, स्वच्छ तास, प्रत्येक अंदाजाची कारणे सांगणारे 'का' पान, श्वास बजेटने दिवसाचे नियोजन, तुलना, आणि 2023 मध्ये मॉडेलच्या कामगिरीचा खुला ट्रॅक रेकॉर्ड, इंग्रजी, हिंदी आणि मराठीमध्ये."
+about.built,About page,Built for,किसके लिए बना,कशासाठी बनवले
+about.builtText,About page,PromptWars x UDTech India 2026.,PromptWars x UDTech India 2026.,PromptWars x UDTech India 2026.
+about.card,About page,Model card summary,मॉडल कार्ड सारांश,मॉडेल कार्ड सारांश
+about.cardText,About page,"Intended for planning outdoor activity at city level. Not for health decisions, street-level exposure or regulation.","शहर-स्तर पर बाहर की गतिविधियों की योजना के लिए। स्वास्थ्य निर्णयों, गली-स्तर के संपर्क या नियमन के लिए नहीं।","शहर पातळीवर बाहेरील हालचालींच्या नियोजनासाठी. आरोग्य निर्णय, गल्ली-पातळीवरील संपर्क किंवा नियमनासाठी नाही."
+about.data,About page,Data sources,डेटा स्रोत,डेटा स्रोत
+about.instagram,About page,UDTech on Instagram (opens instagram.com),Instagram पर UDTech (instagram.com खुलेगा),Instagram वर UDTech (instagram.com उघडेल)
+about.limits,About page,Limitations,सीमाएँ,मर्यादा
+about.limitsText,About page,City averages hide street-level differences; station networks change over time; Severe days are under-covered; live CPCB station readings are not always available from our host; translations are drafts awaiting native-speaker review.,शहर का औसत गली-स्तर के अंतर छिपाता है; स्टेशन नेटवर्क समय के साथ बदलते हैं; 'गंभीर' दिनों पर कवरेज कम है; हमारे होस्ट से CPCB की लाइव स्टेशन रीडिंग हमेशा उपलब्ध नहीं होती; अनुवाद मसौदे हैं जिनकी मूल भाषी समीक्षा बाकी है।,"शहराची सरासरी गल्ली-पातळीवरील फरक लपवते; स्टेशन नेटवर्क काळानुसार बदलतात; 'गंभीर' दिवसांची व्याप्ती कमी आहे; आमच्या होस्टवरून CPCB चे थेट स्टेशन वाचन नेहमी उपलब्ध नसते; भाषांतरे मसुदे आहेत, मूळ भाषिकांकडून तपासणी बाकी आहे."
+about.linkedin,About page,UDTech India on LinkedIn (opens linkedin.com),LinkedIn पर UDTech India (linkedin.com खुलेगा),LinkedIn वर UDTech India (linkedin.com उघडेल)
+about.method,About page,Method,तरीका,पद्धत
+about.methodText,About page,"LightGBM quantile models forecast each of the next 36 hours from the current reading (if any), weather, season, time of day and festival and crop-burning flags. Ranges are calibrated with conformal prediction on 2022 and tested on 2023.","LightGBM क्वांटाइल मॉडल मौजूदा रीडिंग (अगर हो), मौसम, ऋतु, दिन के समय और त्योहार व पराली के संकेतों से अगले 36 घंटों के हर घंटे का पूर्वानुमान देते हैं। दायरे 2022 पर कन्फ़ॉर्मल विधि से कैलिब्रेट और 2023 पर जाँचे गए हैं।","LightGBM क्वांटाइल मॉडेल सध्याचे वाचन (असल्यास), हवामान, ऋतू, दिवसाची वेळ आणि सण व पीक-अवशेष जाळण्याच्या संकेतांवरून पुढील 36 तासांपैकी प्रत्येक तासाचा अंदाज देतात. श्रेणी 2022 वर कन्फॉर्मल पद्धतीने कॅलिब्रेट आणि 2023 वर तपासल्या आहेत."
+about.problem,About page,"PromptWars x UDTech India 2026 is an Open Innovation challenge with no set problem, so we chose this one: air-quality apps in India show a single AQI number. It does not tell people when the air will get better, how sure the forecast is, or why, so they cannot plan outdoor time, runs, school pickups or commutes around cleaner air.","यह ओपन इनोवेशन चुनौती है, जिसमें कोई तय समस्या नहीं है, इसलिए हमने यह समस्या चुनी: भारत में वायु गुणवत्ता ऐप केवल एक AQI संख्या दिखाते हैं। उससे लोगों को यह पता नहीं चलता कि हवा कब बेहतर होगी, पूर्वानुमान कितना पक्का है, या क्यों, इसलिए वे बाहर बिताने का समय, दौड़, बच्चों को स्कूल से लाना या आना-जाना साफ़ हवा के हिसाब से तय नहीं कर पाते।","ही ओपन इनोव्हेशन स्पर्धा आहे, ज्यात ठरलेली समस्या नाही, म्हणून आम्ही ही समस्या निवडली: भारतातील हवा गुणवत्ता ॲप्स फक्त एक AQI आकडा दाखवतात. त्यावरून लोकांना हवा कधी चांगली होईल, अंदाज किती खात्रीशीर आहे, किंवा का, हे कळत नाही, म्हणून ते बाहेरचा वेळ, धावणे, मुलांना शाळेतून आणणे किंवा प्रवास स्वच्छ हवेनुसार ठरवू शकत नाहीत."
+about.psTitle,About page,The problem we chose,हमने कौन-सी समस्या चुनी,आम्ही निवडलेली समस्या
+about.roadmap,About page,Roadmap (not built),आगे की योजना (अभी नहीं बनी),पुढील योजना (अजून बनलेली नाही)
+about.roadmapText,About page,"Neighbourhood forecasts with low-cost sensors, pollutant-level models, a live forecast-vs-reality scoreboard, school dashboards and WhatsApp alerts.","सस्ते सेंसर से मोहल्ला-स्तर के पूर्वानुमान, प्रदूषक-स्तर के मॉडल, लाइव पूर्वानुमान-बनाम-वास्तविकता स्कोरबोर्ड, स्कूल डैशबोर्ड और WhatsApp अलर्ट।","स्वस्त सेन्सरने परिसर-पातळीवरील अंदाज, प्रदूषक-पातळीवरील मॉडेल, थेट अंदाज-विरुद्ध-वास्तव स्कोअरबोर्ड, शाळा डॅशबोर्ड आणि WhatsApp सूचना."
+about.src1,About page,"CPCB hourly AQI via Vonter/india-cpcb-aqi (ODbL, opens GitHub)","CPCB प्रति घंटा AQI, Vonter/india-cpcb-aqi के माध्यम से (ODbL, GitHub खुलेगा)","CPCB तासागणिक AQI, Vonter/india-cpcb-aqi मार्फत (ODbL, GitHub उघडेल)"
+about.src2,About page,"Weather by Open-Meteo.com (CC BY 4.0, opens open-meteo.com)","मौसम: Open-Meteo.com (CC BY 4.0, open-meteo.com खुलेगा)","हवामान: Open-Meteo.com (CC BY 4.0, open-meteo.com उघडेल)"
+about.src3,About page,CPCB AQI portal (opens airquality.cpcb.gov.in),CPCB AQI पोर्टल (airquality.cpcb.gov.in खुलेगा),CPCB AQI पोर्टल (airquality.cpcb.gov.in उघडेल)
+about.title,About page,About Vayuwise,Vayuwise के बारे में,Vayuwise बद्दल
+activity.brisk_walk,Activity name,Brisk walk,तेज़ चाल,जलद चालणे
+activity.commute,Activity name,Commute,आना-जाना,प्रवास
+activity.cycling,Activity name,Cycling,साइकिलिंग,सायकलिंग
+activity.desk,Activity name,Desk work,डेस्क का काम,डेस्कवरील काम
+activity.jog,Activity name,Jog,जॉगिंग,जॉगिंग
+activity.run,Activity name,Run,दौड़,धावणे
+activity.sleep,Activity name,Sleep,नींद,झोप
+activity.walk,Activity name,Walk,सैर,चालणे
+adv.gen.good,Health advice,A good time for outdoor activity.,बाहर की गतिविधि के लिए अच्छा समय।,बाहेरील हालचालींसाठी चांगली वेळ.
+adv.gen.moderate,Health advice,Fine for most people; consider lighter or shorter outdoor exercise.,अधिकतर लोगों के लिए ठीक; व्यायाम हल्का या छोटा रखने पर विचार करें।,बहुतेकांसाठी ठीक; व्यायाम हलका किंवा कमी वेळेचा ठेवण्याचा विचार करा.
+adv.gen.poor,Health advice,Cut down on long or hard outdoor exercise; use the Clear Hour.,लंबा या भारी बाहरी व्यायाम कम करें; Clear Hour चुनें।,दीर्घ किंवा जड बाहेरील व्यायाम कमी करा; Clear Hour निवडा.
+adv.gen.satisfactory,Health advice,Fine for outdoor activity.,बाहर की गतिविधि के लिए ठीक है।,बाहेरील हालचालींसाठी ठीक आहे.
+adv.gen.severe,Health advice,"Avoid outdoor physical activity, even light activity.","बाहर शारीरिक गतिविधि से बचें, हल्की गतिविधि से भी।","बाहेरील शारीरिक हालचाल टाळा, हलकी हालचालसुद्धा."
+adv.gen.very_poor,Health advice,Avoid long outdoor exertion; consider moving exercise indoors.,लंबे समय तक बाहर मेहनत से बचें; व्यायाम घर के अंदर करने पर विचार करें।,बाहेर दीर्घ श्रम टाळा; व्यायाम घरात करण्याचा विचार करा.
+adv.sens.good,Health advice,A good time for outdoor activity.,बाहर की गतिविधि के लिए अच्छा समय।,बाहेरील हालचालींसाठी चांगली वेळ.
+adv.sens.moderate,Health advice,"Prefer lighter, shorter outdoor activity and watch for symptoms.","हल्की, छोटी बाहरी गतिविधि चुनें और लक्षणों पर ध्यान दें।","हलकी, कमी वेळेची बाहेरील हालचाल निवडा आणि लक्षणांकडे लक्ष द्या."
+adv.sens.poor,Health advice,Avoid long outdoor exertion; prefer indoor activity.,लंबे समय तक बाहर मेहनत से बचें; घर के अंदर की गतिविधि चुनें।,बाहेर दीर्घ श्रम टाळा; घरातील हालचाल निवडा.
+adv.sens.satisfactory,Health advice,Generally fine; very sensitive people may prefer lighter activity.,सामान्यतः ठीक; बहुत संवेदनशील लोग हल्की गतिविधि चुन सकते हैं।,सामान्यतः ठीक; अतिसंवेदनशील लोक हलकी हालचाल निवडू शकतात.
+adv.sens.severe,Health advice,Avoid going outdoors for activity; stay indoors where possible.,गतिविधि के लिए बाहर जाने से बचें; जहाँ संभव हो घर के अंदर रहें।,हालचालीसाठी बाहेर जाणे टाळा; शक्य तिथे घरात राहा.
+adv.sens.very_poor,Health advice,Avoid outdoor exertion; stay indoors where possible.,बाहर मेहनत से बचें; जहाँ संभव हो घर के अंदर रहें।,बाहेर श्रम टाळा; शक्य तिथे घरात राहा.
+advice.cpcb,Advice card,CPCB health statement:,CPCB स्वास्थ्य कथन:,CPCB आरोग्य विधान:
+advice.more,Advice card,Open the Health Guide,स्वास्थ्य गाइड खोलें,आरोग्य मार्गदर्शक उघडा
+advice.next,Advice card,forecast for the next hour,अगले घंटे का पूर्वानुमान,पुढील तासाचा अंदाज
+advice.profile,Advice card,Profile,प्रोफ़ाइल,प्रोफाइल
+advice.title,Advice card,Advice for you,आपके लिए सलाह,तुमच्यासाठी सल्ला
+anchor.none,Current-reading note,"No current reading, so the forecast uses weather, season and time of day only. We never show a typical value as if it were the current AQI. For a sharper forecast, type a current AQI from CPCB or any app in the box below.","कोई मौजूदा रीडिंग नहीं, इसलिए पूर्वानुमान केवल मौसम, ऋतु और समय पर आधारित है। हम सामान्य स्तर को कभी मौजूदा AQI की तरह नहीं दिखाते। बेहतर पूर्वानुमान के लिए नीचे के बॉक्स में CPCB या किसी ऐप से मौजूदा AQI लिखें।","सध्याचे वाचन नाही, त्यामुळे अंदाज फक्त हवामान, ऋतू आणि वेळेवर आधारित आहे. आम्ही नेहमीची पातळी कधीही सध्याचा AQI म्हणून दाखवत नाही. अधिक अचूक अंदाजासाठी खालील बॉक्समध्ये CPCB किंवा कोणत्याही ॲपवरील सध्याचा AQI लिहा."
+anchor.observed,Current-reading note,"Current AQI {value}: mean of {n} CPCB stations at {time} ({mins} min ago). Nearest station: {station}, {km} km from the city centre. A station reading, not your doorstep.","मौजूदा AQI {value}: {time} पर {n} CPCB स्टेशनों का औसत ({mins} मिनट पहले)। निकटतम स्टेशन: {station}, शहर के केंद्र से {km} किमी। यह स्टेशन की रीडिंग है, आपके दरवाज़े की नहीं।","सध्याचा AQI {value}: {time} वाजता {n} CPCB स्टेशनांची सरासरी ({mins} मिनिटांपूर्वी). जवळचे स्टेशन: {station}, शहराच्या केंद्रापासून {km} किमी. हे स्टेशनचे वाचन आहे, तुमच्या दाराशीचे नाही."
+anchor.unusual,Current-reading note,"This reading is unusual for {city} at this time of year, so the forecast range is wide. Please double-check it.","यह रीडिंग साल के इस समय {city} के लिए असामान्य है, इसलिए पूर्वानुमान का दायरा चौड़ा है। कृपया इसे दोबारा जाँचें।","वर्षाच्या या वेळी {city} साठी हे वाचन असामान्य आहे, त्यामुळे अंदाजाची श्रेणी रुंद आहे. कृपया ते पुन्हा तपासा."
+anchor.user,Current-reading note,Using your reading of {value}. We do not verify or store it.,"आपकी {value} की रीडिंग इस्तेमाल हो रही है। हम इसे न जाँचते हैं, न सहेजते हैं।",तुमचे {value} हे वाचन वापरत आहोत. आम्ही ते तपासत नाही किंवा जतन करत नाही.
+assume.1,Shwaas Budget assumptions,"Forecast AQI is turned into a PM2.5-equivalent concentration using CPCB's PM2.5 breakpoints, assuming PM2.5 is the main pollutant.","पूर्वानुमानित AQI को CPCB के PM2.5 ब्रेकपॉइंट से PM2.5-समतुल्य सांद्रता में बदला जाता है, यह मानकर कि PM2.5 मुख्य प्रदूषक है।","अंदाजित AQI CPCB च्या PM2.5 ब्रेकपॉइंटने PM2.5-समतुल्य सांद्रतेत बदलला जातो, PM2.5 हा मुख्य प्रदूषक आहे असे मानून."
+assume.2,Shwaas Budget assumptions,"Breathing rates come from the US EPA Exposure Factors Handbook (2011), Table 6-2: for an adult about 4.6 L/min asleep, 4.3 at rest, 12 walking, 27 brisk or cycling, 49 running.","सांस की दरें US EPA Exposure Factors Handbook (2011), तालिका 6-2 से: वयस्क के लिए लगभग 4.6 L/min नींद में, 4.3 आराम में, 12 चलते हुए, 27 तेज़ चाल या साइकिल पर, 49 दौड़ते हुए।","श्वासाचे दर US EPA Exposure Factors Handbook (2011), तक्ता 6-2 मधून: प्रौढासाठी सुमारे 4.6 L/min झोपेत, 4.3 विश्रांतीत, 12 चालताना, 27 जलद चालताना किंवा सायकलवर, 49 धावताना."
+assume.3,Shwaas Budget assumptions,100% means resting for the same hours in air at the WHO 2021 24-hour PM2.5 guideline of 15 µg/m³.,100% का अर्थ है उतने ही घंटे WHO 2021 के 24-घंटे PM2.5 दिशानिर्देश (15 µg/m³) वाली हवा में आराम करना।,100% म्हणजे तितकेच तास WHO 2021 च्या 24-तास PM2.5 मार्गदर्शक पातळीच्या (15 µg/m³) हवेत विश्रांती.
+assume.4,Shwaas Budget assumptions,"Forecasts are city-level averages over CPCB stations, and indoor air is not modelled.","पूर्वानुमान CPCB स्टेशनों का शहर-स्तरीय औसत हैं, और घर के अंदर की हवा का मॉडल नहीं बनाया गया है।","अंदाज CPCB स्टेशनांची शहर-पातळी सरासरी आहेत, आणि घरातील हवेचे मॉडेल केलेले नाही."
+assume.5,Shwaas Budget assumptions,The model was trained on reanalysis weather but runs on weather forecasts.,मॉडल पुनर्विश्लेषित मौसम पर प्रशिक्षित है पर मौसम पूर्वानुमान पर चलता है।,मॉडेल पुनर्विश्लेषित हवामानावर प्रशिक्षित आहे पण हवामान अंदाजावर चालते.
+assume.6,Shwaas Budget assumptions,A reading you type is not verified by us.,आपकी लिखी रीडिंग की हम जाँच नहीं करते।,तुम्ही लिहिलेले वाचन आम्ही तपासत नाही.
+budget.activity,Shwaas Budget,Activity,गतिविधि,हालचाल
+budget.add,Shwaas Budget,Add activity,गतिविधि जोड़ें,हालचाल जोडा
+budget.after,Shwaas Budget,Suggested,सुझाव,सुचवलेले
+budget.alt,Shwaas Budget,Next-best time for your {activity}: {alt} ({altpct}% of a day's budget) instead of {current} ({cur}%).,"आपकी {activity} के लिए अगला सबसे अच्छा समय: {alt} (दिन के बजट का {altpct}%), {current} ({cur}%) के बजाय।","तुमच्या {activity} साठी पुढील सर्वोत्तम वेळ: {alt} (दिवसाच्या बजेटच्या {altpct}%), {current} ({cur}%) ऐवजी."
+budget.assumptions,Shwaas Budget,Assumptions,मान्यताएँ,गृहितके
+budget.before,Shwaas Budget,Your plan,आपकी योजना,तुमचे नियोजन
+budget.calc,Shwaas Budget,Calculate my budget,मेरा बजट निकालें,माझे बजेट काढा
+budget.day,Shwaas Budget,Which day?,कौन सा दिन?,कोणता दिवस?
+budget.earliest,Shwaas Budget,Earliest start,सबसे जल्दी शुरुआत,सर्वात लवकर सुरुवात
+budget.err.nocover,Shwaas Budget,The forecast does not cover that day yet. Try the other day.,पूर्वानुमान अभी उस दिन को कवर नहीं करता। दूसरा दिन आज़माएँ।,अंदाज अद्याप त्या दिवसाचा नाही. दुसरा दिवस वापरून पाहा.
+budget.err.outside,Shwaas Budget,An activity starts at a time that has already passed or is beyond the forecast for that day. Change the time or pick the other day.,कोई गतिविधि ऐसे समय शुरू होती है जो बीत चुका है या उस दिन के पूर्वानुमान से बाहर है। समय बदलें या दूसरा दिन चुनें।,एखादी हालचाल आधीच गेलेल्या किंवा त्या दिवसाच्या अंदाजाबाहेरील वेळी सुरू होते. वेळ बदला किंवा दुसरा दिवस निवडा.
+budget.ics,Shwaas Budget,Add to calendar (.ics),कैलेंडर में जोड़ें (.ics),कॅलेंडरमध्ये जोडा (.ics)
+budget.intro,Shwaas Budget,How much polluted air will your plan make you breathe? Add up to 6 activities.,आपकी योजना में आप कितनी प्रदूषित हवा में सांस लेंगे? अधिकतम 6 गतिविधियाँ जोड़ें।,तुमच्या नियोजनात तुम्ही किती प्रदूषित हवेत श्वास घ्याल? जास्तीत जास्त 6 हालचाली जोडा.
+budget.latest,Shwaas Budget,Latest start,सबसे देर से शुरुआत,सर्वात उशिरा सुरुवात
+budget.meterLabel,Shwaas Budget,"{label}: {mid}% of the budget, likely {low}% to {high}%","{label}: बजट का {mid}%, संभावित {low}% से {high}%","{label}: बजेटच्या {mid}%, संभाव्य {low}% ते {high}%"
+budget.minutes,Shwaas Budget,Minutes,मिनट,मिनिटे
+budget.movable,Shwaas Budget,Can move,बदल सकते हैं,बदलता येईल
+budget.move,Shwaas Budget,Move your {activity} from {from} to {to}: {before}% to {after}% of a day's budget for that activity.,अपनी {activity} को {from} से {to} पर करें: उस गतिविधि के लिए दिन के बजट का {before}% से {after}%।,तुमचे {activity} {from} ऐवजी {to} वाजता करा: त्या हालचालीसाठी दिवसाच्या बजेटच्या {before}% वरून {after}%.
+budget.nomove,Shwaas Budget,Your movable activities are already at their lowest-exposure times.,आपकी बदली जा सकने वाली गतिविधियाँ पहले से सबसे कम प्रदूषण वाले समय पर हैं।,तुमच्या बदलता येणाऱ्या हालचाली आधीच सर्वात कमी प्रदूषणाच्या वेळी आहेत.
+budget.profile,Shwaas Budget,Who is this for?,यह किसके लिए है?,हे कोणासाठी आहे?
+budget.ref,Shwaas Budget,100% = resting for the same hours in air at the WHO 24-hour PM2.5 guideline (15 µg/m³). The dashed line marks 100%; the dark bar is the likely range.,100% = उतने ही घंटे WHO 24-घंटे PM2.5 दिशानिर्देश (15 µg/m³) वाली हवा में आराम। डैश रेखा 100% है; गहरी पट्टी संभावित दायरा है।,100% = तितकेच तास WHO 24-तास PM2.5 मार्गदर्शक पातळीच्या (15 µg/m³) हवेत विश्रांती. तुटक रेषा 100% आहे; गडद पट्टी संभाव्य श्रेणी आहे.
+budget.remove,Shwaas Budget,Remove,हटाएँ,काढा
+budget.resultTitle,Shwaas Budget,Your result,आपका परिणाम,तुमचा निकाल
+budget.share,Shwaas Budget,Share card,शेयर कार्ड,शेअर कार्ड
+budget.start,Shwaas Budget,Start,शुरुआत,सुरुवात
+budget.summary,Shwaas Budget,Your plan uses about {mid}% of a clean-air budget for these hours (likely {low}% to {high}%).,आपकी योजना इन घंटों के साफ़-हवा बजट का लगभग {mid}% उपयोग करती है (संभावित {low}% से {high}%)।,तुमचे नियोजन या तासांच्या स्वच्छ-हवा बजेटपैकी सुमारे {mid}% वापरते (संभाव्य {low}% ते {high}%).
+budget.title,Shwaas Budget,Shwaas Budget,श्वास बजट,श्वास बजेट
+budget.today,Shwaas Budget,Today (hours still ahead),आज (बाकी घंटे),आज (उरलेले तास)
+budget.tomorrow,Shwaas Budget,Tomorrow,कल,उद्या
+budget.whyOver,Shwaas Budget,"Why even a ""Good"" day can be over 100%",'अच्छे' दिन पर भी 100% से ऊपर क्यों हो सकता है,'चांगल्या' दिवशीही 100% पेक्षा जास्त का होऊ शकते
+budget.whyOverText,Shwaas Budget,"The WHO guideline (15 µg/m³) is far below India's Good band (up to 30 µg/m³), and exercise multiplies how much air you breathe. So a run on a clean day can still use more than a resting day's budget.","WHO दिशानिर्देश (15 µg/m³) भारत की 'अच्छी' श्रेणी (30 µg/m³ तक) से बहुत नीचे है, और व्यायाम में आप कई गुना अधिक हवा लेते हैं। इसलिए साफ़ दिन पर दौड़ भी आराम वाले दिन के बजट से अधिक हो सकती है।","WHO मार्गदर्शक पातळी (15 µg/m³) भारताच्या 'चांगल्या' श्रेणीपेक्षा (30 µg/m³ पर्यंत) खूप कमी आहे, आणि व्यायामात तुम्ही कितीतरी पट जास्त हवा घेता. त्यामुळे स्वच्छ दिवशीची धावही विश्रांतीच्या दिवसाच्या बजेटपेक्षा जास्त होऊ शकते."
+budget.window,Shwaas Budget,Counting {hours} hours: {start} to {end}.,{hours} घंटे गिने गए: {start} से {end} तक।,{hours} तास मोजले: {start} ते {end}.
+cat.good,AQI category,Good,अच्छा,चांगली
+cat.moderate,AQI category,Moderate,मध्यम,मध्यम
+cat.poor,AQI category,Poor,खराब,खराब
+cat.satisfactory,AQI category,Satisfactory,संतोषजनक,समाधानकारक
+cat.severe,AQI category,Severe,गंभीर,गंभीर
+cat.very_poor,AQI category,Very Poor,बहुत खराब,अतिशय खराब
+catmean.good,AQI category meaning,Minimal impact.,न्यूनतम प्रभाव।,किमान परिणाम.
+catmean.moderate,AQI category meaning,"Discomfort for people with lung or heart disease, children and older adults.","फेफड़े या हृदय रोग वाले, बच्चों और बुज़ुर्गों को तकलीफ।","फुफ्फुस किंवा हृदयरोग असलेले, मुले आणि ज्येष्ठांना त्रास."
+catmean.poor,AQI category meaning,Breathing discomfort for most people on long exposure.,लंबे संपर्क पर अधिकतर लोगों को सांस में तकलीफ।,दीर्घ संपर्कात बहुतेकांना श्वास घेताना त्रास.
+catmean.satisfactory,AQI category meaning,Minor discomfort for sensitive people.,संवेदनशील लोगों को हल्की तकलीफ।,संवेदनशील लोकांना थोडा त्रास.
+catmean.severe,AQI category meaning,Affects healthy people too; serious for those with lung or heart disease.,स्वस्थ लोगों पर भी असर; फेफड़े या हृदय रोग वालों के लिए गंभीर।,निरोगी लोकांवरही परिणाम; फुफ्फुस किंवा हृदयरोग असलेल्यांसाठी गंभीर.
+catmean.very_poor,AQI category meaning,Respiratory illness possible on long exposure.,लंबे संपर्क पर सांस की बीमारी संभव।,दीर्घ संपर्कात श्वसनाचा आजार शक्य.
+city,Other,City,शहर,शहर
+cityname.ahmedabad,City name,Ahmedabad,अहमदाबाद,अहमदाबाद
+cityname.bengaluru,City name,Bengaluru,बेंगलुरु,बेंगळुरू
+cityname.chennai,City name,Chennai,चेन्नई,चेन्नई
+cityname.delhi,City name,Delhi,दिल्ली,दिल्ली
+cityname.hyderabad,City name,Hyderabad,हैदराबाद,हैदराबाद
+cityname.kolkata,City name,Kolkata,कोलकाता,कोलकाता
+cityname.lucknow,City name,Lucknow,लखनऊ,लखनौ
+cityname.mumbai,City name,Mumbai,मुंबई,मुंबई
+cityname.pune,City name,Pune,पुणे,पुणे
+clear.activity,Clear Hour,Activity,गतिविधि,हालचाल
+clear.aqiRange,Clear Hour,"AQI about {aqi}, likely {lo}-{hi}","AQI लगभग {aqi}, संभावित {lo}-{hi}","AQI सुमारे {aqi}, संभाव्य {lo}-{hi}"
+clear.band.narrow,Clear Hour,Narrow range.,संकरा दायरा।,अरुंद श्रेणी.
+clear.band.wide,Clear Hour,Wide range: treat the timing as a guide.,चौड़ा दायरा: समय को मार्गदर्शन की तरह लें।,रुंद श्रेणी: वेळेकडे मार्गदर्शन म्हणून पाहा.
+clear.better,Clear Hour,About {pct}% less PM2.5-equivalent than the worst window ({worst}).,सबसे खराब समय ({worst}) से लगभग {pct}% कम PM2.5-समतुल्य।,सर्वात खराब वेळेपेक्षा ({worst}) सुमारे {pct}% कमी PM2.5-समतुल्य.
+clear.duration,Clear Hour,Duration,अवधि (मिनट),कालावधी (मिनिटे)
+clear.intro,Clear Hour,"The window with the lowest forecast pollution for your activity, between 5 AM and 10 PM.",सुबह 5 से रात 10 बजे के बीच आपकी गतिविधि के लिए सबसे कम अनुमानित प्रदूषण वाला समय।,सकाळी 5 ते रात्री 10 दरम्यान तुमच्या हालचालीसाठी सर्वात कमी अंदाजित प्रदूषणाची वेळ.
+clear.none,Clear Hour,No window between 5 AM and 10 PM fits the current forecast.,मौजूदा पूर्वानुमान में सुबह 5 से रात 10 बजे के बीच कोई समय फ़िट नहीं होता।,सध्याच्या अंदाजात सकाळी 5 ते रात्री 10 दरम्यान कोणतीही वेळ बसत नाही.
+clear.note,Clear Hour,"Range about {width} AQI points wide. For {band} hours ahead, the 2023 range held {cov} of the time.",दायरा लगभग {width} AQI अंक चौड़ा। {band} घंटे आगे के लिए 2023 में दायरा {cov} समय सही रहा।,श्रेणी सुमारे {width} AQI अंक रुंद. {band} तास पुढे यासाठी 2023 मध्ये श्रेणी {cov} वेळा बरोबर ठरली.
+clear.title,Clear Hour,Clear Hour,साफ़ घंटा,स्वच्छ तास
+compare.best,Compare page,Cleanest,सबसे साफ़,सर्वात स्वच्छ
+compare.h1,Compare page,Compare cities,शहरों की तुलना,शहरांची तुलना
+compare.intro,Compare page,"The next 36 hours for all 9 cities, from one request.","सभी 9 शहरों के अगले 36 घंटे, एक ही अनुरोध में।","सर्व 9 शहरांचे पुढील 36 तास, एकाच विनंतीत."
+compare.lowest,Compare page,Lowest in the next 24 hours: about {v} at {time},"अगले 24 घंटों में सबसे कम: लगभग {v}, {time} पर","पुढील 24 तासांत सर्वात कमी: सुमारे {v}, {time} वाजता"
+compare.next,Compare page,Next hour about {v} AQI (likely {lo}-{hi}),अगला घंटा लगभग {v} AQI (संभावित {lo}-{hi}),पुढील तास सुमारे {v} AQI (संभाव्य {lo}-{hi})
+compare.note,Compare page,"Cities without a current reading use weather, season and time of day. Cities where that was not reliable in 2023 ask for a reading.","जिन शहरों के लिए मौजूदा रीडिंग नहीं है, वहाँ मौसम, ऋतु और समय का उपयोग होता है। जहाँ यह 2023 में भरोसेमंद नहीं था, वहाँ रीडिंग माँगी जाती है।","ज्या शहरांसाठी सध्याचे वाचन नाही तिथे हवामान, ऋतू आणि वेळ वापरली जाते. जिथे हे 2023 मध्ये विश्वासार्ह नव्हते तिथे वाचन मागितले जाते."
+compare.open,Compare page,Open forecast,पूर्वानुमान खोलें,अंदाज उघडा
+compare.spark,Compare page,Next 36 hours for {city}: median and 80% range,{city} के अगले 36 घंटे: माध्यिका और 80% दायरा,{city} चे पुढील 36 तास: मध्यका आणि 80% श्रेणी
+compare.summary,Compare page,Right now {best} has the cleanest next hour (about {bestv} AQI) and {worst} the most polluted (about {worstv}).,अभी {best} में अगला घंटा सबसे साफ़ है (लगभग {bestv} AQI) और {worst} में सबसे प्रदूषित (लगभग {worstv})।,सध्या {best} मध्ये पुढील तास सर्वात स्वच्छ आहे (सुमारे {bestv} AQI) आणि {worst} मध्ये सर्वाधिक प्रदूषित (सुमारे {worstv}).
+compare.unvalidated,Compare page,Needs a current reading for a reliable forecast.,भरोसेमंद पूर्वानुमान के लिए मौजूदा रीडिंग चाहिए।,विश्वासार्ह अंदाजासाठी सध्याचे वाचन हवे.
+compare.worst,Compare page,Most polluted,सबसे प्रदूषित,सर्वाधिक प्रदूषित
+cpcb.good,CPCB health statement,Minimal impact.,न्यूनतम प्रभाव।,किमान परिणाम.
+cpcb.moderate,CPCB health statement,"May cause breathing discomfort to people with lung disease such as asthma, and discomfort to people with heart disease, children and older adults.","अस्थमा जैसी फेफड़ों की बीमारी वाले लोगों को सांस लेने में तकलीफ, और हृदय रोगियों, बच्चों व बुज़ुर्गों को असुविधा हो सकती है।","दम्यासारखे फुफ्फुसाचे आजार असलेल्यांना श्वास घेताना त्रास, आणि हृदयरोगी, मुले व ज्येष्ठांना अस्वस्थता जाणवू शकते."
+cpcb.poor,CPCB health statement,"May cause breathing discomfort to people on prolonged exposure, and discomfort to people with heart disease.","लंबे समय तक संपर्क में रहने पर सांस लेने में तकलीफ, और हृदय रोगियों को असुविधा हो सकती है।","दीर्घकाळ संपर्कात राहिल्यास श्वास घेताना त्रास, आणि हृदयरोग्यांना अस्वस्थता होऊ शकते."
+cpcb.satisfactory,CPCB health statement,May cause minor breathing discomfort to sensitive people.,संवेदनशील लोगों को सांस लेने में हल्की तकलीफ हो सकती है।,संवेदनशील लोकांना श्वास घेताना थोडा त्रास होऊ शकतो.
+cpcb.severe,CPCB health statement,"May cause respiratory effects even on healthy people, and serious health impacts on people with lung or heart diseases. Effects may be felt even during light physical activity.","स्वस्थ लोगों पर भी सांस संबंधी असर, और फेफड़ों या हृदय रोग वाले लोगों पर गंभीर असर हो सकता है। हल्की शारीरिक गतिविधि में भी असर महसूस हो सकता है।","निरोगी लोकांवरही श्वसनावर परिणाम, आणि फुफ्फुस किंवा हृदयरोग असलेल्यांवर गंभीर परिणाम होऊ शकतो. हलक्या शारीरिक हालचालीतही परिणाम जाणवू शकतो."
+cpcb.very_poor,CPCB health statement,May cause respiratory illness to people on prolonged exposure. Effect may be more pronounced in people with lung and heart diseases.,लंबे समय तक संपर्क में रहने पर सांस की बीमारी हो सकती है। फेफड़ों और हृदय रोग वाले लोगों पर असर अधिक हो सकता है।,दीर्घकाळ संपर्कात राहिल्यास श्वसनाचा आजार होऊ शकतो. फुफ्फुस व हृदयरोग असलेल्यांवर परिणाम अधिक दिसू शकतो.
+err.generic,Error message,Something went wrong. Please try again.,कुछ गड़बड़ हो गई। कृपया फिर कोशिश करें।,काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा.
+err.weather,Error message,Weather data is unavailable right now. Please try again shortly.,मौसम डेटा अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद फिर कोशिश करें।,हवामान डेटा सध्या उपलब्ध नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.
+faq.a1,FAQ,"India's National Air Quality Index turns pollutant levels into one number from 0 to 500 in six categories. CPCB computes it from the worst of up to eight pollutants, averaged over 24 hours (8 hours for CO and ozone).","भारत का राष्ट्रीय वायु गुणवत्ता सूचकांक प्रदूषकों के स्तर को 0 से 500 की एक संख्या और छह श्रेणियों में बदलता है। CPCB इसे अधिकतम आठ प्रदूषकों में से सबसे खराब से निकालता है, 24 घंटे के औसत पर (CO और ओज़ोन के लिए 8 घंटे)।","भारताचा राष्ट्रीय हवा गुणवत्ता निर्देशांक प्रदूषकांच्या पातळीला 0 ते 500 मधील एका आकड्यात आणि सहा श्रेणींमध्ये बदलतो. CPCB तो जास्तीत जास्त आठ प्रदूषकांपैकी सर्वात वाईटावरून काढते, 24 तासांच्या सरासरीवर (CO आणि ओझोनसाठी 8 तास)."
+faq.a2,FAQ,"Apps use different stations, averaging periods or even the US AQI scale. Vayuwise uses India's scale and averages all of a city's CPCB stations, so it describes the city, not your street.","ऐप अलग स्टेशन, अलग औसत अवधि या अमेरिकी AQI पैमाना भी इस्तेमाल करते हैं। Vayuwise भारत का पैमाना और शहर के सभी CPCB स्टेशनों का औसत लेता है, इसलिए यह शहर बताता है, आपकी गली नहीं।","ॲप वेगवेगळी स्टेशने, वेगळा सरासरी कालावधी किंवा अमेरिकन AQI पट्टीही वापरतात. Vayuwise भारताची पट्टी आणि शहरातील सर्व CPCB स्टेशनांची सरासरी वापरते, त्यामुळे ते शहराचे वर्णन करते, तुमच्या गल्लीचे नाही."
+faq.a3,FAQ,"On 2023 data the model never saw, the typical error was about 24 AQI points with one current reading, and the 80% range contained the real value about 81% of the time. The Track Record shows the details, including where it fails.","2023 के जिस डेटा को मॉडल ने कभी नहीं देखा, उस पर एक मौजूदा रीडिंग के साथ सामान्य त्रुटि लगभग 24 AQI अंक रही, और 80% दायरे में असली मान लगभग 81% समय रहा। ट्रैक रिकॉर्ड में विवरण है, जहाँ यह चूकता है वह भी।","मॉडेलने कधीही न पाहिलेल्या 2023 च्या डेटावर एका सध्याच्या वाचनासह सामान्य त्रुटी सुमारे 24 AQI अंक होती, आणि 80% श्रेणीत खरे मूल्य सुमारे 81% वेळा होते. ट्रॅक रेकॉर्डमध्ये तपशील आहे, जिथे ते चुकते तेही."
+faq.a3n,FAQ,"On 2023 data the model never saw, the typical error with one current reading was {mae} AQI points, and the 80% range contained the real value {cov} of the time. The Track Record shows the details, including where it fails.","2023 के जिस डेटा को मॉडल ने कभी नहीं देखा, उस पर एक मौजूदा रीडिंग के साथ सामान्य त्रुटि {mae} AQI अंक रही, और 80% दायरे में असली मान {cov} समय रहा। ट्रैक रिकॉर्ड में विवरण है, जहाँ यह चूकता है वह भी।","मॉडेलने कधीही न पाहिलेल्या 2023 च्या डेटावर एका सध्याच्या वाचनासह सामान्य त्रुटी {mae} AQI अंक होती, आणि 80% श्रेणीत खरे मूल्य {cov} वेळा होते. ट्रॅक रेकॉर्डमध्ये तपशील आहे, जिथे ते चुकते तेही."
+faq.a4,FAQ,"A recent reading is the single most useful input. Live CPCB station readings are not always available (the feed often does not answer our host), so you can type a number from CPCB or any app you trust. We use it for that request only.","हाल की रीडिंग सबसे उपयोगी इनपुट है। CPCB की लाइव स्टेशन रीडिंग हमेशा उपलब्ध नहीं होती (फ़ीड अक्सर हमारे होस्ट को जवाब नहीं देती), इसलिए आप CPCB या किसी भरोसेमंद ऐप की संख्या लिख सकते हैं। हम इसे केवल उसी अनुरोध के लिए इस्तेमाल करते हैं।","अलीकडचे वाचन हा सर्वात उपयुक्त इनपुट आहे. CPCB चे थेट स्टेशन वाचन नेहमी उपलब्ध नसते (फीड अनेकदा आमच्या होस्टला उत्तर देत नाही), म्हणून तुम्ही CPCB किंवा विश्वासू ॲपवरील आकडा लिहू शकता. आम्ही तो फक्त त्याच विनंतीसाठी वापरतो."
+faq.a5,FAQ,"It estimates how much fine-particle pollution your plan makes you breathe (concentration x breathing rate x time) and compares it with resting in air at the WHO guideline. It is a planning aid, not a medical measure.","यह अनुमान लगाता है कि आपकी योजना में आप कितना सूक्ष्म-कण प्रदूषण सांस में लेंगे (सांद्रता x सांस की दर x समय), और इसकी तुलना WHO दिशानिर्देश वाली हवा में आराम से करता है। यह योजना का साधन है, चिकित्सा माप नहीं।","तुमच्या नियोजनात तुम्ही किती सूक्ष्म-कण प्रदूषण श्वासात घ्याल याचा अंदाज (सांद्रता x श्वासाचा दर x वेळ) घेऊन त्याची तुलना WHO मार्गदर्शक पातळीच्या हवेतील विश्रांतीशी करते. हे नियोजनाचे साधन आहे, वैद्यकीय मोजमाप नाही."
+faq.a6,FAQ,"Forecasts are model estimates with uncertainty. A measured value is only shown when it comes from CPCB stations, and it is labelled with its source and time.","पूर्वानुमान अनिश्चितता वाले मॉडल अनुमान हैं। मापा गया मान केवल तभी दिखाया जाता है जब वह CPCB स्टेशनों से आए, और उस पर स्रोत व समय लिखा होता है।","अंदाज हे अनिश्चिततेसह मॉडेलचे अंदाज आहेत. मोजलेले मूल्य फक्त CPCB स्टेशनांकडून आल्यावरच दाखवले जाते, आणि त्यावर स्रोत व वेळ लिहिलेली असते."
+faq.a7,FAQ,"Nothing. No accounts, no tracking, and readings you type are never stored. Your language, city and theme choices stay in your own browser.","कुछ नहीं। कोई खाता नहीं, कोई ट्रैकिंग नहीं, और आपकी लिखी रीडिंग कभी नहीं सहेजी जाती। आपकी भाषा, शहर और थीम की पसंद आपके अपने ब्राउज़र में रहती है।","काहीही नाही. खाते नाही, ट्रॅकिंग नाही, आणि तुम्ही लिहिलेले वाचन कधीही जतन होत नाही. तुमची भाषा, शहर आणि थीमची निवड तुमच्याच ब्राउझरमध्ये राहते."
+faq.a8,FAQ,No. It is general information to help plan activities. Talk to a doctor about your health.,नहीं। यह गतिविधियों की योजना के लिए सामान्य जानकारी है। अपने स्वास्थ्य के बारे में डॉक्टर से बात करें।,नाही. ही हालचालींच्या नियोजनासाठी सामान्य माहिती आहे. तुमच्या आरोग्याबद्दल डॉक्टरांशी बोला.
+faq.h1,FAQ,Frequently asked questions,अक्सर पूछे जाने वाले प्रश्न,वारंवार विचारले जाणारे प्रश्न
+faq.q1,FAQ,What is AQI?,AQI क्या है?,AQI म्हणजे काय?
+faq.q2,FAQ,Why does this differ from my app?,यह मेरे ऐप से अलग क्यों है?,हे माझ्या ॲपपेक्षा वेगळे का?
+faq.q3,FAQ,How accurate is it?,यह कितना सटीक है?,हे किती अचूक आहे?
+faq.q4,FAQ,"Why is there a ""current reading"" box?",'मौजूदा रीडिंग' का बॉक्स क्यों है?,'सध्याचे वाचन' हा बॉक्स का आहे?
+faq.q5,FAQ,What is the Shwaas Budget?,श्वास बजट क्या है?,श्वास बजेट म्हणजे काय?
+faq.q6,FAQ,Modelled or measured?,मॉडल का अनुमान या माप?,मॉडेलचा अंदाज की मोजमाप?
+faq.q7,FAQ,What do you store about me?,आप मेरे बारे में क्या सहेजते हैं?,तुम्ही माझ्याबद्दल काय जतन करता?
+faq.q8,FAQ,Is this medical advice?,क्या यह चिकित्सा सलाह है?,हा वैद्यकीय सल्ला आहे का?
+footer.contact,Footer,Help and Contact,मदद और संपर्क,मदत आणि संपर्क
+footer.cpcbdata,Footer,CPCB data via Vonter/india-cpcb-aqi (opens GitHub),"CPCB डेटा, Vonter/india-cpcb-aqi के माध्यम से (GitHub खुलेगा)","CPCB डेटा, Vonter/india-cpcb-aqi मार्फत (GitHub उघडेल)"
+footer.disclaimer,Footer,Not medical advice. A reading you type is not verified by us. Forecasts are model estimates with uncertainty.,चिकित्सा सलाह नहीं। आपकी लिखी रीडिंग की हम जाँच नहीं करते। पूर्वानुमान अनिश्चितता वाले मॉडल अनुमान हैं।,वैद्यकीय सल्ला नाही. तुम्ही लिहिलेले वाचन आम्ही तपासत नाही. अंदाज हे अनिश्चिततेसह मॉडेलचे अंदाज आहेत.
+footer.epa,Footer,"EPA Exposure Factors Handbook, ch. 6 (PDF, opens epa.gov)","EPA Exposure Factors Handbook, अध्याय 6 (PDF, epa.gov खुलेगा)","EPA Exposure Factors Handbook, प्रकरण 6 (PDF, epa.gov उघडेल)"
+footer.faq,Footer,FAQ,प्रश्नोत्तर,प्रश्नोत्तरे
+footer.help,Footer,Help,मदद,मदत
+footer.method,Footer,Methodology,कार्यप्रणाली,कार्यपद्धती
+footer.model,Footer,"Model {version}, trained on CPCB data {train}, tested on 2023.","मॉडल {version}, CPCB डेटा {train} पर प्रशिक्षित, 2023 पर जाँचा गया।","मॉडेल {version}, CPCB डेटा {train} वर प्रशिक्षित, 2023 वर तपासलेले."
+footer.modelcard,Footer,Model card (opens GitHub),मॉडल कार्ड (GitHub खुलेगा),मॉडेल कार्ड (GitHub उघडेल)
+footer.portal,Footer,CPCB AQI portal (opens airquality.cpcb.gov.in),CPCB AQI पोर्टल (airquality.cpcb.gov.in खुलेगा),CPCB AQI पोर्टल (airquality.cpcb.gov.in उघडेल)
+footer.privacy,Footer,Privacy,गोपनीयता,गोपनीयता
+footer.product,Footer,Product,उत्पाद,उत्पादन
+footer.repo,Footer,Source code (opens GitHub),सोर्स कोड (GitHub खुलेगा),सोर्स कोड (GitHub उघडेल)
+footer.resources,Footer,Resources,संसाधन,संसाधने
+footer.terms,Footer,Terms,शर्तें,अटी
+footer.weather,Footer,Weather by Open-Meteo.com (opens open-meteo.com),मौसम: Open-Meteo.com (open-meteo.com खुलेगा),हवामान: Open-Meteo.com (open-meteo.com उघडेल)
+footer.who,Footer,WHO air quality guidelines 2021 (opens who.int),WHO वायु गुणवत्ता दिशानिर्देश 2021 (who.int खुलेगा),WHO हवा गुणवत्ता मार्गदर्शक 2021 (who.int उघडेल)
+forecast.csv,Forecast page,Download CSV,CSV डाउनलोड करें,CSV डाउनलोड करा
+forecast.h1,Forecast page,Forecast,पूर्वानुमान,अंदाज
+forecast.reliability,Forecast page,How sure is it?,यह कितना पक्का है?,हे किती खात्रीशीर आहे?
+forecast.summary,Forecast page,"{city}: about {first} AQI ({firstCat}) in the next hour, highest about {peak} around {peakTime}, lowest about {low} around {lowTime}.","{city}: अगले घंटे लगभग {first} AQI ({firstCat}), सबसे अधिक लगभग {peak} ({peakTime} के आसपास), सबसे कम लगभग {low} ({lowTime} के आसपास)।","{city}: पुढील तासात सुमारे {first} AQI ({firstCat}), सर्वाधिक सुमारे {peak} ({peakTime} च्या सुमारास), सर्वात कमी सुमारे {low} ({lowTime} च्या सुमारास)."
+forecast.table,Forecast page,Show data table,डेटा तालिका दिखाएँ,डेटा तक्ता दाखवा
+forecast.tableHide,Forecast page,Hide data table,डेटा तालिका छिपाएँ,डेटा तक्ता लपवा
+forecast.title,Forecast page,Next 36 hours,अगले 36 घंटे,पुढील 36 तास
+forecast.updated,Forecast page,Updated at {time}. Forecast run from {origin}.,{time} पर अपडेट हुआ। पूर्वानुमान {origin} से चलाया गया।,{time} वाजता अद्ययावत. अंदाज {origin} पासून चालवला.
+health.allTitle,Health Guide,All six categories,सभी छह श्रेणियाँ,सर्व सहा श्रेणी
+health.cpcb,Health Guide,CPCB health statement,CPCB स्वास्थ्य कथन,CPCB आरोग्य विधान
+health.general,Health Guide,Most people,अधिकतर लोग,बहुतेक लोक
+health.h1,Health Guide,Health Guide,स्वास्थ्य गाइड,आरोग्य मार्गदर्शक
+health.intro,Health Guide,Rule-based suggestions from CPCB's category descriptions. Not medical advice.,CPCB के श्रेणी विवरणों पर आधारित सुझाव। चिकित्सा सलाह नहीं।,CPCB च्या श्रेणी वर्णनांवर आधारित सूचना. वैद्यकीय सल्ला नाही.
+health.range,Health Guide,AQI,AQI,AQI
+health.sensitive,Health Guide,"Children, older adults, asthma","बच्चे, बुज़ुर्ग, अस्थमा","मुले, ज्येष्ठ, दमा"
+health.when,Health Guide,When to talk to a doctor,डॉक्टर से कब बात करें,डॉक्टरांशी केव्हा बोलावे
+health.whenText,Health Guide,"If you have breathing trouble, chest pain or symptoms that worry you, contact a doctor or emergency services. This app cannot judge your health.","अगर सांस लेने में तकलीफ, सीने में दर्द या चिंता वाले लक्षण हों, तो डॉक्टर या आपातकालीन सेवा से संपर्क करें। यह ऐप आपके स्वास्थ्य का आकलन नहीं कर सकता।","श्वास घेताना त्रास, छातीत दुखणे किंवा काळजी वाटणारी लक्षणे असल्यास डॉक्टर किंवा आपत्कालीन सेवेशी संपर्क साधा. हे ॲप तुमच्या आरोग्याचे मूल्यमापन करू शकत नाही."
+help.h1,Help and Contact,Help and Contact,मदद और संपर्क,मदत आणि संपर्क
+help.issues,Help and Contact,Open an issue on GitHub (opens github.com),GitHub पर issue खोलें (github.com खुलेगा),GitHub वर issue उघडा (github.com उघडेल)
+help.mail,Help and Contact,Email the maker (opens your email app),निर्माता को ईमेल करें (आपका ईमेल ऐप खुलेगा),निर्मातीला ईमेल करा (तुमचे ईमेल ॲप उघडेल)
+help.text,Help and Contact,Vayuwise has no backend for messages and stores nothing you send. To report a problem or suggest an idea:,Vayuwise में संदेशों के लिए कोई सर्वर नहीं है और आप जो भेजते हैं वह सहेजा नहीं जाता। समस्या बताने या सुझाव देने के लिए:,Vayuwise मध्ये संदेशांसाठी सर्व्हर नाही आणि तुम्ही पाठवलेले काहीही जतन होत नाही. समस्या कळवण्यासाठी किंवा कल्पना सुचवण्यासाठी:
+help.tip,Help and Contact,"Tip: if the page is slow the first time, the free server is waking up. Wait about a minute and reload.","सुझाव: अगर पहली बार पेज धीमा हो, तो मुफ़्त सर्वर जाग रहा है। लगभग एक मिनट रुककर फिर लोड करें।",टीप: पहिल्यांदा पान हळू असल्यास मोफत सर्व्हर जागा होत आहे. सुमारे एक मिनिट थांबून पुन्हा लोड करा.
+home.catIntro,Home page,India's National AQI from the Central Pollution Control Board (CPCB).,केंद्रीय प्रदूषण नियंत्रण बोर्ड (CPCB) का राष्ट्रीय AQI।,केंद्रीय प्रदूषण नियंत्रण मंडळाचा (CPCB) राष्ट्रीय AQI.
+home.catSource,Home page,Ranges and meanings: CPCB National AQI (2014).,दायरे और अर्थ: CPCB राष्ट्रीय AQI (2014)।,श्रेणी आणि अर्थ: CPCB राष्ट्रीय AQI (2014).
+home.catTitle,Home page,The six AQI categories,AQI की छह श्रेणियाँ,AQI च्या सहा श्रेणी
+home.cta1,Home page,Check my city,मेरा शहर देखें,माझे शहर पाहा
+home.cta2,Home page,Plan my day,मेरे दिन की योजना,माझ्या दिवसाचे नियोजन
+home.eyebrow,Home page,Hourly air quality for 9 Indian cities,भारत के 9 शहरों के लिए प्रति घंटा वायु गुणवत्ता,भारतातील 9 शहरांसाठी तासागणिक हवा गुणवत्ता
+home.howTitle,Home page,How it works,यह कैसे काम करता है,हे कसे काम करते
+home.note,Home page,"No accounts, nothing stored. You only type a number if you want to.","कोई खाता नहीं, कुछ सहेजा नहीं जाता। चाहें तो ही कोई संख्या लिखें।","खाते नाही, काहीही जतन होत नाही. हवे असेल तरच आकडा लिहा."
+home.preview,Home page,Live preview,लाइव झलक,थेट झलक
+home.previewClear,Home page,Clear Hour for a 1-hour walk: {start}.,1 घंटे की सैर के लिए साफ़ घंटा: {start}।,1 तासाच्या चालण्यासाठी स्वच्छ तास: {start}.
+home.previewLink,Home page,See the full forecast,पूरा पूर्वानुमान देखें,पूर्ण अंदाज पाहा
+home.problem1,Home page,"One AQI number does not say when the air will be better, how sure that is, or why.","एक AQI संख्या यह नहीं बताती कि हवा कब बेहतर होगी, यह कितना पक्का है, या क्यों।","एक AQI आकडा हवा कधी चांगली होईल, ते किती खात्रीशीर आहे, किंवा का, हे सांगत नाही."
+home.problem2,Home page,"Vayuwise forecasts the next 36 hours with an honest range, explains the forecast and plans your day.","Vayuwise अगले 36 घंटों का पूर्वानुमान ईमानदार दायरे के साथ देता है, उसे समझाता है और आपके दिन की योजना बनाता है।","Vayuwise पुढील 36 तासांचा अंदाज प्रामाणिक श्रेणीसह देते, तो समजावते आणि तुमच्या दिवसाचे नियोजन करते."
+home.step1,Home page,A model trained on CPCB data and weather forecasts each of the next 36 hours.,CPCB डेटा और मौसम पर प्रशिक्षित मॉडल अगले 36 घंटों में से हर घंटे का पूर्वानुमान देता है।,CPCB डेटा आणि हवामानावर प्रशिक्षित मॉडेल पुढील 36 तासांपैकी प्रत्येक तासाचा अंदाज देते.
+home.step1t,Home page,Forecast,पूर्वानुमान,अंदाज
+home.step2,Home page,"The Why tab shows which inputs moved the forecast up or down, in AQI points.",'क्यों' टैब दिखाता है कि किन इनपुट ने पूर्वानुमान को AQI अंकों में ऊपर या नीचे किया।,'का' टॅब दाखवतो की कोणत्या इनपुटने अंदाज AQI अंकांमध्ये वर किंवा खाली नेला.
+home.step2t,Home page,See why,कारण देखें,कारण पाहा
+home.step3,Home page,"Every hour has an 80% range, checked against what actually happened in 2023.","हर घंटे का 80% दायरा है, जिसे 2023 के असली आँकड़ों से जाँचा गया।","प्रत्येक तासाची 80% श्रेणी आहे, जी 2023 मध्ये प्रत्यक्ष घडलेल्याशी तपासली आहे."
+home.step3t,Home page,See how sure,भरोसा देखें,खात्री पाहा
+home.step4,Home page,"Shwaas Budget adds up the polluted air your plan makes you breathe, and finds better times.","श्वास बजट जोड़ता है कि आपकी योजना में आप कितनी प्रदूषित हवा लेंगे, और बेहतर समय सुझाता है।",श्वास बजेट तुमच्या नियोजनात तुम्ही किती प्रदूषित हवा घ्याल ते मोजते आणि चांगल्या वेळा सुचवते.
+home.step4t,Home page,Plan your day,दिन की योजना,दिवसाचे नियोजन
+home.trust1,Home page,"Trained on official hourly AQI from 2018 to 2021, tested on 2023 it had never seen.","2018 से 2021 के आधिकारिक प्रति घंटा AQI पर प्रशिक्षित, और 2023 पर जाँचा गया जिसे मॉडल ने कभी नहीं देखा।","2018 ते 2021 च्या अधिकृत तासागणिक AQI वर प्रशिक्षित, आणि मॉडेलने कधीही न पाहिलेल्या 2023 वर तपासलेले."
+home.trust1t,Home page,Real CPCB data,असली CPCB डेटा,खरा CPCB डेटा
+home.trust2,Home page,"Each forecast has an 80% prediction interval, calibrated separately for each situation.","हर पूर्वानुमान का 80% पूर्वानुमान अंतराल है, जो हर स्थिति के लिए अलग से कैलिब्रेट किया गया है।","प्रत्येक अंदाजाला 80% अंदाज अंतराल आहे, जे प्रत्येक परिस्थितीसाठी स्वतंत्रपणे कॅलिब्रेट केले आहे."
+home.trust2n,Home page,Each forecast has an 80% prediction interval; on 2023 data it held {cov} of the time with one current reading.,हर पूर्वानुमान का 80% पूर्वानुमान अंतराल है; 2023 के डेटा पर एक मौजूदा रीडिंग के साथ यह {cov} समय सही रहा।,प्रत्येक अंदाजाला 80% अंदाज अंतराल आहे; 2023 च्या डेटावर एका सध्याच्या वाचनासह ते {cov} वेळा बरोबर ठरले.
+home.trust2t,Home page,Honest ranges,ईमानदार दायरे,प्रामाणिक श्रेणी
+home.trust3,Home page,"SHAP shows how the model used its inputs. It describes the model, not physical causes.","SHAP दिखाता है कि मॉडल ने अपने इनपुट का कैसे उपयोग किया। यह मॉडल का वर्णन है, भौतिक कारणों का नहीं।","SHAP दाखवते की मॉडेलने इनपुटचा कसा वापर केला. हे मॉडेलचे वर्णन आहे, भौतिक कारणांचे नाही."
+home.trust3t,Home page,Explains the model,मॉडल को समझाता है,मॉडेल समजावते
+home.trust4,Home page,"Forecast vs reality for every 2023 day, including where it fails.","2023 के हर दिन का पूर्वानुमान बनाम वास्तविकता, जहाँ यह चूकता है वह भी।","2023 च्या प्रत्येक दिवसाचा अंदाज विरुद्ध वास्तव, जिथे ते चुकते तेही."
+home.trust4t,Home page,Public track record,सार्वजनिक ट्रैक रिकॉर्ड,सार्वजनिक ट्रॅक रेकॉर्ड
+home.trustTitle,Home page,Why you can trust this,आप इस पर भरोसा क्यों कर सकते हैं,यावर विश्वास का ठेवावा
+home.tryBudget,Home page,"How much polluted air your day adds up to, and when to move things.","आपके दिन में कितनी प्रदूषित हवा जुड़ती है, और क्या कब बदलें।","तुमच्या दिवसात किती प्रदूषित हवा जमा होते, आणि काय केव्हा हलवावे."
+home.tryCompare,Home page,All 9 cities side by side for the next 36 hours.,अगले 36 घंटों के लिए सभी 9 शहर एक साथ।,पुढील 36 तासांसाठी सर्व 9 शहरे एकत्र.
+home.tryTitle,Home page,Try the rest,बाकी भी देखें,बाकीचेही पाहा
+home.tryTrack,Home page,"How the forecasts did on 2023, and where they struggle.","2023 में पूर्वानुमान कैसे रहे, और कहाँ कमज़ोर रहे।","2023 मध्ये अंदाज कसे ठरले, आणि कुठे कमी पडले."
+home.tryWhy,Home page,"What pushed the forecast up or down, hour by hour.",हर घंटे पूर्वानुमान को किसने ऊपर या नीचे किया।,प्रत्येक तासाला अंदाज कशाने वर किंवा खाली गेला.
+how.data,How we know,Data: official CPCB hourly AQI (averaged over each city's stations) and hourly weather from Open-Meteo.,डेटा: CPCB का आधिकारिक प्रति घंटा AQI (हर शहर के स्टेशनों का औसत) और Open-Meteo का प्रति घंटा मौसम।,डेटा: CPCB चा अधिकृत तासागणिक AQI (प्रत्येक शहरातील स्टेशनांची सरासरी) आणि Open-Meteo चे तासागणिक हवामान.
+how.interval,How we know,"The 80% range is calibrated separately for each situation (hourly readings, one reading, no reading) and for each lead time.","80% दायरा हर स्थिति (प्रति घंटा रीडिंग, एक रीडिंग, कोई रीडिंग नहीं) और हर समय-अंतर के लिए अलग से कैलिब्रेट किया गया है।","80% श्रेणी प्रत्येक परिस्थितीसाठी (तासागणिक वाचने, एक वाचन, वाचन नाही) आणि प्रत्येक वेळ-अंतरासाठी स्वतंत्रपणे कॅलिब्रेट केली आहे."
+how.limits,How we know,"Limits: city-level only, trained on reanalysis weather but run on forecasts, weakest on Severe days.","सीमाएँ: केवल शहर-स्तर, प्रशिक्षण पुनर्विश्लेषित मौसम पर पर उपयोग पूर्वानुमानित मौसम पर, और 'गंभीर' दिनों पर सबसे कमज़ोर।","मर्यादा: फक्त शहर पातळी, प्रशिक्षण पुनर्विश्लेषित हवामानावर पण वापर अंदाजित हवामानावर, आणि 'गंभीर' दिवसांवर सर्वात कमकुवत."
+how.model,How we know,"Model: gradient-boosted trees (LightGBM) that predict the change from the current reading, or from the usual level when there is no reading.","मॉडल: ग्रेडिएंट-बूस्टेड पेड़ (LightGBM), जो मौजूदा रीडिंग से बदलाव का, या रीडिंग न हो तो सामान्य स्तर से बदलाव का पूर्वानुमान देते हैं।","मॉडेल: ग्रेडियंट-बूस्टेड झाडे (LightGBM), जी सध्याच्या वाचनापासूनच्या बदलाचा, किंवा वाचन नसल्यास नेहमीच्या पातळीपासूनच्या बदलाचा अंदाज देतात."
+how.numbers,How we know,On 2023 data: typical error {mae1} AQI with one current reading ({cov1} range coverage) and {mae0} AQI with no reading ({cov0} coverage).,2023 के डेटा पर: एक मौजूदा रीडिंग के साथ सामान्य त्रुटि {mae1} AQI (दायरा कवरेज {cov1}) और बिना रीडिंग के {mae0} AQI (कवरेज {cov0})।,2023 च्या डेटावर: एका सध्याच्या वाचनासह सामान्य त्रुटी {mae1} AQI (श्रेणी व्याप्ती {cov1}) आणि वाचनाशिवाय {mae0} AQI (व्याप्ती {cov0}).
+how.shap,How we know,"SHAP values show how much each group of inputs moved this forecast. They describe the model, not what physically caused the pollution. LIME is a second method; differences between the two are not a measure of uncertainty.","SHAP मान दिखाते हैं कि इनपुट के हर समूह ने इस पूर्वानुमान को कितना बदला। ये मॉडल का वर्णन हैं, प्रदूषण के भौतिक कारणों का नहीं। LIME दूसरी विधि है; दोनों का अंतर अनिश्चितता का माप नहीं है।","SHAP मूल्ये दाखवतात की इनपुटच्या प्रत्येक गटाने हा अंदाज किती बदलला. ती मॉडेलचे वर्णन आहेत, प्रदूषणाच्या भौतिक कारणांचे नाहीत. LIME ही दुसरी पद्धत आहे; दोघांतील फरक अनिश्चिततेचे माप नाही."
+how.window,How we know,"Trained on 2018-2021, intervals calibrated on 2022, tested on 2023, a year the model never saw.","2018-2021 पर प्रशिक्षण, 2022 पर दायरे का कैलिब्रेशन, और 2023 पर जाँच, जिसे मॉडल ने कभी नहीं देखा।","2018-2021 वर प्रशिक्षण, 2022 वर श्रेणीचे कॅलिब्रेशन, आणि मॉडेलने कधीही न पाहिलेल्या 2023 वर तपासणी."
+ics.desc,Calendar export,"Lowest forecast pollution window from Vayuwise (median AQI {aqi}). A forecast, not a guarantee.","Vayuwise के अनुसार सबसे कम अनुमानित प्रदूषण का समय (माध्यिका AQI {aqi})। यह पूर्वानुमान है, गारंटी नहीं।","Vayuwise नुसार सर्वात कमी अंदाजित प्रदूषणाची वेळ (मध्यका AQI {aqi}). हा अंदाज आहे, हमी नाही."
+ics.title,Calendar export,Clear Hour ({activity}),साफ़ घंटा ({activity}),स्वच्छ तास ({activity})
+insight.best_worst,Track Record insight,"With a current reading, errors are smallest in {best} (MAE {best_mae}) and largest in {worst} (MAE {worst_mae}).",मौजूदा रीडिंग के साथ त्रुटि {best} में सबसे कम (MAE {best_mae}) और {worst} में सबसे अधिक (MAE {worst_mae}) है।,सध्याच्या वाचनासह त्रुटी {best} मध्ये सर्वात कमी (MAE {best_mae}) आणि {worst} मध्ये सर्वाधिक (MAE {worst_mae}) आहे.
+insight.lead_time,Track Record insight,Error grows with lead time: MAE {first} at 1-6 hours ahead vs {last} at 25-36 hours.,"समय-अंतर के साथ त्रुटि बढ़ती है: 1-6 घंटे आगे MAE {first}, 25-36 घंटे आगे {last}।","वेळ-अंतरासोबत त्रुटी वाढते: 1-6 तास पुढे MAE {first}, 25-36 तास पुढे {last}."
+insight.narrow_no_reading,Track Record insight,"Without a current reading, ranges are too narrow (under 70%) in {cities}. The app asks for a reading there.",मौजूदा रीडिंग के बिना {cities} में दायरे बहुत संकरे हैं (70% से कम)। वहाँ ऐप रीडिंग माँगता है।,सध्याच्या वाचनाशिवाय {cities} मध्ये श्रेणी खूप अरुंद आहेत (70% पेक्षा कमी). तिथे ॲप वाचन मागते.
+insight.persistence_better,Track Record insight,"With one reading, simply repeating that reading is as good or better in {cities}.","एक रीडिंग के साथ, केवल उसी रीडिंग को दोहराना {cities} में बराबर या बेहतर है।","एका वाचनासह, तेच वाचन पुन्हा वापरणे {cities} मध्ये तितकेच किंवा अधिक चांगले आहे."
+insight.vs_seasonal,Track Record insight,"Without a reading, the model is {gain} better than the seasonal average (MAE {model} vs {clim}).",रीडिंग के बिना मॉडल मौसमी औसत से {gain} बेहतर है (MAE {model} बनाम {clim})।,वाचनाशिवाय मॉडेल हंगामी सरासरीपेक्षा {gain} चांगले आहे (MAE {model} विरुद्ध {clim}).
+insight.weakest_category,Track Record insight,The 80% range is least reliable on {category} hours: it held {coverage} of the time.,80% दायरा {category} घंटों पर सबसे कम भरोसेमंद है: वह {coverage} समय सही रहा।,80% श्रेणी {category} तासांवर सर्वात कमी विश्वासार्ह आहे: ती {coverage} वेळा बरोबर ठरली.
+language,Other,Language,भाषा,भाषा
+legend.band,Chart legend,80% prediction interval,80% पूर्वानुमान अंतराल,80% अंदाज अंतराल
+legend.clear,Chart legend,Clear Hour,साफ़ घंटा,स्वच्छ तास
+legend.median,Chart legend,Median forecast,माध्यिका पूर्वानुमान,मध्यका अंदाज
+legend.now,Chart legend,Now,अभी,आत्ता
+legend.observed,Chart legend,Observed,मापा गया,मोजलेले
+nav.about,Navigation tab,About,परिचय,माहिती
+nav.budget,Navigation tab,Shwaas Budget,श्वास बजट,श्वास बजेट
+nav.compare,Navigation tab,Compare,तुलना,तुलना
+nav.forecast,Navigation tab,Forecast,पूर्वानुमान,अंदाज
+nav.health,Navigation tab,Health Guide,स्वास्थ्य गाइड,आरोग्य मार्गदर्शक
+nav.home,Navigation tab,Home,होम,मुख्यपृष्ठ
+nav.menu,Navigation tab,Menu,मेनू,मेनू
+nav.track,Navigation tab,Track Record,ट्रैक रिकॉर्ड,ट्रॅक रेकॉर्ड
+nav.why,Navigation tab,Why,क्यों,का
+needs.button,Needs-a-reading panel,Type a current reading,मौजूदा रीडिंग लिखें,सध्याचे वाचन लिहा
+needs.how,Needs-a-reading panel,"Open the CPCB air quality site (airquality.cpcb.gov.in) or any AQI app you trust, find a station in your city, and type its current AQI below. Vayuwise will then forecast the next 36 hours.","CPCB की वायु गुणवत्ता साइट (airquality.cpcb.gov.in) या कोई भरोसेमंद AQI ऐप खोलें, अपने शहर का कोई स्टेशन चुनें, और उसका मौजूदा AQI नीचे लिखें। फिर Vayuwise अगले 36 घंटों का पूर्वानुमान देगा।","CPCB ची हवा गुणवत्ता साइट (airquality.cpcb.gov.in) किंवा विश्वासू AQI ॲप उघडा, तुमच्या शहरातील एखादे स्टेशन निवडा, आणि त्याचा सध्याचा AQI खाली लिहा. मग Vayuwise पुढील 36 तासांचा अंदाज देईल."
+needs.title,Needs-a-reading panel,{city} needs a current reading,{city} के लिए मौजूदा रीडिंग चाहिए,{city} साठी सध्याचे वाचन हवे
+needs.why,Needs-a-reading panel,"Without a reading, our 2023 tests showed the forecast range for {city} held only {cov} of the time, so we would rather not show a forecast we can't stand behind.","रीडिंग के बिना, 2023 की जाँच में {city} के लिए पूर्वानुमान का दायरा केवल {cov} समय सही रहा, इसलिए हम ऐसा पूर्वानुमान नहीं दिखाना चाहते जिस पर भरोसा न किया जा सके।","वाचनाशिवाय, 2023 च्या तपासणीत {city} साठी अंदाजाची श्रेणी फक्त {cov} वेळा बरोबर ठरली, म्हणून ज्यावर विश्वास ठेवता येणार नाही असा अंदाज आम्ही दाखवू इच्छित नाही."
+nf.h1,Page not found,Page not found,पेज नहीं मिला,पान सापडले नाही
+nf.home,Page not found,Go to the home page,होम पेज पर जाएँ,मुख्यपृष्ठावर जा
+privacy.1,Privacy page,There are no accounts and no tracking or analytics.,"कोई खाता नहीं, कोई ट्रैकिंग या एनालिटिक्स नहीं।","खाते नाही, ट्रॅकिंग किंवा ॲनालिटिक्स नाही."
+privacy.2,Privacy page,"A reading you type is sent to our server only to compute that forecast, and is never stored or logged.","आपकी लिखी रीडिंग केवल उस पूर्वानुमान के लिए हमारे सर्वर पर भेजी जाती है, और कभी सहेजी या लॉग नहीं की जाती।","तुम्ही लिहिलेले वाचन फक्त त्या अंदाजासाठी आमच्या सर्व्हरवर पाठवले जाते, आणि कधीही जतन किंवा लॉग केले जात नाही."
+privacy.3,Privacy page,"Your browser asks Open-Meteo for the chosen city's weather. Only the city's coordinates are sent, never your location.","आपका ब्राउज़र चुने गए शहर का मौसम Open-Meteo से माँगता है। केवल शहर के निर्देशांक भेजे जाते हैं, आपका स्थान कभी नहीं।","तुमचा ब्राउझर निवडलेल्या शहराचे हवामान Open-Meteo कडून मागतो. फक्त शहराचे निर्देशांक पाठवले जातात, तुमचे स्थान कधीही नाही."
+privacy.4,Privacy page,"Your language, city and theme are saved in your own browser so they stay the same next time. The last forecast is saved there too for offline use.","आपकी भाषा, शहर और थीम आपके अपने ब्राउज़र में सहेजी जाती है ताकि अगली बार वही रहे। ऑफ़लाइन उपयोग के लिए आखिरी पूर्वानुमान भी वहीं रहता है।","तुमची भाषा, शहर आणि थीम तुमच्याच ब्राउझरमध्ये जतन होते जेणेकरून पुढच्या वेळीही तीच राहील. ऑफलाइन वापरासाठी शेवटचा अंदाजही तिथेच राहतो."
+privacy.h1,Privacy page,Privacy,गोपनीयता,गोपनीयता
+profile.adult,Profile name,Adult,वयस्क,प्रौढ
+profile.asthma,Profile name,Asthma or allergies,अस्थमा या एलर्जी,दमा किंवा ॲलर्जी
+profile.child,Profile name,Child (6-10),बच्चा (6-10),मूल (6-10)
+profile.commuter,Profile name,Commuter,रोज़ आने-जाने वाले,रोज प्रवास करणारे
+profile.elder,Profile name,Older adult (61-70),बुज़ुर्ग (61-70),ज्येष्ठ (61-70)
+profile.runner,Profile name,Runner,धावक,धावपटू
+reading.clear,Reading input,Clear,हटाएँ,काढा
+reading.help,Reading input,Optional. Between 1 and 500. We never store it.,वैकल्पिक। 1 से 500 के बीच। हम इसे कभी नहीं सहेजते।,ऐच्छिक. 1 ते 500 दरम्यान. आम्ही ते कधीही जतन करत नाही.
+reading.invalid,Reading input,Enter a whole number between 1 and 500.,1 से 500 के बीच एक पूर्ण संख्या लिखें।,1 ते 500 दरम्यान पूर्ण संख्या लिहा.
+reading.label,Reading input,Have a current AQI reading? (from CPCB or any app you trust),क्या आपके पास मौजूदा AQI रीडिंग है? (CPCB या किसी भरोसेमंद ऐप से),तुमच्याकडे सध्याचे AQI वाचन आहे का? (CPCB किंवा विश्वासू ॲपवरून)
+reading.use,Reading input,Use reading,रीडिंग इस्तेमाल करें,वाचन वापरा
+rel.note,Reliability note,"In 2023 tests, the 80% range contained the real AQI {cov} of the time in this situation ({city} in this city).","2023 की जाँच में, इस स्थिति में 80% दायरे में असली AQI {cov} समय रहा (इस शहर में {city})।","2023 च्या तपासणीत, या परिस्थितीत 80% श्रेणीत खरा AQI {cov} वेळा होता (या शहरात {city})."
+rel.unvalidated,Reliability note,A reliable forecast can't be made for {city} without a current reading: in 2023 the range held only {cov} of the time. Enter a reading above.,मौजूदा रीडिंग के बिना {city} के लिए भरोसेमंद पूर्वानुमान नहीं बन सकता: 2023 में दायरा केवल {cov} समय सही रहा। ऊपर रीडिंग लिखें।,सध्याच्या वाचनाशिवाय {city} साठी विश्वासार्ह अंदाज देता येत नाही: 2023 मध्ये श्रेणी फक्त {cov} वेळा बरोबर ठरली. वर वाचन लिहा.
+scenario.full,Track Record situation,Hourly readings,प्रति घंटा रीडिंग,तासागणिक वाचने
+scenario.none,Track Record situation,No reading,कोई रीडिंग नहीं,वाचन नाही
+scenario.single,Track Record situation,One current reading,एक मौजूदा रीडिंग,एक सध्याचे वाचन
+share.line,Share card,"{city}: my plan uses {before}% of a clean-air budget; with Vayuwise's timing, {after}%.",{city}: मेरी योजना साफ़-हवा बजट का {before}% उपयोग करती है; Vayuwise के समय से {after}%।,{city}: माझे नियोजन स्वच्छ-हवा बजेटपैकी {before}% वापरते; Vayuwise च्या वेळेनुसार {after}%.
+share.ref,Share card,"100% = resting for the same hours in air at the WHO 24-hour PM2.5 guideline (15 µg/m³). A forecast, not a measurement.","100% = उतने ही घंटे WHO 24-घंटे PM2.5 दिशानिर्देश (15 µg/m³) वाली हवा में आराम। यह पूर्वानुमान है, माप नहीं।","100% = तितकेच तास WHO 24-तास PM2.5 मार्गदर्शक पातळीच्या (15 µg/m³) हवेत विश्रांती. हा अंदाज आहे, मोजमाप नाही."
+share.saved,Share card,Share card downloaded.,शेयर कार्ड डाउनलोड हो गया।,शेअर कार्ड डाउनलोड झाले.
+share.title,Share card,My Shwaas Budget,मेरा श्वास बजट,माझे श्वास बजेट
+skip,Other,Skip to main content,मुख्य सामग्री पर जाएँ,मुख्य मजकुराकडे जा
+speak.pause,Read aloud,Pause,रोकें (कुछ देर),थांबवा (थोडा वेळ)
+speak.resume,Read aloud,Resume,फिर से चलाएँ,पुन्हा सुरू करा
+speak.start,Read aloud,Read aloud,सुनें,ऐका
+speak.state.idle,Read aloud,Reading stopped.,सुनाना बंद।,वाचन बंद.
+speak.state.paused,Read aloud,Reading paused.,सुनाना रुका हुआ है।,वाचन थांबवले आहे.
+speak.state.speaking,Read aloud,Reading aloud.,सुनाया जा रहा है।,मोठ्याने वाचत आहे.
+speak.stop,Read aloud,Stop reading,सुनना बंद करें,ऐकणे बंद करा
+stats.low,Forecast stats,lowest ({time}),सबसे कम ({time}),सर्वात कमी ({time})
+stats.next,Forecast stats,next hour ({time}),अगला घंटा ({time}),पुढील तास ({time})
+stats.peak,Forecast stats,highest ({time}),सबसे अधिक ({time}),सर्वाधिक ({time})
+status.error,Status message,Could not load:,लोड नहीं हो सका:,लोड करता आले नाही:
+status.loading,Status message,Loading forecast...,पूर्वानुमान लोड हो रहा है...,अंदाज लोड होत आहे...
+status.saved,Status message,Offline: showing the saved forecast from {time}.,ऑफ़लाइन: {time} का सहेजा गया पूर्वानुमान दिखाया जा रहा है।,ऑफलाइन: {time} चा जतन केलेला अंदाज दाखवत आहोत.
+table.band,Data table,80% range,80% दायरा,80% श्रेणी
+table.caption,Data table,Hourly forecast for {city}: median and 80% range (AQI),{city} का प्रति घंटा पूर्वानुमान: माध्यिका और 80% दायरा (AQI),{city} चा तासागणिक अंदाज: मध्यका आणि 80% श्रेणी (AQI)
+table.category,Data table,Category,श्रेणी,श्रेणी
+table.median,Data table,Median,माध्यिका,मध्यका
+table.time,Data table,Time,समय,वेळ
+tagline,Other,Know why the air is bad. Pick your clear hour.,जानिए हवा क्यों खराब है। अपना साफ़ घंटा चुनिए।,हवा खराब का आहे ते जाणा. तुमचा स्वच्छ तास निवडा.
+terms.1,Terms page,Vayuwise is a free prototype. Forecasts are model estimates with uncertainty and can be wrong.,Vayuwise एक मुफ़्त प्रोटोटाइप है। पूर्वानुमान अनिश्चितता वाले मॉडल अनुमान हैं और गलत हो सकते हैं।,Vayuwise हा मोफत प्रोटोटाइप आहे. अंदाज हे अनिश्चिततेसह मॉडेलचे अंदाज आहेत आणि चुकू शकतात.
+terms.2,Terms page,It is not medical advice and not an official CPCB product. Do not rely on it for health or safety decisions.,यह चिकित्सा सलाह नहीं है और CPCB का आधिकारिक उत्पाद नहीं है। स्वास्थ्य या सुरक्षा के निर्णयों के लिए इस पर निर्भर न रहें।,हा वैद्यकीय सल्ला नाही आणि CPCB चे अधिकृत उत्पादन नाही. आरोग्य किंवा सुरक्षिततेच्या निर्णयांसाठी यावर अवलंबून राहू नका.
+terms.3,Terms page,Code is MIT-licensed. Data keeps its own licences: CPCB-derived data (ODbL) and Open-Meteo weather (CC BY 4.0).,कोड MIT लाइसेंस में है। डेटा के अपने लाइसेंस हैं: CPCB से लिया गया डेटा (ODbL) और Open-Meteo मौसम (CC BY 4.0)।,कोड MIT परवान्याखाली आहे. डेटाचे स्वतःचे परवाने आहेत: CPCB वरून घेतलेला डेटा (ODbL) आणि Open-Meteo हवामान (CC BY 4.0).
+terms.h1,Terms page,Terms,शर्तें,अटी
+theme,Theme switch,Theme,थीम,थीम
+theme.dark,Theme switch,Dark,डार्क,गडद
+theme.light,Theme switch,Light,लाइट,फिकी
+tier.none,Data source chip,No current reading,कोई मौजूदा रीडिंग नहीं,सध्याचे वाचन नाही
+tier.observed,Data source chip,Observed station reading,स्टेशन की मापी गई रीडिंग,स्टेशनचे मोजलेले वाचन
+tier.user,Data source chip,Your reading,आपकी रीडिंग,तुमचे वाचन
+track.allcities,Track Record,"All cities, {days} city-days:","सभी शहर, {days} शहर-दिन:","सर्व शहरे, {days} शहर-दिवस:"
+track.byCategory,Track Record,By observed category (one current reading),मापी गई श्रेणी के अनुसार (एक मौजूदा रीडिंग),मोजलेल्या श्रेणीनुसार (एक सध्याचे वाचन)
+track.byCity,Track Record,By city (one current reading),शहर के अनुसार (एक मौजूदा रीडिंग),शहरानुसार (एक सध्याचे वाचन)
+track.byScenario,Track Record,By how much recent AQI is known,"हाल का AQI कितना ज्ञात है, उसके अनुसार",अलीकडचा AQI किती माहीत आहे त्यानुसार
+track.calAlt,Track Record,"Share of 2023 hours inside the 80% range, by hours ahead, for hourly readings, one reading and no reading. The dashed line is the 80% target.","2023 के घंटों का वह हिस्सा जो 80% दायरे में रहा, कितने घंटे आगे के हिसाब से, प्रति घंटा रीडिंग, एक रीडिंग और बिना रीडिंग के लिए। डैश रेखा 80% लक्ष्य है।","2023 मधील तासांचा 80% श्रेणीत आलेला वाटा, किती तास पुढे यानुसार, तासागणिक वाचने, एक वाचन आणि वाचनाशिवाय. तुटक रेषा 80% लक्ष्य आहे."
+track.calNote,Track Record,"Bars: hourly readings, one reading, no reading. Dashed line: the 80% target.","पट्टियाँ: प्रति घंटा रीडिंग, एक रीडिंग, कोई रीडिंग नहीं। डैश रेखा: 80% लक्ष्य।","पट्ट्या: तासागणिक वाचने, एक वाचन, वाचन नाही. तुटक रेषा: 80% लक्ष्य."
+track.calTitle,Track Record,Is the 80% range honest?,क्या 80% दायरा ईमानदार है?,80% श्रेणी प्रामाणिक आहे का?
+track.city,Track Record,City,शहर,शहर
+track.climatology,Track Record,Seasonal average,मौसमी औसत,हंगामी सरासरी
+track.coverage,Track Record,Range coverage,दायरा कवरेज,श्रेणी व्याप्ती
+track.date,Track Record,Date in 2023,2023 की तारीख,2023 मधील तारीख
+track.decision,Track Record,Does choosing the Clear Hour help?,क्या साफ़ घंटा चुनने से मदद मिलती है?,स्वच्छ तास निवडल्याने फायदा होतो का?
+track.errAlt,Track Record,"Mean error by hours ahead with one current reading: Vayuwise, repeating the reading, and the seasonal average.","एक मौजूदा रीडिंग के साथ कितने घंटे आगे के हिसाब से औसत त्रुटि: Vayuwise, रीडिंग दोहराना, और मौसमी औसत।","एका सध्याच्या वाचनासह किती तास पुढे यानुसार सरासरी त्रुटी: Vayuwise, वाचन पुन्हा वापरणे, आणि हंगामी सरासरी."
+track.errNote,Track Record,"Bars: Vayuwise, repeating the reading, seasonal average (lower is better).","पट्टियाँ: Vayuwise, रीडिंग दोहराना, मौसमी औसत (कम बेहतर)।","पट्ट्या: Vayuwise, वाचन पुन्हा वापरणे, हंगामी सरासरी (कमी चांगले)."
+track.errTitle,Track Record,Error by hours ahead,कितने घंटे आगे के हिसाब से त्रुटि,किती तास पुढे यानुसार त्रुटी
+track.habit07,Track Record,a fixed 7 AM habit,रोज़ सुबह 7 बजे की आदत,रोज सकाळी 7 ची सवय
+track.habit18,Track Record,a fixed 6 PM habit,रोज़ शाम 6 बजे की आदत,रोज संध्याकाळी 6 ची सवय
+track.hours,Track Record,Hours,घंटे,तास
+track.hoursAhead,Track Record,Hours ahead,कितने घंटे आगे,किती तास पुढे
+track.hoursLabel,Track Record,{b} h,{b} घं,{b} ता
+track.insights,Track Record,"Where it does well, and where it struggles","कहाँ यह अच्छा करता है, और कहाँ कमज़ोर है","कुठे चांगले काम करते, आणि कुठे कमी पडते"
+track.label,Track Record,"Historical backtest on 2023 data, not live results.","2023 के डेटा पर ऐतिहासिक बैकटेस्ट, लाइव परिणाम नहीं।","2023 च्या डेटावरील ऐतिहासिक बॅकटेस्ट, थेट निकाल नाहीत."
+track.live,Track Record,"Live forecast-vs-reality tracking is not running yet, so only the 2023 backtest is shown.","लाइव पूर्वानुमान-बनाम-वास्तविकता ट्रैकिंग अभी शुरू नहीं हुई है, इसलिए केवल 2023 का बैकटेस्ट दिखाया गया है।","थेट अंदाज-विरुद्ध-वास्तव ट्रॅकिंग अद्याप सुरू झालेले नाही, त्यामुळे फक्त 2023 चा बॅकटेस्ट दाखवला आहे."
+track.model,Track Record,Vayuwise,Vayuwise,Vayuwise
+track.nodata,Track Record,No complete backtest for this city and date (missing observations).,इस शहर और तारीख के लिए पूरा बैकटेस्ट नहीं है (माप गायब)।,या शहर आणि तारखेसाठी पूर्ण बॅकटेस्ट नाही (मोजमाप उपलब्ध नाही).
+track.observedCat,Track Record,Observed category,मापी गई श्रेणी,मोजलेली श्रेणी
+track.persistence,Track Record,Repeat reading,रीडिंग दोहराना,वाचन पुन्हा वापरणे
+track.random,Track Record,a random hour,किसी भी यादृच्छिक घंटे,कोणताही यादृच्छिक तास
+track.rf,Track Record,Random forest,रैंडम फ़ॉरेस्ट,रँडम फॉरेस्ट
+track.scenario,Track Record,Situation,स्थिति,परिस्थिती
+track.setup,Track Record,"Every day of 2023: a forecast issued at 18:00 picks tomorrow's cleanest 1-hour slot between 05:00 and 21:00, and every option is scored on the AQI that actually happened.","2023 के हर दिन: शाम 18:00 बजे का पूर्वानुमान अगले दिन सुबह 05:00 से रात 21:00 के बीच सबसे साफ़ 1-घंटे का समय चुनता है, और हर विकल्प को असल में हुए AQI पर आँका जाता है।","2023 च्या प्रत्येक दिवशी: संध्याकाळी 18:00 चा अंदाज दुसऱ्या दिवशी सकाळी 05:00 ते रात्री 21:00 दरम्यानची सर्वात स्वच्छ 1-तासाची वेळ निवडतो, आणि प्रत्येक पर्याय प्रत्यक्ष घडलेल्या AQI वर तपासला जातो."
+track.summary,Track Record,"{city}, forecast issued at 06:00 with that hour's reading: {inside} of {n} hours fell inside the 80% range; mean error {mae} AQI.","{city}, सुबह 06:00 बजे उस घंटे की रीडिंग के साथ जारी पूर्वानुमान: {n} में से {inside} घंटे 80% दायरे में रहे; औसत त्रुटि {mae} AQI।","{city}, सकाळी 06:00 वाजता त्या तासाच्या वाचनासह दिलेला अंदाज: {n} पैकी {inside} तास 80% श्रेणीत आले; सरासरी त्रुटी {mae} AQI."
+track.tableNote,Track Record,"Mean absolute error in AQI points (lower is better) and coverage of the 80% range, 2023.","AQI अंकों में औसत निरपेक्ष त्रुटि (कम बेहतर) और 80% दायरे का कवरेज, 2023।","AQI अंकांमध्ये सरासरी निरपेक्ष त्रुटी (कमी चांगले) आणि 80% श्रेणीची व्याप्ती, 2023."
+track.tables,Track Record,Errors in detail,त्रुटियों का विवरण,त्रुटींचा तपशील
+track.thiscity,Track Record,"{city}, {days} days:","{city}, {days} दिन:","{city}, {days} दिवस:"
+track.title,Track Record,Track Record: forecast vs reality,ट्रैक रिकॉर्ड: पूर्वानुमान बनाम वास्तविकता,ट्रॅक रेकॉर्ड: अंदाज विरुद्ध वास्तव
+track.vs,Track Record,vs {label}: {pct}% less exposure (95% CI {lo} to {hi}); perfect hindsight would avoid {oracle}%.,{label} की तुलना में: {pct}% कम संपर्क (95% CI {lo} से {hi}); पूरी जानकारी होने पर {oracle}% बचता।,{label} च्या तुलनेत: {pct}% कमी संपर्क (95% CI {lo} ते {hi}); पूर्ण माहिती असती तर {oracle}% टळले असते.
+why.hour,Why page,Forecast hour,पूर्वानुमान का घंटा,अंदाजाचा तास
+why.how,Why page,How we know,हम यह कैसे जानते हैं,हे आम्हाला कसे कळते
+why.lime,Why page,Also show a second method (LIME),दूसरी विधि (LIME) भी दिखाएँ,दुसरी पद्धत (LIME) सुद्धा दाखवा
+why.limeTitle,Why page,Second method: LIME,दूसरी विधि: LIME,दुसरी पद्धत: LIME
+why.note,Why page,"These show how the model used its inputs (SHAP values), not physical causes. Differences between SHAP and LIME are not a measure of uncertainty.","ये दिखाते हैं कि मॉडल ने अपने इनपुट का कैसे उपयोग किया (SHAP मान), भौतिक कारण नहीं। SHAP और LIME का अंतर अनिश्चितता का माप नहीं है।","हे दाखवतात की मॉडेलने इनपुटचा कसा वापर केला (SHAP मूल्ये), भौतिक कारणे नाही. SHAP आणि LIME मधील फरक अनिश्चिततेचे माप नाही."
+why.result,Why page,The model's median forecast for this hour: {value} AQI.,इस घंटे के लिए मॉडल का माध्यिका पूर्वानुमान: {value} AQI।,या तासासाठी मॉडेलचा मध्यका अंदाज: {value} AQI.
+why.strip,Why page,How the drivers change across the forecast,पूर्वानुमान के दौरान कारक कैसे बदलते हैं,अंदाजादरम्यान घटक कसे बदलतात
+why.stripLabel,Why page,Bars above the line raised the model's forecast for that hour; bars below lowered it.,रेखा के ऊपर की पट्टियों ने उस घंटे का पूर्वानुमान बढ़ाया; नीचे की पट्टियों ने घटाया।,रेषेवरील पट्ट्यांनी त्या तासाचा अंदाज वाढवला; रेषेखालील पट्ट्यांनी कमी केला.
+why.title,Why page,Why the model expects this,मॉडल ऐसा क्यों मानता है,मॉडेल असे का मानते

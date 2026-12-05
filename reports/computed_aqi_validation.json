@@ -1,0 +1,258 @@
+{
+  "source": "Vonter/india-cpcb-aqi 15-minute data, 2023 (ODbL)",
+  "variants": {
+    "timestamps_as_IST|latest_8h_mean": {
+      "overall": {
+        "hours": 78044,
+        "mae": 20.5,
+        "r": 0.898
+      },
+      "by_city": {
+        "ahmedabad": {
+          "hours": 8722,
+          "mae": 21.8,
+          "bias": 2.6,
+          "r": 0.742
+        },
+        "bengaluru": {
+          "hours": 8723,
+          "mae": 12.2,
+          "bias": 0.1,
+          "r": 0.778
+        },
+        "chennai": {
+          "hours": 8706,
+          "mae": 16.3,
+          "bias": -2.1,
+          "r": 0.706
+        },
+        "delhi": {
+          "hours": 8723,
+          "mae": 38.4,
+          "bias": 3.5,
+          "r": 0.887
+        },
+        "hyderabad": {
+          "hours": 8723,
+          "mae": 10.0,
+          "bias": -1.0,
+          "r": 0.811
+        },
+        "kolkata": {
+          "hours": 8723,
+          "mae": 20.0,
+          "bias": -0.4,
+          "r": 0.901
+        },
+        "lucknow": {
+          "hours": 8723,
+          "mae": 27.5,
+          "bias": -0.5,
+          "r": 0.834
+        },
+        "mumbai": {
+          "hours": 8726,
+          "mae": 16.2,
+          "bias": -3.7,
+          "r": 0.925
+        },
+        "pune": {
+          "hours": 8275,
+          "mae": 21.9,
+          "bias": -0.6,
+          "r": 0.714
+        }
+      }
+    },
+    "timestamps_as_IST|max8_in_24h": {
+      "overall": {
+        "hours": 78044,
+        "mae": 21.0,
+        "r": 0.896
+      },
+      "by_city": {
+        "ahmedabad": {
+          "hours": 8722,
+          "mae": 22.7,
+          "bias": 4.4,
+          "r": 0.736
+        },
+        "bengaluru": {
+          "hours": 8723,
+          "mae": 12.8,
+          "bias": 2.6,
+          "r": 0.771
+        },
+        "chennai": {
+          "hours": 8706,
+          "mae": 17.0,
+          "bias": 2.1,
+          "r": 0.686
+        },
+        "delhi": {
+          "hours": 8723,
+          "mae": 38.4,
+          "bias": 5.1,
+          "r": 0.887
+        },
+        "hyderabad": {
+          "hours": 8723,
+          "mae": 10.3,
+          "bias": 0.8,
+          "r": 0.804
+        },
+        "kolkata": {
+          "hours": 8723,
+          "mae": 21.3,
+          "bias": 3.1,
+          "r": 0.896
+        },
+        "lucknow": {
+          "hours": 8723,
+          "mae": 28.0,
+          "bias": 2.1,
+          "r": 0.832
+        },
+        "mumbai": {
+          "hours": 8726,
+          "mae": 16.2,
+          "bias": -1.4,
+          "r": 0.925
+        },
+        "pune": {
+          "hours": 8275,
+          "mae": 22.1,
+          "bias": 1.1,
+          "r": 0.712
+        }
+      }
+    },
+    "timestamps_UTC_to_IST|latest_8h_mean": {
+      "overall": {
+        "hours": 77998,
+        "mae": 23.3,
+        "r": 0.868
+      },
+      "by_city": {
+        "ahmedabad": {
+          "hours": 8717,
+          "mae": 24.4,
+          "bias": 2.5,
+          "r": 0.677
+        },
+        "bengaluru": {
+          "hours": 8718,
+          "mae": 13.9,
+          "bias": 0.1,
+          "r": 0.718
+        },
+        "chennai": {
+          "hours": 8701,
+          "mae": 18.5,
+          "bias": -2.2,
+          "r": 0.607
+        },
+        "delhi": {
+          "hours": 8718,
+          "mae": 44.3,
+          "bias": 3.4,
+          "r": 0.851
+        },
+        "hyderabad": {
+          "hours": 8718,
+          "mae": 11.4,
+          "bias": -1.1,
+          "r": 0.748
+        },
+        "kolkata": {
+          "hours": 8718,
+          "mae": 23.7,
+          "bias": -0.4,
+          "r": 0.868
+        },
+        "lucknow": {
+          "hours": 8718,
+          "mae": 31.6,
+          "bias": -0.5,
+          "r": 0.783
+        },
+        "mumbai": {
+          "hours": 8721,
+          "mae": 18.3,
+          "bias": -3.6,
+          "r": 0.901
+        },
+        "pune": {
+          "hours": 8269,
+          "mae": 24.1,
+          "bias": -0.5,
+          "r": 0.658
+        }
+      }
+    },
+    "timestamps_UTC_to_IST|max8_in_24h": {
+      "overall": {
+        "hours": 77998,
+        "mae": 23.6,
+        "r": 0.867
+      },
+      "by_city": {
+        "ahmedabad": {
+          "hours": 8717,
+          "mae": 25.0,
+          "bias": 4.3,
+          "r": 0.674
+        },
+        "bengaluru": {
+          "hours": 8718,
+          "mae": 14.3,
+          "bias": 2.5,
+          "r": 0.712
+        },
+        "chennai": {
+          "hours": 8701,
+          "mae": 18.9,
+          "bias": 1.9,
+          "r": 0.587
+        },
+        "delhi": {
+          "hours": 8718,
+          "mae": 44.2,
+          "bias": 5.0,
+          "r": 0.851
+        },
+        "hyderabad": {
+          "hours": 8718,
+          "mae": 11.6,
+          "bias": 0.8,
+          "r": 0.741
+        },
+        "kolkata": {
+          "hours": 8718,
+          "mae": 24.6,
+          "bias": 3.2,
+          "r": 0.863
+        },
+        "lucknow": {
+          "hours": 8718,
+          "mae": 31.8,
+          "bias": 2.1,
+          "r": 0.78
+        },
+        "mumbai": {
+          "hours": 8721,
+          "mae": 18.3,
+          "bias": -1.3,
+          "r": 0.901
+        },
+        "pune": {
+          "hours": 8269,
+          "mae": 24.1,
+          "bias": 1.1,
+          "r": 0.656
+        }
+      }
+    }
+  },
+  "best": "timestamps_as_IST|latest_8h_mean"
+}
