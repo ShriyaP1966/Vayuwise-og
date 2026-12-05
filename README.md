@@ -43,7 +43,12 @@ often similar forecasts were right on data the model never saw.
 | Can I trust it? | **Track Record** | Forecast vs reality for every 2023 day, honesty of the 80% range, error by hours ahead, and where it struggles |
 | What should I do? | **Health Guide** | Advice for runners, commuters, children, older adults and people with asthma, based on CPCB's category health statements |
 
-Also: English, Hindi and Marathi (drafts awaiting native-speaker review); read-aloud with pause
+Where a forecast without a current reading was not reliable in 2023 tests (Pune and Lucknow), the
+site does not guess: it explains why and asks for a reading instead.
+
+Also: English, Hindi and Marathi (drafts awaiting native-speaker review; a reviewer can correct
+[docs/translation-review.csv](docs/translation-review.csv) and apply it with
+`python scripts/i18n_review.py apply`); read-aloud with pause
 and stop; light and dark themes; works offline with the last forecast; CSV download; calendar
 (`.ics`) export and a share card. No accounts, no tracking, and a reading you type is never stored.
 
@@ -133,7 +138,8 @@ the free host's shared IP is rate-limited there; the server validates every valu
   stop, mobile layout and the offline fallback. They run in CI against the built container and
   pass against the live site.
 - **Lighthouse (mobile):** live Home page 97 performance, 100 accessibility, 100 best practices,
-  100 SEO. Details in [reports/loadtest.md](reports/loadtest.md).
+  100 SEO. CI also reports Lighthouse scores for the Forecast tab on every push. Details in
+  [reports/loadtest.md](reports/loadtest.md).
 - **Security:** strict Content Security Policy, HSTS and other headers, validated and bounded
   inputs, rate limiting, fixed upstream hosts only, no accounts or tracking, non-root container,
   `pip-audit` in CI.
@@ -180,7 +186,11 @@ Checks: `python -m pytest --ignore=tests/e2e --cov=vayuwise`, `ruff check vayuwi
 ## Limitations
 
 City-level only (the mean of a city's CPCB stations, not your street); live station readings
-cannot be reached from the free host, so you can type one in; a modelled CAMS estimate was tested
+cannot be reached from the free host, so you can type one in (the official data.gov.in API was
+tested as a route but was returning server errors on 5 Dec 2026); AQI recomputed from raw pollutant
+readings differs from CPCB's official AQI by 20.5 points on average (2023, correlation
+0.898), so it is not used ([reports/computed_aqi_validation.json](reports/computed_aqi_validation.json));
+a modelled CAMS estimate was tested
 and failed validation in all 9 cities ([reports/tier2_validation.json](reports/tier2_validation.json));
 the model was trained on reanalysis weather but runs on forecasts; PM2.5-equivalent assumes PM2.5
 dominates; indoor air is not modelled. More in [MODEL_CARD.md](MODEL_CARD.md).

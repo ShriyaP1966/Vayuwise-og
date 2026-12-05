@@ -85,6 +85,33 @@ origin. Re-scoring 2023 with the anchor 2, 4, 6, 8 or 10 h late gave coverage 80
 PM2.5-equivalent exposure vs a random slot (95% CI 11.1-12.4%), 12.0% vs a fixed 7 AM habit and
 5.8% vs a fixed 6 PM habit, capturing 54%, 54% and 35% of what perfect hindsight would avoid.
 
+## AQI computed from pollutant readings (validation, not used by the model)
+
+Live sources such as CPCB's station feeds give pollutant concentrations, and newer years (2024-2025)
+exist only as concentrations, so we tested whether CPCB's AQI can be reproduced from them.
+`scripts/validate_computed_aqi.py` applies the National AQI rules (`vayuwise/aqi.py`: 24-hour means,
+8-hour CO and O3, at least 3 pollutants including PM2.5 or PM10) to the 2023 15-minute station data
+(Vonter/india-cpcb-aqi releases), averages stations per city and compares with the official hourly
+AQI. Best variant (timestamps as IST, latest 8-hour CO/O3 mean): **MAE 20.5 AQI points,
+correlation 0.898** over 78,044 city-hours (`reports/computed_aqi_validation.json`).
+
+| City | Hours | MAE | Bias | r |
+|---|---|---|---|---|
+| Hyderabad | 8,723 | 10.0 | -1.0 | 0.811 |
+| Bengaluru | 8,723 | 12.2 | +0.1 | 0.778 |
+| Mumbai | 8,726 | 16.2 | -3.7 | 0.925 |
+| Chennai | 8,706 | 16.3 | -2.1 | 0.706 |
+| Kolkata | 8,723 | 20.0 | -0.4 | 0.901 |
+| Ahmedabad | 8,722 | 21.8 | +2.6 | 0.742 |
+| Pune | 8,275 | 21.9 | -0.6 | 0.714 |
+| Lucknow | 8,723 | 27.5 | -0.5 | 0.834 |
+| Delhi | 8,723 | 38.4 | +3.5 | 0.887 |
+
+The difference is close to the forecast's own error, because CPCB applies data validation that the
+raw readings do not show. So computed AQI is **not** used as a training target (no retraining on
+2024-2025) or as the model's current-reading input; if shown, it must be labelled "approximate AQI
+computed from observed CPCB pollutant readings".
+
 ## Known failure modes and limitations
 
 - **Distribution shift:** 2023 differs from 2018-2021 (e.g. Lucknow's no-reading error, MAE 69.3,
