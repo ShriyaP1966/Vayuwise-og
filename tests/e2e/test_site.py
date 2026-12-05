@@ -6,6 +6,7 @@ Needs `playwright` and `axe-playwright-python` (installed in CI's e2e job).
 """
 
 import os
+import re
 
 import httpx
 import pytest
@@ -22,31 +23,8 @@ CITIES = [
     "lucknow",
     "ahmedabad",
 ]
-
-playwright = pytest.importorskip("playwright.sync_api")
-axe_mod = pytest.importorskip("axe_playwright_python.sync_playwright")
-
-
-@pytest.fixture(scope="module")
-def browser():  # type: ignore[no-untyped-def]
-    with playwright.sync_playwright() as p:
-        b = p.chromium.launch()
-        yield b
-        b.close()
-
-
-def test_security_headers() -> None:
-    r = httpx.get(BASE + "/", timeout=30)
-    assert r.status_code == 200
-    for h in (
-        "content-security-policy",
-        "x-content-type-options",
-        "referrer-policy",
-        "strict-transport-security",
-    ):
-        assert h in r.headers, h
-
-
+TABS = ["", "forecast", "why", "budget", "compare", "track", "health", "about"]
+FOOTER_PAGES = ["faq", "help", "privacy", "terms"]
 WEATHER_VARS = [
     "temperature_2m",
     "relative_humidity_2m",
@@ -58,6 +36,24 @@ WEATHER_VARS = [
     "wind_direction_10m",
     "shortwave_radiation",
 ]
+# Names, acronyms and proper nouns that legitimately stay in Latin script.
+ALLOWED_LATIN = re.compile(
+    r"Vayuwise|LightGBM|CPCB|Open-Meteo|GitHub|SHAP|LIME|PromptWars|UDTech|Exposure Factors|ODbL|"
+    r"CC BY|india-cpcb|Vonter|WhatsApp|MIT|airquality|open-meteo|LinkedIn|Instagram|EPA|WHO|"
+    r"DPCC|IITM|MPCB|KSPCB|TSPCB|WBPCB|UPPCB|GPCB|TNPCB|Colony|Road|Nagar|Marg|Station|Delhi|Pune|"
+    r"Mumbai|Chennai|Kolkata|Lucknow|Hyderabad|Ahmedabad|Bengaluru|Bangalore|English|PDF|CSV|\.ics"
+)
+
+playwright = pytest.importorskip("playwright.sync_api")
+axe_mod = pytest.importorskip("axe_playwright_python.sync_playwright")
+
+
+@pytest.fixture(scope="module")
+def browser():  # type: ignore[no-untyped-def]
+    with playwright.sync_playwright() as p:
+        b = p.chromium.launch()
+        yield b
+        b.close()
 
 
 def browser_weather(lat: float, lon: float) -> dict[str, object]:
@@ -79,6 +75,18 @@ def browser_weather(lat: float, lon: float) -> dict[str, object]:
     return {"time": hourly["time"], **{v: hourly[v] for v in WEATHER_VARS}}
 
 
+def test_security_headers() -> None:
+    r = httpx.get(BASE + "/", timeout=60)
+    assert r.status_code == 200
+    for h in (
+        "content-security-policy",
+        "x-content-type-options",
+        "referrer-policy",
+        "strict-transport-security",
+    ):
+        assert h in r.headers, h
+
+
 @pytest.mark.parametrize("city", CITIES)
 def test_forecast_every_city(city: str) -> None:
     info = {c["key"]: c for c in httpx.get(BASE + "/api/v1/cities", timeout=60).json()}[city]
@@ -92,62 +100,156 @@ def test_forecast_every_city(city: str) -> None:
         assert 0 <= h["p10"] <= h["p50"] <= h["p90"] <= 500
 
 
-def test_page_flow_and_axe(browser) -> None:  # type: ignore[no-untyped-def]
-    page = browser.new_page(viewport={"width": 390, "height": 844})
+def visit(page, route: str, city: str = "mumbai") -> None:  # type: ignore[no-untyped-def]
+    page.goto(f"{BASE}/#/{route}?city={city}")
+    page.wait_for_selector(f'.page[data-page="{route or "home"}"]:not([hidden])', timeout=60_000)
+
+
+def test_tabs_routing_and_flows(browser) -> None:  # type: ignore[no-untyped-def]
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
     errors: list[str] = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(BASE + "/#mumbai")
+    visit(page, "")
+    page.wait_for_selector("#preview-chart svg", timeout=90_000)
+    for route in TABS[1:]:
+        page.click(f'.tabs a[data-route="{route}"]')
+        page.wait_for_selector(f'.page[data-page="{route}"]:not([hidden])')
+        assert page.get_attribute(f'.tabs a[data-route="{route}"]', "aria-current") == "page"
+        assert page.evaluate("document.activeElement.classList.contains('page-h1')")
+        assert "Vayuwise" in page.title()
+    visit(page, "forecast")
     page.wait_for_selector("#forecast-chart svg", timeout=60_000)
-    assert page.locator("h1").count() == 1
-    page.wait_for_selector("#clear-result p", timeout=30_000)
-    page.wait_for_selector("#why-result .drivers", timeout=60_000)
-    page.click("#budget-form button[type=submit]")
-    page.wait_for_selector("#budget-result .meter", timeout=60_000)
-    page.locator("#track").scroll_into_view_if_needed()
-    page.wait_for_selector("#track-chart svg", timeout=60_000)
+    assert page.locator("#chart-legend span").count() == 4
     page.click("#table-toggle")
     assert page.locator("#forecast-table-wrap table").is_visible()
+    visit(page, "why")
+    page.wait_for_selector("#why-result .drivers", timeout=60_000)
+    page.wait_for_selector("#why-strip .strip-grid")
+    page.click("#how-we-know summary")
+    assert len(page.inner_text("#how-we-know")) > 400
+    visit(page, "budget")
+    page.click("#assumptions summary")
+    assert page.locator("#assumptions li").count() == 6
+    page.click("#budget-form button[type=submit]")
+    page.wait_for_selector("#budget-result .meter", timeout=60_000)
+    assert "%" in page.inner_text("#budget-result")
+    visit(page, "compare")
+    page.wait_for_selector("#compare-grid .city-card", timeout=90_000)
+    assert page.locator("#compare-grid .city-card").count() == 9
+    visit(page, "track")
+    page.wait_for_selector("#track-chart svg", timeout=60_000)
+    page.wait_for_selector("#cal-chart svg")
+    page.wait_for_selector("#err-chart svg")
+    assert page.locator("#track-insights li").count() >= 4
+    for route in FOOTER_PAGES:
+        visit(page, route)
+    page.goto(f"{BASE}/#/nowhere")
+    page.wait_for_selector('.page[data-page="notfound"]:not([hidden])')
     assert not errors, errors
-
-    results = axe_mod.Axe().run(page)
-    assert results.violations_count == 0, results.generate_report()
-
-    page.click("#theme")
-    results = axe_mod.Axe().run(page)
-    assert results.violations_count == 0, results.generate_report()
     page.close()
 
 
-def test_language_switch(browser) -> None:  # type: ignore[no-untyped-def]
-    page = browser.new_page()
-    page.goto(BASE + "/#pune")
-    page.wait_for_selector("#forecast-chart svg, #forecast-summary:not(:empty)", timeout=60_000)
-    page.select_option("#lang", "hi")
-    playwright.expect(page.locator("html")).to_have_attribute("lang", "hi")
-    assert "अगले 36 घंटे" in page.inner_text("#forecast-title")
+@pytest.mark.parametrize("lang", ["en", "hi", "mr"])
+def test_axe_every_tab(browser, lang: str) -> None:  # type: ignore[no-untyped-def]
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    visit(page, "forecast")
+    page.select_option("#lang", lang)
+    playwright.expect(page.locator("html")).to_have_attribute("lang", lang)
+    page.wait_for_selector("#forecast-chart svg", timeout=60_000)
+    for route in TABS + FOOTER_PAGES:
+        visit(page, route)
+        page.wait_for_timeout(1500)
+        results = axe_mod.Axe().run(page)
+        assert results.violations_count == 0, (lang, route, results.generate_report())
+    page.click("#theme")
+    visit(page, "forecast")
+    results = axe_mod.Axe().run(page)
+    assert results.violations_count == 0, results.generate_report()
     page.select_option("#lang", "en")
     page.close()
 
 
-def test_user_reading_validation(browser) -> None:  # type: ignore[no-untyped-def]
+@pytest.mark.parametrize("lang", ["hi", "mr"])
+def test_no_english_left_in_translations(browser, lang: str) -> None:  # type: ignore[no-untyped-def]
     page = browser.new_page()
-    page.goto(BASE + "/#chennai")
+    visit(page, "forecast", "pune")
+    page.select_option("#lang", lang)
+    playwright.expect(page.locator("html")).to_have_attribute("lang", lang)
+    for route in ["", "forecast", "why", "budget", "track", "health", "faq", "privacy"]:
+        visit(page, route, "pune")
+        page.wait_for_timeout(3000)
+        if route == "budget":
+            page.click("#budget-form button[type=submit]")
+            page.wait_for_selector("#budget-result .meter", timeout=60_000)
+        text = page.inner_text("main")
+        runs = [
+            m
+            for m in re.findall(r"[A-Za-z][A-Za-z ,'()-]{14,}", text)
+            if not ALLOWED_LATIN.search(m)
+        ]
+        assert not runs, (lang, route, runs[:5])
+    page.select_option("#lang", "en")
+    page.close()
+
+
+def test_read_aloud_toggles_and_stops(browser) -> None:  # type: ignore[no-untyped-def]
+    page = browser.new_page()
+    visit(page, "forecast")
+    page.wait_for_selector("#forecast-chart svg", timeout=60_000)
+    speak = page.locator("#speak")
+    if not speak.is_visible():
+        pytest.skip("speech synthesis not available in this browser")
+    speak.click()
+    playwright.expect(speak).to_have_attribute("aria-pressed", "true")
+    assert page.locator("#speak-pause").is_visible()
+    speak.click()
+    playwright.expect(speak).to_have_attribute("aria-pressed", "false")
+    speak.click()
+    playwright.expect(speak).to_have_attribute("aria-pressed", "true")
+    page.click('.tabs a[data-route="why"]')  # leaving the page must stop reading
+    visit(page, "forecast")
+    playwright.expect(speak).to_have_attribute("aria-pressed", "false")
+    page.close()
+
+
+def test_user_reading_and_unusual_note(browser) -> None:  # type: ignore[no-untyped-def]
+    page = browser.new_page()
+    visit(page, "forecast", "delhi")
     page.wait_for_selector("#forecast-chart svg, #forecast-summary:not(:empty)", timeout=60_000)
     page.fill("#current-aqi", "900")
     page.click("#reading-form button[type=submit]")
     assert page.get_attribute("#current-aqi", "aria-invalid") == "true"
-    page.fill("#current-aqi", "120")
+    page.fill("#current-aqi", "11")
     page.click("#reading-form button[type=submit]")
     playwright.expect(page.locator("#source-chip")).to_have_attribute(
         "data-tier", "user", timeout=60_000
     )
+    playwright.expect(page.locator("#unusual-note")).to_be_visible()
+    assert "aqi=11" in page.url  # the reading follows across tabs via the URL only
+    page.click('.tabs a[data-route="budget"]')
+    playwright.expect(page).to_have_url(re.compile(r"#/budget\?.*aqi=11"))
+    stored = page.evaluate("JSON.stringify(Object.entries(localStorage))")
+    assert '\\"tier\\":\\"user' not in stored and "aqi=11" not in stored
+    page.close()
+
+
+def test_mobile_menu_and_no_horizontal_scroll(browser) -> None:  # type: ignore[no-untyped-def]
+    page = browser.new_page(viewport={"width": 360, "height": 780})
+    for route in TABS + FOOTER_PAGES:
+        visit(page, route)
+        page.wait_for_timeout(800)
+        assert page.evaluate("document.documentElement.scrollWidth") <= 360, route
+    assert not page.locator(".tabs").is_visible()
+    page.click("#menu-toggle")
+    assert page.locator(".tabs").is_visible()
+    assert page.get_attribute("#menu-toggle", "aria-expanded") == "true"
     page.close()
 
 
 def test_offline_shows_saved_forecast(browser) -> None:  # type: ignore[no-untyped-def]
     context = browser.new_context()
     page = context.new_page()
-    page.goto(BASE + "/#kolkata")
+    visit(page, "forecast", "kolkata")
     page.wait_for_selector("#forecast-chart svg", timeout=60_000)
     context.route("**/api/v1/forecast", lambda route: route.abort())
     page.click("#reading-clear")  # triggers a new forecast request, which now fails
