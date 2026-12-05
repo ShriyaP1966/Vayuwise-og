@@ -62,7 +62,7 @@ measures the plan against that same WHO guideline.
 | **Code Quality** | Typed Python checked by mypy (strict), ruff (including complexity at most 10 per function) and black; front end checked by ESLint; small modules with docstrings. | [pyproject.toml](pyproject.toml), [eslint.config.mjs](eslint.config.mjs), [CI workflow](.github/workflows/ci.yml), [Project layout](#project-layout) |
 | **Security** | Strict CSP and security headers, typed and bounded inputs with friendly errors, body size limit, rate limits, no CORS by default, no secrets or personal data, non-root container, `pip-audit`. | [SECURITY.md](SECURITY.md), [tests/api/test_security.py](tests/api/test_security.py), [vayuwise/api.py](vayuwise/api.py) |
 | **Efficiency** | Models and the SHAP explainer load once at startup, forecasts are cached, explanations are prepared in the background, responses are gzipped, the front end is about 56 KB of plain JS with subset self-hosted fonts. | [reports/loadtest.md](reports/loadtest.md), [Quality](#quality) |
-| **Testing** | 185 unit and API tests at 97% line coverage (CI fails below 95%), covering AQI boundaries, dose and optimiser edge cases, leakage, 2023 interval properties, report reproducibility, security and every API error path; 27 Playwright + axe browser tests run against the built container in CI and against the live site. | [tests/](tests), [CI workflow](.github/workflows/ci.yml), [CI runs](https://github.com/ShriyaP1966/Vayuwise/actions/workflows/ci.yml) |
+| **Testing** | 187 unit and API tests at 97% line coverage (CI fails below 95%), covering AQI boundaries, dose and optimiser edge cases, leakage, 2023 interval properties, report reproducibility, security and every API error path; 27 Playwright + axe browser tests run against the built container in CI and against the live site. | [tests/](tests), [CI workflow](.github/workflows/ci.yml), [CI runs](https://github.com/ShriyaP1966/Vayuwise/actions/workflows/ci.yml) |
 | **Accessibility** | axe reports zero violations on every page in English, Hindi and Marathi and in dark mode; tests also check the skip link, visible focus, 44 px targets, reduced motion, 200% zoom and the chart data table. | [tests/e2e/test_site.py](tests/e2e/test_site.py), [docs/screenshots/mobile.png](docs/screenshots/mobile.png) |
 
 ## What you can do
@@ -224,7 +224,7 @@ docs/          README screenshots and the translation review sheet
 
 ## Quality
 
-- **Tests:** 185 unit and API tests at 97% coverage: AQI maths and category boundaries, dose and
+- **Tests:** 187 unit and API tests at 97% coverage: AQI maths and category boundaries, dose and
   optimiser edge cases, leakage, conformal interval properties on the committed 2023 results,
   reproducibility of the headline numbers, locale parity, API contracts with upstreams mocked,
   and security (headers, CORS, rate and size limits, hostile inputs, safe errors). Plus 27
