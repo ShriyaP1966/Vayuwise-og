@@ -323,3 +323,14 @@ def test_track_record_insight_items(client: TestClient) -> None:
     assert {"best_worst", "lead_time", "weakest_category", "vs_seasonal"} <= keys
     for i in items:
         assert isinstance(i["params"], dict)
+
+
+def test_forecast_prewarms_explanation(client: TestClient) -> None:
+    import time
+
+    client.post("/api/v1/forecast", json={"city": "delhi"})
+    for _ in range(100):  # the SHAP work runs in the background after the response
+        if any(k.startswith("shap:delhi:") for k in live.CACHE.entries):
+            break
+        time.sleep(0.1)
+    assert any(k.startswith("shap:delhi:") for k in live.CACHE.entries)

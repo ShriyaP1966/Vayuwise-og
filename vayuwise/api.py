@@ -379,6 +379,7 @@ async def model_info() -> dict[str, Any]:
 async def forecast(request: Request, body: ForecastRequest) -> ForecastResponse:
     city = str(body.city.value)
     res = await compute_forecast(city, body.current_aqi, body.weather)
+    prewarm_explanation(city, body.current_aqi, body.weather)
     p = res.preds
     times = _hour_times(res.rows)
     hours = [
@@ -451,6 +452,21 @@ async def forecast(request: Request, body: ForecastRequest) -> ForecastResponse:
 
 
 # --- Explain --------------------------------------------------------------------------------
+
+
+_BACKGROUND: set[asyncio.Task[Any]] = set()
+
+
+def prewarm_explanation(city: str, current_aqi: float | None, weather_in: WeatherIn | None) -> None:
+    """Start the 36-hour SHAP computation for a served forecast in the background.
+
+    It fills the same cache entry /explain reads (same key, same lock), so the Why tab usually
+    finds it ready; values are identical to computing on demand.
+    """
+    task = asyncio.create_task(shap_for(city, current_aqi, weather_in))
+    _BACKGROUND.add(task)
+    task.add_done_callback(_BACKGROUND.discard)
+    task.add_done_callback(lambda t: t.cancelled() or t.exception())  # consume errors quietly
 
 
 async def shap_for(
