@@ -1,10 +1,10 @@
 // Service worker: network first for everything, so visitors always get the current site; the cache
 // is only a fallback when offline. Old caches are deleted on activation.
-const VERSION = "vayuwise-v4";
+const VERSION = "vayuwise-v5";
 const SHELL = [
-  "./", "index.html", "css/app.css?v=4", "js/app.js?v=4", "js/api.js?v=4", "js/chart.js?v=4",
-  "js/i18n.js?v=4", "js/share.js?v=4", "js/speech.js?v=4",
-  "locales/en.json?v=4", "locales/hi.json?v=4", "locales/mr.json?v=4", "manifest.webmanifest", "icons/icon.svg",
+  "./", "index.html", "css/app.css?v=5", "js/app.js?v=5", "js/api.js?v=5", "js/chart.js?v=5",
+  "js/i18n.js?v=5", "js/share.js?v=5", "js/speech.js?v=5",
+  "locales/en.json?v=5", "locales/hi.json?v=5", "locales/mr.json?v=5", "manifest.webmanifest", "icons/icon.svg?v=5",
   "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/fraunces-latin-600-normal.woff2",
 ];
 

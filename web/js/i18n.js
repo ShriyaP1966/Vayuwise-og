@@ -7,7 +7,7 @@ const LOCALES = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" };
 
 async function load(lang) {
   if (!cache[lang]) {
-    const res = await fetch(`locales/${lang}.json?v=4`);
+    const res = await fetch(`locales/${lang}.json?v=5`);
     cache[lang] = res.ok ? await res.json() : {};
   }
   return cache[lang];

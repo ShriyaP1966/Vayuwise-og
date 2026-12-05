@@ -1,10 +1,10 @@
 // Vayuwise front end: hash-routed tabs, plain ES modules, no framework.
 
-import * as api from "./api.js?v=4";
-import { barChart, categoryBadge, categoryOf, CATEGORIES, chartLegend, driverStrip, forecastChart, legendHTML, spark, trackChart } from "./chart.js?v=4";
-import { cityName, fmtDateTime, fmtDay, fmtNum, fmtPct, fmtTime, lang, setLang, speechLang, t } from "./i18n.js?v=4";
-import { downloadIcs, shareCard } from "./share.js?v=4";
-import { onSpeechChange, speechState, speechSupported, startSpeech, stopSpeech, togglePause } from "./speech.js?v=4";
+import * as api from "./api.js?v=5";
+import { barChart, categoryBadge, categoryOf, CATEGORIES, chartLegend, driverStrip, forecastChart, legendHTML, spark, trackChart } from "./chart.js?v=5";
+import { cityName, fmtDateTime, fmtDay, fmtNum, fmtPct, fmtTime, lang, setLang, speechLang, t } from "./i18n.js?v=5";
+import { downloadIcs, shareCard } from "./share.js?v=5";
+import { onSpeechChange, speechState, speechSupported, startSpeech, stopSpeech, togglePause } from "./speech.js?v=5";
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -355,7 +355,7 @@ async function submitPlan(ev) {
       <div class="row-actions"><button type="button" class="btn btn-quiet" id="ics">${esc(t("budget.ics"))}</button><button type="button" class="btn btn-quiet" id="share">${esc(t("budget.share"))}</button></div>`;
     applyStyles(box);
     $("#ics").addEventListener("click", () => downloadIcs(state, t));
-    $("#share").addEventListener("click", () => shareCard(state, t));
+    $("#share").addEventListener("click", () => shareCard(state, t, cityName(state.city)));
   } catch (err) {
     box.innerHTML = `<p class="note">${esc(errorText(err))}</p>`;
   } finally {

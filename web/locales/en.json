@@ -282,6 +282,7 @@
  "scenario.none": "No reading",
  "scenario.single": "One current reading",
  "share.line": "{city}: my plan uses {before}% of a clean-air budget; with Vayuwise's timing, {after}%.",
+ "share.ref": "100% = resting for the same hours in air at the WHO 24-hour PM2.5 guideline (15 µg/m³). A forecast, not a measurement.",
  "share.saved": "Share card downloaded.",
  "share.title": "My Saans Budget",
  "skip": "Skip to main content",
