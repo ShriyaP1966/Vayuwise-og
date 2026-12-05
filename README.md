@@ -231,9 +231,9 @@ docs/          README screenshots and the translation review sheet
   They run in CI against the built container and pass against the live site.
   `scripts/check_links.py` checks every route and link.
 - **Lighthouse (mobile, Forecast tab, run by CI on every push):** accessibility 100, best
-  practices 100, SEO 100. Performance varies with GitHub's shared runners (72, 76 and 84 on
-  5 Dec 2026): first paint 0.8 s and no layout shift, but about 0.7 s of script work under
-  Lighthouse's 4x CPU slowdown adds blocking time.
+  practices 100, SEO 100. Performance varies with GitHub's shared runners: 72, 76, 84 and 98 on
+  5 Dec 2026 for the same front-end code. First paint is 0.8 s with no layout shift; on slow
+  runs, about 0.7 s of script work under Lighthouse's 4x CPU slowdown adds blocking time.
 - **Latency on the free host:** see [reports/loadtest.md](reports/loadtest.md).
 - **Security:** strict Content Security Policy, HSTS and other headers, validated and bounded
   inputs, rate limiting, fixed upstream hosts only, no accounts or tracking, non-root container,
