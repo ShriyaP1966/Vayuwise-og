@@ -178,6 +178,7 @@ def test_probe_upstreams_reports_status() -> None:
 
 def test_cpcb_failure_is_cached() -> None:
     live.CACHE.clear()
+    live._LAST_GOOD_FEED.clear()
     calls = {"n": 0}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -190,5 +191,38 @@ def test_cpcb_failure_is_cached() -> None:
                 assert await live.cpcb_observation(CITIES[key], client) is None
 
     asyncio.run(run())
-    assert calls["n"] == 1  # one attempt, then the failure is cached
+    assert calls["n"] == 2  # one retry with backoff, then the failure is cached
     live.CACHE.clear()
+
+
+@pytest.mark.parametrize(("hour", "expect_reading"), [(3, True), (5, False)])
+def test_cpcb_outage_falls_back_to_last_fresh_feed(
+    monkeypatch: pytest.MonkeyPatch, hour: int, expect_reading: bool
+) -> None:
+    """After an outage, the last good fetch is used only while its readings are within 3 h."""
+    from tests.unit.test_live import FEED
+
+    live.CACHE.clear()
+    live._LAST_GOOD_FEED.clear()
+    state = {"up": True}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if state["up"]:
+            return httpx.Response(200, content=FEED)
+        raise httpx.ConnectTimeout("timed out", request=request)
+
+    async def run() -> None:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            monkeypatch.setattr(live, "now_ist", lambda: datetime(2026, 12, 5, 1, 30))
+            assert await live.cpcb_observation(CITIES["delhi"], client) is not None
+            state["up"] = False
+            live.CACHE.clear()  # the cached fetch expires; the next fetch fails
+            monkeypatch.setattr(live, "now_ist", lambda: datetime(2026, 12, 5, hour, 30))
+            obs = await live.cpcb_observation(CITIES["delhi"], client)
+            assert (obs is not None) is expect_reading
+            if obs is not None:  # labelled with its real observation time, never "now"
+                assert obs.observed_at == datetime(2026, 12, 5, 1, 0)
+
+    asyncio.run(run())
+    live.CACHE.clear()
+    live._LAST_GOOD_FEED.clear()

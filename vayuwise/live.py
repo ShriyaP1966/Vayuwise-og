@@ -263,19 +263,26 @@ async def cpcb_observation(city: City, client: httpx.AsyncClient) -> CityObserva
     return summarise_city(city.key, feed.get(city.key, []), now_ist())
 
 
-async def cpcb_feed(client: httpx.AsyncClient) -> dict[str, list[Station]]:
-    """Stations per city from the CPCB feed; {} when unreachable.
+_LAST_GOOD_FEED: dict[str, list[Station]] = {}
 
-    Failures are cached for CPCB_TTL too, so a host that cannot reach the feed pays the
-    connection timeout once per TTL rather than on every forecast.
+
+async def cpcb_feed(client: httpx.AsyncClient) -> dict[str, list[Station]]:
+    """Stations per city from the CPCB feed, retried once with backoff.
+
+    If the feed cannot be reached, the last successful fetch is returned instead (or {} if
+    there is none). Callers still apply STATION_FRESHNESS to every station, so an old fetch
+    can never be shown as current. Results, including fallbacks, are cached for CPCB_TTL.
     """
 
     async def load() -> dict[str, list[Station]]:
         """Fetch from the upstream (called only on a cache miss)."""
         try:
-            return _parse_feed(await _get(client, CPCB_FEED_URL, attempts=1))
+            feed = _parse_feed(await _get(client, CPCB_FEED_URL, attempts=2))
         except (UpstreamError, ET.ParseError):
-            return {}
+            return dict(_LAST_GOOD_FEED)
+        _LAST_GOOD_FEED.clear()
+        _LAST_GOOD_FEED.update(feed)
+        return feed
 
     return await CACHE.get("cpcb:feed", CPCB_TTL, load)
 
