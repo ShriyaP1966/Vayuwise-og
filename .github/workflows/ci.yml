@@ -29,7 +29,7 @@ jobs:
       - name: Type-check
         run: mypy
       - name: Tests with coverage
-        run: pytest --ignore=tests/e2e --cov=vayuwise --cov-report=term-missing --cov-fail-under=85
+        run: pytest --ignore=tests/e2e --cov=vayuwise --cov-report=term-missing --cov-fail-under=95
       - name: Dependency audit
         run: pip-audit -r requirements.txt
 
