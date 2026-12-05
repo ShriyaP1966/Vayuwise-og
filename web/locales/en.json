@@ -83,6 +83,7 @@
  "budget.title": "Shwaas Budget",
  "budget.today": "Today (hours still ahead)",
  "budget.tomorrow": "Tomorrow",
+ "budget.tomorrowLater": "The forecast does not reach tomorrow evening yet, so Today is selected. Tomorrow's full plan is available after the 12 noon forecast.",
  "budget.whyOver": "Why even a \"Good\" day can be over 100%",
  "budget.whyOverText": "The WHO guideline (15 µg/m³) is far below India's Good band (up to 30 µg/m³), and exercise multiplies how much air you breathe. So a run on a clean day can still use more than a resting day's budget.",
  "budget.window": "Counting {hours} hours: {start} to {end}.",

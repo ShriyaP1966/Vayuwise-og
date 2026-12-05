@@ -1,5 +1,7 @@
 """API contract tests with upstream services mocked (uses the committed models)."""
 
+from datetime import datetime, timedelta
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -278,3 +280,82 @@ def test_forecast_prewarms_explanation(client: TestClient) -> None:
             break
         time.sleep(0.1)
     assert any(k.startswith("shap:delhi:") for k in live.CACHE.entries)
+
+
+DEFAULT_PLAN = [  # the plan the Shwaas Budget page starts with
+    {
+        "activity": "run",
+        "start": "18:00",
+        "minutes": 45,
+        "movable": True,
+        "earliest": "05:00",
+        "latest": "21:00",
+    },
+    {"activity": "commute", "start": "09:00", "minutes": 60},
+]
+
+
+@pytest.mark.parametrize(
+    ("clock", "today", "tomorrow", "page_default"),
+    [
+        # Origin 20:00: tomorrow (6 Dec) is fully covered; no forecast hours are left today.
+        (datetime(2026, 12, 5, 23, 30), "no_hours", 200, "tomorrow"),
+        # Origin 20:00 the evening before: the last forecast hour is 08:00-09:00 tomorrow.
+        (datetime(2026, 12, 6, 0, 18), 200, "outside 00:00-09:00", "today"),
+        (datetime(2026, 12, 6, 5, 59), 200, "outside 00:00-09:00", "today"),
+        # Origin 06:00: tomorrow is covered until 19:00, so the 18:00 run still fits; the page
+        # picks Today because tomorrow evening (to 22:00) is not covered yet.
+        (datetime(2026, 12, 6, 6, 30), 200, 200, "today"),
+        # Origin 12:00: tomorrow is fully covered; the 09:00 commute has passed today.
+        (datetime(2026, 12, 6, 12, 0), "outside 13:00-24:00", 200, "tomorrow"),
+    ],
+)
+def test_plan_day_logic_around_the_clock(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    clock: datetime,
+    today: object,
+    tomorrow: object,
+    page_default: str,
+) -> None:
+    monkeypatch.setattr(api, "now_ist", lambda: clock)
+    live.CACHE.clear()
+    results = {}
+    for day, expected in (("today", today), ("tomorrow", tomorrow)):
+        r = client.post(
+            "/api/v1/plan", json={"city": "mumbai", "day": day, "activities": DEFAULT_PLAN}
+        )
+        results[day] = r.status_code
+        if expected == 200:
+            assert r.status_code == 200, (day, r.text)
+            body = r.json()
+            midnight = clock.replace(hour=0, minute=0) + timedelta(days=day == "tomorrow")
+            assert body["day_start"][:10] == f"{midnight:%Y-%m-%d}"  # the calendar day asked for
+        elif expected == "no_hours":
+            assert r.status_code == 422
+            assert r.json()["detail"] == (
+                f"The forecast does not cover {day} yet. Please choose the other day."
+            )
+        else:
+            assert r.status_code == 422
+            start, end = str(expected).split()[1].split("-")
+            detail = r.json()["detail"]
+            assert detail.startswith("An activity at ")
+            assert f"covers {start} to {end}" in detail and "{" not in detail
+    assert results[page_default] == 200  # the day the page picks always gets a result
+
+
+@pytest.mark.parametrize("lang", ["hi", "mr"])
+def test_plan_messages_are_translated(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, lang: str
+) -> None:
+    monkeypatch.setattr(api, "now_ist", lambda: datetime(2026, 12, 6, 0, 18))
+    live.CACHE.clear()
+    r = client.post(
+        "/api/v1/plan",
+        json={"city": "mumbai", "day": "tomorrow", "activities": DEFAULT_PLAN, "lang": lang},
+    )
+    assert r.status_code == 422
+    detail = r.json()["detail"]
+    assert "00:00" in detail and "09:00" in detail
+    assert not any(w in detail for w in ("activity", "forecast", "{"))

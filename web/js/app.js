@@ -368,7 +368,22 @@ async function submitPlan(ev) {
   }
 }
 
-async function loadBudget() { fillSamplePlan(); }
+async function loadBudget() {
+  fillSamplePlan();
+  pickBudgetDay(await ensureForecast());
+}
+
+/** Choose Today until the forecast reaches tomorrow evening (the 12 noon run), unless the user picked a day. */
+function pickBudgetDay(f) {
+  const note = $("#budget-day-note");
+  if (state.dayChosen || !f?.hours?.length) return;
+  const next = new Date(`${f.generated_at.slice(0, 10)}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  const covered = f.hours[f.hours.length - 1].time.slice(0, 16) >= `${next.toISOString().slice(0, 10)}T22:00`;
+  $(`#budget-form input[name=day][value="${covered ? "tomorrow" : "today"}"]`).checked = true;
+  note.hidden = covered;
+  note.textContent = covered ? "" : t("budget.tomorrowLater");
+}
 
 /* ---------- Compare ---------- */
 async function loadCompare() {
@@ -580,6 +595,9 @@ function wireEvents() {
     updateAdd();
   });
   $("#budget-form").addEventListener("submit", submitPlan);
+  $$("#budget-form input[name=day]").forEach((r) => r.addEventListener("change", () => {
+    state.dayChosen = true; $("#budget-day-note").hidden = true;
+  }));
   $("#track-date").addEventListener("change", loadTrack);
   window.addEventListener("hashchange", route);
 }

@@ -618,29 +618,68 @@ def clip_to_day(item: PlannedActivity, day_end: datetime) -> PlannedActivity:
     return replace(item, minutes=minutes, latest=latest)
 
 
+# Friendly Shwaas Budget errors, naming the hours the forecast covers for the chosen day.
+DAY_WORDS: dict[str, dict[str, str]] = {
+    "en": {"today": "today", "tomorrow": "tomorrow"},
+    "hi": {"today": "आज", "tomorrow": "कल"},
+    "mr": {"today": "आज", "tomorrow": "उद्या"},
+}
+PLAN_NO_HOURS = {
+    "en": "The forecast does not cover {day} yet. Please choose the other day.",
+    "hi": "पूर्वानुमान अभी {day} को कवर नहीं करता। कृपया दूसरा दिन चुनें।",
+    "mr": "अंदाज अजून {day} ला व्यापत नाही. कृपया दुसरा दिवस निवडा.",
+}
+PLAN_OUTSIDE = {
+    "en": (
+        "An activity at {time} is outside the forecast. For {day} the forecast covers "
+        "{start} to {end}, so please choose times in that range."
+    ),
+    "hi": (
+        "{time} बजे की गतिविधि पूर्वानुमान के बाहर है। {day} के लिए पूर्वानुमान {start} से "
+        "{end} तक है, इसलिए कृपया इसी दायरे में समय चुनें।"
+    ),
+    "mr": (
+        "{time} वाजताची क्रिया अंदाजाच्या बाहेर आहे. {day} साठी अंदाज {start} ते {end} "
+        "पर्यंत आहे, म्हणून कृपया या वेळेतच वेळ निवडा."
+    ),
+}
+
+
+def _clock(t: datetime, midnight: datetime) -> str:
+    """HH:MM within the planned day; the following midnight reads 24:00."""
+    return "24:00" if t >= midnight + timedelta(days=1) else f"{t:%H:%M}"
+
+
 def _plan_window(
-    times: list[datetime], air: HourlyAir, day: str
+    now: datetime, air: HourlyAir, day: str, lang: str
 ) -> tuple[datetime, datetime, datetime]:
-    """Midnight, start and end of the selected day, limited to future hours the forecast covers."""
-    midnight = times[0].replace(hour=0) + timedelta(days=1 if day == "tomorrow" else 0)
-    if day == "today" and times[0].hour == 0:
-        midnight -= timedelta(days=1)
+    """Midnight, start and end of the selected day, limited to future hours the forecast covers.
+
+    "Today" and "tomorrow" are calendar days in IST counted from `now`, not from the first
+    forecast hour (which is already tomorrow between 23:00 and midnight).
+    """
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    midnight = today + timedelta(days=1 if day == "tomorrow" else 0)
     window_start = max(midnight, air.start)
     window_end = min(midnight + timedelta(days=1), air.end)
     if window_end - window_start < timedelta(hours=1):
-        raise HTTPException(422, "The forecast does not cover that day yet.")
+        raise HTTPException(422, PLAN_NO_HOURS[lang].format(day=DAY_WORDS[lang][day]))
     return midnight, window_start, window_end
 
 
 def _plan_items(
-    activities: list[ActivityIn], midnight: datetime, window_start: datetime, window_end: datetime
+    activities: list[ActivityIn],
+    midnight: datetime,
+    window_start: datetime,
+    window_end: datetime,
+    outside_message: Callable[[datetime], str],
 ) -> list[PlannedActivity]:
     """Convert requested activities, rejecting starts outside the window and clipping to it."""
     items = []
     for a in activities:
         item = to_planned(a, midnight)
         if item.start < window_start or item.start >= window_end:
-            raise HTTPException(422, "An activity starts outside the hours still ahead that day.")
+            raise HTTPException(422, outside_message(item.start))
         item = clip_to_day(item, window_end)
         if item.movable:  # keep every candidate start inside the selected day
             last = window_end - timedelta(minutes=item.minutes)
@@ -682,9 +721,19 @@ async def plan(request: Request, body: PlanRequest) -> PlanResponse:
         res.preds["p50"].to_numpy(),
         res.preds["p90"].to_numpy(),
     )
-    midnight, window_start, window_end = _plan_window(times, air, body.day)
+    lang = body.lang.value
+    midnight, window_start, window_end = _plan_window(now_ist(), air, body.day, lang)
     minutes = int((window_end - window_start).total_seconds() // 60)
-    items = _plan_items(body.activities, midnight, window_start, window_end)
+
+    def outside(start: datetime) -> str:
+        return PLAN_OUTSIDE[lang].format(
+            time=f"{start:%H:%M}",
+            day=DAY_WORDS[lang][body.day],
+            start=_clock(window_start, midnight),
+            end=_clock(window_end, midnight),
+        )
+
+    items = _plan_items(body.activities, midnight, window_start, window_end, outside)
     profile: Profile = body.profile
     ref = budget_ug(profile) * minutes / DAY_MINUTES
     try:
