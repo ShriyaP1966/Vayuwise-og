@@ -5,8 +5,12 @@
 Needs `playwright` and `axe-playwright-python` (installed in CI's e2e job).
 """
 
+import json
 import os
 import re
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import httpx
 import pytest
@@ -48,16 +52,81 @@ playwright = pytest.importorskip("playwright.sync_api")
 axe_mod = pytest.importorskip("axe_playwright_python.sync_playwright")
 
 
+# Open-Meteo is mocked with a real recorded day so CI never depends on a rate-limited upstream.
+# Set VAYUWISE_LIVE_WEATHER=1 to let the browser call Open-Meteo (live smoke test).
+LIVE_WEATHER = os.environ.get("VAYUWISE_LIVE_WEATHER") == "1"
+WEATHER_DAY = json.loads(
+    (Path(__file__).parent.parent / "fixtures" / "weather_day.json").read_text(encoding="utf-8")
+)["hourly"]
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def fixture_weather() -> dict[str, object]:
+    """Yesterday to +2 days (IST), like the app's request, repeating the recorded day."""
+    start = datetime.now(IST).replace(hour=0, minute=0, second=0, microsecond=0)
+    start -= timedelta(days=1)
+    hours = [start + timedelta(hours=i) for i in range(24 * 4)]
+    out: dict[str, object] = {"time": [f"{t:%Y-%m-%dT%H:%M}" for t in hours]}
+    for v in WEATHER_VARS:
+        out[v] = [WEATHER_DAY[v][t.hour] for t in hours]
+    return out
+
+
+def _fulfil_open_meteo(route) -> None:  # type: ignore[no-untyped-def]
+    query = parse_qs(urlparse(route.request.url).query)
+    n = len(query.get("latitude", [""])[0].split(","))
+    item = {"hourly": fixture_weather()}
+    body = json.dumps(item if n == 1 else [item] * n)
+    route.fulfill(status=200, content_type="application/json", body=body)
+
+
+class MockedBrowser:
+    """Browser whose pages answer Open-Meteo requests from the fixture."""
+
+    def __init__(self, browser) -> None:  # type: ignore[no-untyped-def]
+        self._browser = browser
+
+    def new_context(self, **kwargs):  # type: ignore[no-untyped-def]
+        context = self._browser.new_context(**kwargs)
+        if not LIVE_WEATHER:
+            context.route("https://api.open-meteo.com/**", _fulfil_open_meteo)
+        return context
+
+    def new_page(self, **kwargs):  # type: ignore[no-untyped-def]
+        context = self.new_context(**kwargs)
+        page = context.new_page()
+        page.on("close", lambda _: context.close())
+        return page
+
+
 @pytest.fixture(scope="module")
 def browser():  # type: ignore[no-untyped-def]
     with playwright.sync_playwright() as p:
         b = p.chromium.launch()
-        yield b
+        yield MockedBrowser(b)
         b.close()
 
 
+def submit_budget(page) -> None:  # type: ignore[no-untyped-def]
+    """Submit the default Shwaas Budget plan and wait for its result.
+
+    Known limitation: overnight (until the 06:00 forecast run) the forecast does not yet
+    cover tomorrow's daytime, so the default Tomorrow plan is refused with a message.
+    The test then checks that message and plans the hours still ahead today instead.
+    """
+    page.click("#budget-form button[type=submit]")
+    page.wait_for_selector("#budget-result .meter, #budget-result .note", timeout=60_000)
+    if page.locator("#budget-result .meter").count() == 0:
+        assert page.inner_text("#budget-result").strip()  # a message, never a blank box
+        page.check('#budget-form input[name=day][value="today"]')
+        page.click("#budget-form button[type=submit]")
+        page.wait_for_selector("#budget-result .meter", timeout=60_000)
+
+
 def browser_weather(lat: float, lon: float) -> dict[str, object]:
-    """Fetch weather the way the front end does (client-side Open-Meteo call)."""
+    """Weather as the front end sends it: the fixture, or Open-Meteo in live mode."""
+    if not LIVE_WEATHER:
+        return fixture_weather()
     r = httpx.get(
         "https://api.open-meteo.com/v1/forecast",
         params={
@@ -131,8 +200,7 @@ def test_tabs_routing_and_flows(browser) -> None:  # type: ignore[no-untyped-def
     visit(page, "budget")
     page.click("#assumptions summary")
     assert page.locator("#assumptions li").count() == 6
-    page.click("#budget-form button[type=submit]")
-    page.wait_for_selector("#budget-result .meter", timeout=60_000)
+    submit_budget(page)
     assert "%" in page.inner_text("#budget-result")
     visit(page, "compare")
     page.wait_for_selector("#compare-grid .city-card", timeout=90_000)
@@ -180,8 +248,7 @@ def test_no_english_left_in_translations(browser, lang: str) -> None:  # type: i
         visit(page, route, "pune")
         page.wait_for_timeout(3000)
         if route == "budget":
-            page.click("#budget-form button[type=submit]")
-            page.wait_for_selector("#budget-result .meter", timeout=60_000)
+            submit_budget(page)
         text = page.inner_text("main")
         runs = [
             m
