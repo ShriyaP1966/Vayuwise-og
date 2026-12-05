@@ -135,6 +135,8 @@ MAX_BODY_BYTES = 512 * 1024  # largest real request (Compare, 9 cities of weathe
 
 @dataclass
 class AppState:
+    """Loaded model, explainer and 2023 metrics shared by every request."""
+
     model: ForecastModel
     explainer: Explainer
     metrics: dict[str, Any]
@@ -144,12 +146,14 @@ STATE: dict[str, Any] = {}
 
 
 def state() -> AppState:
+    """The loaded application state (available once startup has finished)."""
     st: AppState = STATE["app"]
     return st
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Load the model, build the SHAP explainer and open the HTTP client before serving."""
     model = ForecastModel.load(MODEL_DIR)
     metrics = json.loads((REPORTS / "metrics.json").read_text(encoding="utf-8"))
     explainer = Explainer(model)
@@ -206,6 +210,7 @@ async def limit_body(
 async def headers(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
+    """Add security headers and the cache policy for each kind of path."""
     response = await call_next(request)
     response.headers.update(SECURITY_HEADERS)
     path = request.url.path
@@ -214,6 +219,9 @@ async def headers(
     elif path in ("/", "/index.html", "/sw.js") or path.endswith((".json", ".js", ".css")):
         # Revalidated on every load (cheap with ETags) so a redeploy is seen at once.
         response.headers["Cache-Control"] = "no-cache"
+    elif path.startswith("/fonts/"):
+        # Self-hosted font files never change in place; a new font gets a new file name.
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     else:
         response.headers["Cache-Control"] = "public, max-age=86400"
     return response
@@ -221,6 +229,7 @@ async def headers(
 
 @app.exception_handler(UpstreamError)
 async def upstream_error(_: Request, exc: UpstreamError) -> JSONResponse:
+    """Weather upstream failed: a retryable 503 without internal details."""
     return JSONResponse(
         {"detail": "Weather forecast is temporarily unavailable. Please retry."}, 503
     )
@@ -238,6 +247,7 @@ async def invalid_input(_: Request, exc: RequestValidationError) -> JSONResponse
 
 @app.exception_handler(Exception)
 async def unhandled(_: Request, exc: Exception) -> JSONResponse:
+    """Any other failure: log it, return a generic 500 without internal details."""
     log.exception("unhandled error", exc_info=exc)
     return JSONResponse({"detail": "Something went wrong on our side."}, 500)
 
@@ -247,6 +257,8 @@ async def unhandled(_: Request, exc: Exception) -> JSONResponse:
 
 @dataclass
 class ForecastResult:
+    """One computed forecast: feature rows, quantiles and where its starting point came from."""
+
     rows: pd.DataFrame
     preds: pd.DataFrame
     scenario: Scenario
@@ -257,6 +269,7 @@ class ForecastResult:
 
 
 def weather_digest(weather: WeatherIn | None) -> str:
+    """Short hash identifying browser-supplied weather in cache keys ('server' if none)."""
     if weather is None:
         return "server"
     return hashlib.sha256(weather.model_dump_json().encode()).hexdigest()[:16]
@@ -270,6 +283,7 @@ async def compute_forecast(
     key = f"forecast:{city}:{current_aqi}:{now:%Y%m%d%H}:{weather_digest(weather_in)}"
 
     async def load() -> ForecastResult:
+        """Load from the upstream (called only on a cache miss)."""
         client = STATE["client"]
         c = CITIES[city]
         if weather_in is not None:  # fetched from Open-Meteo by the visitor's browser
@@ -307,6 +321,7 @@ def is_unusual(city: str, month: int, value: float) -> bool:
 
 
 def anchor_out(res: ForecastResult) -> AnchorOut:
+    """Describe the forecast's starting point (reading, station or none) for the response."""
     a, obs = res.anchor, res.observation
     if a is None or res.scenario is Scenario.NONE:
         return AnchorOut(
@@ -340,6 +355,7 @@ def anchor_out(res: ForecastResult) -> AnchorOut:
 
 
 def reliability(city: str, scenario: Scenario) -> Reliability:
+    """2023 backtest coverage for this scenario and city, and whether it passed validation."""
     m = state().metrics["scenarios"][scenario.value]
     cov_city = m["by_city"][city]["interval"]["coverage"]
     cov = m["overall"]["interval"]["coverage"]
@@ -371,6 +387,7 @@ def _hour_times(rows: pd.DataFrame) -> list[datetime]:
 
 @app.get("/api/v1/health")
 async def health() -> dict[str, Any]:
+    """Liveness and readiness: reports whether the model has finished loading."""
     return {"status": "ok", "model_loaded": "app" in STATE, "version": __version__}
 
 
@@ -383,11 +400,13 @@ async def health_upstreams(request: Request) -> dict[str, str]:
 
 @app.get("/api/v1/cities")
 async def cities() -> list[dict[str, Any]]:
+    """The 9 supported cities with names and coordinates."""
     return [{"key": c.key, "name": c.name, "lat": c.lat, "lon": c.lon} for c in CITIES.values()]
 
 
 @app.get("/api/v1/model")
 async def model_info() -> dict[str, Any]:
+    """Model version, training dates and headline 2023 test metrics."""
     meta = state().model.meta
     return {
         k: meta[k]
@@ -405,6 +424,7 @@ async def model_info() -> dict[str, Any]:
 @app.post("/api/v1/forecast", response_model=ForecastResponse)
 @limiter.limit(RATE_LIMIT)
 async def forecast(request: Request, body: ForecastRequest) -> ForecastResponse:
+    """36-hour forecast with 80% ranges, Clear Hour, advice and reliability for a city."""
     city = str(body.city.value)
     res = await compute_forecast(city, body.current_aqi, body.weather)
     prewarm_explanation(city, body.current_aqi, body.weather)
@@ -500,6 +520,7 @@ def prewarm_explanation(city: str, current_aqi: float | None, weather_in: Weathe
 async def shap_for(
     city: str, current_aqi: float | None, weather_in: WeatherIn | None = None
 ) -> tuple[ForecastResult, list[HourExplanation]]:
+    """Cached SHAP explanations for every hour of a forecast."""
     res = await compute_forecast(city, current_aqi, weather_in)
     key = (
         f"shap:{city}:{current_aqi}:{res.generated_at:%Y%m%d%H}:{res.origin:%Y%m%d%H}:"
@@ -507,6 +528,7 @@ async def shap_for(
     )
 
     async def load() -> list[HourExplanation]:
+        """Load from the upstream (called only on a cache miss)."""
         return await run_in_threadpool(state().explainer.shap_hours, res.rows)
 
     return res, await CACHE.get(key, FORECAST_TTL, load)
@@ -514,6 +536,7 @@ async def shap_for(
 
 @lru_cache(maxsize=1)
 def lime_background() -> pd.DataFrame:
+    """Background sample LIME perturbs around (committed, training years only)."""
     return pd.read_parquet(MODEL_DIR / "lime_background.parquet")
 
 
@@ -532,6 +555,7 @@ def _drivers(lang: Lang, contributions: dict[str, float]) -> list[DriverOut]:
 @app.post("/api/v1/explain", response_model=ExplainResponse)
 @limiter.limit(RATE_LIMIT)
 async def explain(request: Request, body: ExplainRequest) -> ExplainResponse:
+    """Why the forecast for one hour is what it is: SHAP drivers, optional LIME view."""
     city = str(body.city.value)
     res, hours = await shap_for(city, body.current_aqi, body.weather)
     target = pd.Timestamp(body.hour).floor("h")
@@ -576,6 +600,7 @@ def _at(day_start: datetime, hhmm: str) -> datetime:
 
 
 def to_planned(item: ActivityIn, day_start: datetime) -> PlannedActivity:
+    """Convert a requested activity (clock times) into a dated planned activity."""
     start = _at(day_start, item.start)
     earliest = _at(day_start, item.earliest) if item.earliest else None
     latest = _at(day_start, item.latest) if item.latest else None
@@ -790,12 +815,14 @@ async def compare(request: Request, body: CompareRequest) -> CompareResponse:
 
 @lru_cache(maxsize=1)
 def backtest_summary() -> dict[str, Any]:
+    """The committed 2023 backtest summary (reports/backtest.json)."""
     data: dict[str, Any] = json.loads((REPORTS / "backtest.json").read_text(encoding="utf-8"))
     return data
 
 
 @lru_cache(maxsize=16)
 def backtest_series(city: str) -> dict[str, Any]:
+    """One city's daily 2023 forecasts vs observations (reports/backtest/<city>.json)."""
     data: dict[str, Any] = json.loads(
         (REPORTS / "backtest" / f"{city}.json").read_text(encoding="utf-8")
     )
@@ -809,6 +836,7 @@ async def track_record(
     city: Annotated[str | None, Query(pattern=r"^[a-z]{3,12}$")] = None,
     day: Annotated[date | None, Query(alias="date")] = None,
 ) -> dict[str, Any]:
+    """Track Record: summary, insights and, if asked, one city's 2023 day."""
     summary = {**backtest_summary(), "insight_items": insight_items(state().metrics)}
     out: dict[str, Any] = {"summary": summary}
     if city is not None:

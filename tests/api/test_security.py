@@ -183,3 +183,12 @@ def test_client_code_contains_no_secrets() -> None:
     for f in api.WEB_DIR.rglob("*"):
         if f.suffix in {".js", ".html", ".json", ".webmanifest"}:
             assert not pattern.search(f.read_text(encoding="utf-8")), f
+
+
+def test_cache_policy(client: TestClient) -> None:
+    font = next(api.WEB_DIR.joinpath("fonts").glob("*.woff2")).name
+    assert "immutable" in client.get(f"/fonts/{font}").headers["cache-control"]
+    assert client.get("/js/app.js").headers["cache-control"] == "no-cache"
+    assert client.get("/api/v1/cities").headers["cache-control"] == "no-store"
+    big = client.get("/js/app.js", headers={"Accept-Encoding": "gzip"})
+    assert big.headers.get("content-encoding") == "gzip"
