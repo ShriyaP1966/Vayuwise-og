@@ -64,6 +64,10 @@ function hashFor(route) {
 
 function syncUrl() { history.replaceState(null, "", hashFor(state.route)); }
 
+function showPage(name) {
+  $$(".page").forEach((p) => { p.hidden = p.dataset.page !== name; });
+}
+
 async function route() {
   const { route: name, params } = parseHash();
   const city = params.get("city");
@@ -74,7 +78,7 @@ async function route() {
   }
   stopSpeech();
   state.route = name;
-  $$(".page").forEach((p) => { p.hidden = p.dataset.page !== name; });
+  showPage(name);
   $$(".tabs a").forEach((a) => {
     if (a.dataset.route === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -197,7 +201,7 @@ async function loadForecast(force = false) {
     [peak.p50, t("stats.peak", "", { time: fmtDateTime(peak.time) })],
     [low.p50, t("stats.low", "", { time: fmtDateTime(low.time) })],
   ].map(([v, l]) => `<div class="stat"><strong>${fmtNum(v)}</strong><span>${esc(l)}</span></div>`).join("");
-  renderTable(f);
+  if (!$("#forecast-table-wrap").hidden) renderTable(f);  // built on demand when opened
   renderClear(f);
 }
 
@@ -509,6 +513,7 @@ async function rerender() {
 }
 
 async function boot() {
+  showPage(parseHash().route);  // show the right page before any fetch: no layout shift
   const savedLang = store("vayuwise:lang") || "en";
   $("#lang").value = savedLang;
   await setLang(savedLang);
@@ -570,6 +575,7 @@ async function boot() {
   $("#table-toggle").addEventListener("click", (e) => {
     const wrap = $("#forecast-table-wrap");
     wrap.hidden = !wrap.hidden;
+    if (!wrap.hidden && state.forecast) renderTable(state.forecast);
     e.currentTarget.setAttribute("aria-expanded", String(!wrap.hidden));
     e.currentTarget.textContent = t(wrap.hidden ? "forecast.table" : "forecast.tableHide");
   });
