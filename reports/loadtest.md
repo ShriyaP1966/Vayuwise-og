@@ -40,3 +40,9 @@ record a trace (NO_NAVSTART) in five attempts, so no live Forecast-tab performan
 **Final live check (5 Dec 2026, evening, sequential requests with browser-supplied weather):**
 forecast n=27 p50 0.29 s, p95 0.60 s, max 1.13 s; explain n=9 p50 3.00 s, p95 3.36 s.
 Lighthouse 13.7.0 mobile on https://vayuwise.onrender.com/#/forecast?city=delhi: 97 / 100 / 100 / 100.
+
+**After background explanations (5 Dec 2026, about 20:15 IST, live, 9 cities, sequential):** the
+forecast endpoint now starts the 36-hour SHAP computation in the background, so the Why tab reads a
+ready result. Forecast p50 0.52 s, p95 0.57 s. Explain when opened about 3 s after the forecast (the
+normal flow): p50 0.29 s, p95 0.44 s. Explain requested immediately after a fresh forecast (worst
+case): p50 2.90 s, p95 3.21 s, still bound by the free plan's CPU. Explanation values are unchanged.
