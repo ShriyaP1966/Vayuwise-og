@@ -29,5 +29,6 @@ def interval_metrics(y: FloatArray, lo: FloatArray, hi: FloatArray) -> dict[str,
 
 
 def pinball_loss(y: FloatArray, pred: FloatArray, q: float) -> float:
+    """Mean pinball (quantile) loss of predictions at quantile q."""
     diff = y - pred
     return float(np.mean(np.maximum(q * diff, (q - 1) * diff)))

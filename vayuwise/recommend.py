@@ -16,6 +16,8 @@ DEFAULT_LATEST_END_HOUR = 22  # ... and must end by 22:00
 
 @dataclass(frozen=True)
 class Window:
+    """A time window with its mean forecast AQI, range and PM2.5-equivalent."""
+
     start: datetime
     end: datetime
     mean_aqi: float
@@ -26,6 +28,8 @@ class Window:
 
 @dataclass(frozen=True)
 class ClearHour:
+    """The cleanest and dirtiest windows and the exposure saved between them."""
+
     best: Window
     worst: Window
     exposure_saving_pct: float  # best vs worst window, PM2.5-equivalent

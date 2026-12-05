@@ -10,6 +10,8 @@ from enum import StrEnum
 
 
 class Lang(StrEnum):
+    """Supported languages: English, Hindi and Marathi."""
+
     EN = "en"
     HI = "hi"
     MR = "mr"
@@ -228,5 +230,6 @@ ADVICE_PROFILES = ("runner", "commuter", "child", "elder", "asthma")
 
 
 def advice(lang: Lang, profile: str, category: str) -> str:
+    """Activity advice for a language, profile and AQI category."""
     group = "sensitive" if profile in SENSITIVE_PROFILES else "general"
     return ADVICE[lang][group][category]

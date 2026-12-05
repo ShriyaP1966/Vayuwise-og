@@ -57,9 +57,11 @@ class Explainer:
 
     @cached_property
     def tree(self) -> shap.TreeExplainer:
+        """SHAP TreeExplainer for the median model, built once."""
         return shap.TreeExplainer(self.model.median)
 
     def shap_hours(self, rows: pd.DataFrame) -> list[HourExplanation]:
+        """Grouped SHAP contributions for each forecast hour."""
         x = rows[FEATURES]
         values = np.asarray(self.tree.shap_values(x))
         expected = float(np.ravel(self.tree.expected_value)[0])
@@ -85,6 +87,7 @@ class Explainer:
         from lime.lime_tabular import LimeTabularExplainer
 
         def encode(df: pd.DataFrame) -> np.ndarray:
+            """Features as a numeric matrix (city as its category code)."""
             out = df[FEATURES].copy()
             out["city"] = out["city"].cat.codes
             return np.asarray(out.to_numpy(dtype=float), dtype=np.float64)
@@ -94,6 +97,7 @@ class Explainer:
         unknown = [f for f in FEATURES if f != "city" and pd.isna(row[f].iloc[0])]
 
         def predict(arr: np.ndarray) -> np.ndarray:
+            """Median model prediction for LIME's perturbed rows."""
             df = pd.DataFrame(arr, columns=FEATURES)
             codes = np.clip(np.rint(df["city"]).astype(int), 0, len(CITY_KEYS) - 1)
             df["city"] = pd.Categorical.from_codes(codes, categories=list(CITY_KEYS))

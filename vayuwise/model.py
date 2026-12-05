@@ -17,6 +17,7 @@ from vayuwise.features import FEATURES, Scenario
 
 
 def quantile_file(q: float) -> str:
+    """File name of the booster for quantile q."""
     return f"lgbm_q{round(q * 100):02d}.txt"
 
 
@@ -42,6 +43,7 @@ class ForecastModel:
 
     @classmethod
     def load(cls, model_dir: Path = MODEL_DIR) -> ForecastModel:
+        """Load the boosters, conformal offsets and climatology from disk."""
         boosters = {q: lgb.Booster(model_file=str(model_dir / quantile_file(q))) for q in QUANTILES}
         climatology = pd.read_csv(model_dir / "climatology.csv")
         offsets = json.loads((model_dir / "calibration.json").read_text())["offsets"]
@@ -50,6 +52,7 @@ class ForecastModel:
 
     @property
     def median(self) -> lgb.Booster:
+        """The median (q50) booster, used for point forecasts and SHAP."""
         return self.boosters[0.5]
 
     def raw_quantiles(self, rows: pd.DataFrame) -> dict[float, np.ndarray]:

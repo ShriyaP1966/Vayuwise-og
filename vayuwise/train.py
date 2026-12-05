@@ -102,6 +102,7 @@ def scenario_rows(rows: pd.DataFrame, scenario: Scenario) -> pd.DataFrame:
 
 
 def rf_matrix(rows: pd.DataFrame) -> pd.DataFrame:
+    """Feature matrix for the random-forest baseline (city as a code)."""
     x = rows[FEATURES].copy()
     x["city"] = x["city"].cat.codes
     return x
@@ -110,6 +111,7 @@ def rf_matrix(rows: pd.DataFrame) -> pd.DataFrame:
 def group_report(
     y: np.ndarray, preds: dict[str, np.ndarray | None], lo: np.ndarray, hi: np.ndarray
 ) -> dict[str, Any]:
+    """Point and interval metrics for one group of test rows."""
     out: dict[str, Any] = {"n": int(len(y))}
     for name, p in preds.items():
         out[name] = point_metrics(y, p) if p is not None else None
@@ -165,6 +167,7 @@ def evaluate(
 
 
 def main() -> None:
+    """Train the quantile models, calibrate on 2022 and write 2023 metrics."""
     started = time.time()
     rng = np.random.default_rng(RANDOM_STATE)
     table = load_city_hourly()

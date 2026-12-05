@@ -58,6 +58,7 @@ class TTLCache:
     locks: dict[str, asyncio.Lock] = field(default_factory=dict)
 
     async def get(self, key: str, ttl: float, loader: Callable[[], Awaitable[T]]) -> T:
+        """Cached value for key, loading it at most once at a time when expired."""
         entry = self.entries.get(key)
         if entry and entry.expires > time.monotonic():
             return entry.value  # type: ignore[no-any-return]
@@ -71,6 +72,7 @@ class TTLCache:
             return value
 
     def clear(self) -> None:
+        """Drop every cached value."""
         self.entries.clear()
 
 
@@ -145,6 +147,7 @@ async def weather_forecast(city: City, client: httpx.AsyncClient) -> pd.DataFram
     """Hourly weather from yesterday to +3 days (the past day feeds 3-6 h lag features)."""
 
     async def load() -> pd.DataFrame:
+        """Fetch from the upstream (called only on a cache miss)."""
         import json
 
         params = {
@@ -165,6 +168,8 @@ async def weather_forecast(city: City, client: httpx.AsyncClient) -> pd.DataFram
 
 @dataclass(frozen=True)
 class Station:
+    """One CPCB station reading from the live feed."""
+
     name: str
     lat: float
     lon: float
@@ -186,6 +191,7 @@ class CityObservation:
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Great-circle distance in km between two points."""
     r = 6371.0
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp, dl = p2 - p1, math.radians(lon2 - lon1)
@@ -265,6 +271,7 @@ async def cpcb_feed(client: httpx.AsyncClient) -> dict[str, list[Station]]:
     """
 
     async def load() -> dict[str, list[Station]]:
+        """Fetch from the upstream (called only on a cache miss)."""
         try:
             return _parse_feed(await _get(client, CPCB_FEED_URL, attempts=1))
         except (UpstreamError, ET.ParseError):
@@ -274,4 +281,5 @@ async def cpcb_feed(client: httpx.AsyncClient) -> dict[str, list[Station]]:
 
 
 def new_client() -> httpx.AsyncClient:
+    """HTTP client for the fixed upstreams: bounded timeouts, no redirects."""
     return httpx.AsyncClient(timeout=TIMEOUT, follow_redirects=False)

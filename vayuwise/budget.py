@@ -29,12 +29,16 @@ SEARCH_STEP_MINUTES = 30
 
 
 class Profile(StrEnum):
+    """Who is breathing: sets the breathing-rate table and the daily budget."""
+
     ADULT = "adult"
     CHILD = "child"
     ELDER = "elder"
 
 
 class Intensity(StrEnum):
+    """Activity intensity levels from the EPA Exposure Factors Handbook, Table 6-2."""
+
     SLEEP = "sleep"
     SEDENTARY = "sedentary"
     LIGHT = "light"
@@ -70,6 +74,8 @@ VENTILATION: dict[Profile, dict[Intensity, float]] = {
 
 
 class Activity(StrEnum):
+    """Activities a user can plan, each mapped to an intensity."""
+
     SLEEP = "sleep"
     DESK = "desk"
     WALK = "walk"
@@ -93,6 +99,7 @@ ACTIVITY_INTENSITY: dict[Activity, Intensity] = {
 
 
 def ventilation(activity: Activity, profile: Profile = Profile.ADULT) -> float:
+    """Breathing rate in m3/min for an activity and profile."""
     return VENTILATION[profile][ACTIVITY_INTENSITY[activity]]
 
 
@@ -103,6 +110,8 @@ def budget_ug(profile: Profile = Profile.ADULT) -> float:
 
 @dataclass(frozen=True)
 class PlannedActivity:
+    """An activity at a start time and duration, optionally movable within limits."""
+
     activity: Activity
     start: datetime
     minutes: int
@@ -112,6 +121,7 @@ class PlannedActivity:
 
     @property
     def end(self) -> datetime:
+        """When the activity (or forecast window) ends."""
         return self.start + timedelta(minutes=self.minutes)
 
 
@@ -126,6 +136,7 @@ class HourlyAir:
 
     @property
     def end(self) -> datetime:
+        """When the activity (or forecast window) ends."""
         return self.start + timedelta(hours=len(self.p50))
 
     def minute_pm25(self, which: str) -> npt.NDArray[np.float64]:
@@ -137,6 +148,8 @@ class HourlyAir:
 
 @dataclass(frozen=True)
 class Dose:
+    """Inhaled PM2.5 in micrograms at the low, middle and high forecast."""
+
     low: float
     mid: float
     high: float
@@ -156,6 +169,7 @@ def activity_dose(
     profile: Profile,
     conc: dict[str, npt.NDArray[np.float64]],
 ) -> Dose:
+    """PM2.5 inhaled during one activity: concentration x breathing rate x minutes."""
     a, b = _minute_index(air, item.start), _minute_index(air, item.end)
     if a < 0 or b > len(conc["p50"]):
         raise PlanError("activity falls outside the forecast window")
@@ -197,6 +211,8 @@ def _overlaps(item: PlannedActivity, others: list[PlannedActivity]) -> bool:
 
 @dataclass(frozen=True)
 class Suggestion:
+    """A proposed move of one activity and the dose before and after."""
+
     index: int
     activity: Activity
     original_start: datetime

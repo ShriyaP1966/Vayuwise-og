@@ -19,6 +19,7 @@ FloatArray = npt.NDArray[np.float64]
 
 
 def band_label(lo: int, hi: int) -> str:
+    """Label for a horizon band, such as '7-12'."""
     return f"{lo}-{hi}"
 
 
@@ -31,6 +32,7 @@ def band_of(horizon: int) -> str:
 
 
 def bands_of(horizons: npt.ArrayLike) -> npt.NDArray[np.str_]:
+    """Horizon band label for each hour ahead in an array."""
     h = np.asarray(horizons)
     out = np.empty(h.shape, dtype=object)
     for lo, hi in HORIZON_BANDS:
@@ -49,6 +51,7 @@ def conformal_offset(lo: FloatArray, hi: FloatArray, y: FloatArray, coverage: fl
 
 
 def calibration_key(scenario: str, band: str) -> str:
+    """Key for one scenario x horizon band conformal offset."""
     return f"{scenario}|{band}"
 
 

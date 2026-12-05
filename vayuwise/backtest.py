@@ -276,6 +276,7 @@ def insights(metrics: dict[str, Any]) -> list[str]:
 
 
 def lime_background(rows: pd.DataFrame) -> None:
+    """Save a 1,000-row training sample (anchors masked like training) for LIME."""
     from vayuwise.train import mask_training_anchors
 
     train = rows[rows["target_time"] <= pd.Timestamp(TRAIN_END)].dropna(subset=["target"])
@@ -287,6 +288,7 @@ def lime_background(rows: pd.DataFrame) -> None:
 
 
 def main() -> None:
+    """Rebuild the Track Record files and reports/backtest.json from the 2023 test set."""
     rng = np.random.default_rng(RANDOM_STATE)
     model = ForecastModel.load()
     table = load_city_hourly()

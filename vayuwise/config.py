@@ -13,6 +13,8 @@ MODEL_DIR = ROOT / "models"
 
 @dataclass(frozen=True)
 class City:
+    """A supported city: key, display name and coordinates."""
+
     key: str
     name: str
     lat: float

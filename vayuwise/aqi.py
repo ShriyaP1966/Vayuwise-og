@@ -27,6 +27,8 @@ from enum import StrEnum
 
 
 class Pollutant(StrEnum):
+    """The eight pollutants in India's National Air Quality Index."""
+
     PM10 = "pm10"
     PM25 = "pm25"
     NO2 = "no2"
@@ -65,6 +67,8 @@ AVERAGING_HOURS: dict[Pollutant, int] = {
 
 @dataclass(frozen=True)
 class Category:
+    """An AQI category: key, display label and index range."""
+
     key: str
     label: str
     low: int
@@ -131,6 +135,8 @@ class Measurement:
 
 @dataclass(frozen=True)
 class AqiResult:
+    """A computed AQI, whether it meets the official rules, dominant pollutant, sub-indices."""
+
     value: float | None
     official: bool
     dominant: Pollutant | None
