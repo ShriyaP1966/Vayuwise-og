@@ -102,6 +102,7 @@ def test_forecast_every_city(city: str) -> None:
 
 def visit(page, route: str, city: str = "mumbai") -> None:  # type: ignore[no-untyped-def]
     page.goto(f"{BASE}/#/{route}?city={city}")
+    page.wait_for_selector("html[data-ready]", timeout=90_000)
     page.wait_for_selector(f'.page[data-page="{route or "home"}"]:not([hidden])', timeout=60_000)
 
 

@@ -512,27 +512,7 @@ async function rerender() {
   await route();
 }
 
-async function boot() {
-  showPage(parseHash().route);  // show the right page before any fetch: no layout shift
-  const savedLang = store("vayuwise:lang") || "en";
-  $("#lang").value = savedLang;
-  await setLang(savedLang);
-  applyTheme(store("vayuwise:theme"));
-  activityOptions($("#clear-activity"), "walk");
-  renderSpeech("idle");
-  if (!speechSupported()) $("#speak").hidden = true;
-
-  state.cities = await api.getCities().catch(() => []);
-  const saved = store("vayuwise:city");
-  if (state.cities.some((c) => c.key === saved)) state.city = saved;
-  $("#city").replaceChildren(...state.cities.map((c) => {
-    const o = document.createElement("option");
-    o.value = c.key; o.textContent = cityName(c.key); o.selected = c.key === state.city;
-    return o;
-  }));
-  setCityNames();
-  fillSamplePlan();
-
+function wireEvents() {
   $("#city").addEventListener("change", (e) => {
     stopSpeech();
     state.city = e.target.value; store("vayuwise:city", state.city);
@@ -592,10 +572,36 @@ async function boot() {
   $("#budget-form").addEventListener("submit", submitPlan);
   $("#track-date").addEventListener("change", loadTrack);
   window.addEventListener("hashchange", route);
+}
 
-  const info = await modelInfo();
-  if (info) $("#model-line").textContent = t("footer.model", "", { version: info.model_version, train: info.training_window.slice(0, 4) + "-" + info.training_window.slice(-16, -12) });
+async function boot() {
+  showPage(parseHash().route);  // show the right page before any fetch: no layout shift
+  wireEvents();  // listeners first, so nothing a visitor does while loading is lost
+  const savedLang = store("vayuwise:lang") || "en";
+  $("#lang").value = savedLang;
+  await setLang(savedLang);
+  applyTheme(store("vayuwise:theme"));
+  activityOptions($("#clear-activity"), "walk");
+  renderSpeech("idle");
+  if (!speechSupported()) $("#speak").hidden = true;
+
+  state.cities = await api.getCities().catch(() => []);
+  const saved = store("vayuwise:city");
+  if (state.cities.some((c) => c.key === saved)) state.city = saved;
+  $("#city").replaceChildren(...state.cities.map((c) => {
+    const o = document.createElement("option");
+    o.value = c.key; o.textContent = cityName(c.key); o.selected = c.key === state.city;
+    return o;
+  }));
+  setCityNames();
+  fillSamplePlan();
+
+
+  modelInfo().then((info) => {
+    if (info) $("#model-line").textContent = t("footer.model", "", { version: info.model_version, train: info.training_window.slice(0, 4) + "-" + info.training_window.slice(-16, -12) });
+  });
   await route();
+  document.documentElement.dataset.ready = "true";
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
