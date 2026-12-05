@@ -36,3 +36,7 @@ accessibility, best-practices and SEO scores were 100.
 (FCP 1.0 s, LCP 2.2 s, TBT 120 ms, CLS 0). Forecast tab 93 / 100 / 100 / 100 (FCP 0.8 s, LCP 2.9 s,
 TBT 160 ms, CLS 0.016) on the same build served locally; on the live hash URL Lighthouse failed to
 record a trace (NO_NAVSTART) in five attempts, so no live Forecast-tab performance score is claimed.
+
+**Final live check (5 Dec 2026, evening, sequential requests with browser-supplied weather):**
+forecast n=27 p50 0.29 s, p95 0.60 s, max 1.13 s; explain n=9 p50 3.00 s, p95 3.36 s.
+Lighthouse 13.7.0 mobile on https://vayuwise.onrender.com/#/forecast?city=delhi: 97 / 100 / 100 / 100.

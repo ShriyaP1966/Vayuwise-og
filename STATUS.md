@@ -1,7 +1,23 @@
-# Vayuwise build status (updated 5 Dec 2026, ~16:50 IST: UI v2 live)
+# Vayuwise build status (updated 5 Dec 2026, ~19:45 IST: final round done)
 
-**Live URL: https://vayuwise.onrender.com** (deployed, verified). Deadline: submission Sat 5 Dec 2026,
-8:00 PM IST with a live URL; a working deploy was required by 4:00 PM IST and already exists.
+**Live URL: https://vayuwise.onrender.com** (deployed and verified). Submission window now closes at
+midnight IST; see `docs/READINESS.md` for the full checklist with evidence.
+
+## Final round (5 Dec 2026 evening)
+
+- **Live CPCB readings via data.gov.in: NOT DONE.** The official API returned HTTP 502 for every
+  request from 17:51 to 19:24 IST (probed every 5 minutes), so it could not be tested or used.
+  The site still asks for a typed reading where needed.
+- **Computed AQI validation: done.** AQI recomputed from 2023 15-minute pollutant readings vs CPCB's
+  official hourly AQI: MAE 20.5, r 0.898 (`reports/computed_aqi_validation.json`). Not used as a
+  model input or training target.
+- **Live Track Record and retraining on 2024-2025: NOT DONE** (both depended on the above).
+- **Done:** friendly "needs a current reading" panel for Pune and Lucknow (3 languages);
+  `docs/translation-review.csv` + `scripts/i18n_review.py`; Lighthouse in CI; pre-publication audit
+  (no secrets, no raw data, largest file about 3 MB); LinkedIn post draft (`docs/LINKEDIN_POST.md`).
+- **Keep-alive:** an UptimeRobot monitor (set up by Shriya) pings `/api/v1/health` every 5 minutes.
+- **Open for Shriya:** make the repository public (the site's three GitHub links 404 until then);
+  native-speaker review of Hindi and Marathi; follow UDTech India; submit.
 
 ## UI v2 (5 Dec 2026 afternoon)
 

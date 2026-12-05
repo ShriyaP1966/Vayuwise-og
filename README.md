@@ -11,7 +11,7 @@
   <a href="https://github.com/ShriyaP1966/Vayuwise/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ShriyaP1966/Vayuwise/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-B5653A"></a>
   <img alt="Python 3.14" src="https://img.shields.io/badge/python-3.14-5E8CA6">
-  <img alt="Test coverage 92%" src="https://img.shields.io/badge/coverage-92%25-3E6B4F">
+  <img alt="Test coverage 91%" src="https://img.shields.io/badge/coverage-91%25-3E6B4F">
   <img alt="Accessibility: axe 0 violations" src="https://img.shields.io/badge/axe-0%20violations-3E6B4F">
   <img alt="PromptWars x UDTech India 2026" src="https://img.shields.io/badge/PromptWars%20x%20UDTech-2026-D9C9A3">
 </p>
@@ -133,12 +133,14 @@ the free host's shared IP is rate-limited there; the server validates every valu
 ## Quality checks
 
 - **Tests:** 125 unit and API tests (AQI maths, dose, optimiser, leakage, calibration, locale
-  parity, API contracts with upstreams mocked) at 92% coverage, plus 20 Playwright + axe browser
+  parity, API contracts with upstreams mocked) at 91% coverage, plus 21 Playwright + axe browser
   tests: every page with zero accessibility violations in English, Hindi and Marathi, read-aloud
   stop, mobile layout and the offline fallback. They run in CI against the built container and
   pass against the live site.
-- **Lighthouse (mobile):** live Home page 97 performance, 100 accessibility, 100 best practices,
-  100 SEO. CI also reports Lighthouse scores for the Forecast tab on every push. Details in
+- **Lighthouse (mobile):** live Forecast tab 97 performance, 100 accessibility, 100 best
+  practices, 100 SEO. CI also reports Lighthouse scores for the Forecast tab on every push.
+- **Live latency (5 Dec 2026, free host):** forecast p95 0.60 s (27 requests, all 9 cities);
+  explanations p95 3.36 s, a little over our 3 s target on the free plan's small CPU. Details in
   [reports/loadtest.md](reports/loadtest.md).
 - **Security:** strict Content Security Policy, HSTS and other headers, validated and bounded
   inputs, rate limiting, fixed upstream hosts only, no accounts or tracking, non-root container,
