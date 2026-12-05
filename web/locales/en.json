@@ -1,4 +1,5 @@
 {
+ "about.answer": "How Vayuwise answers it: a 36-hour forecast with an 80% range for 9 cities, the Clear Hour, a Why view of what drives each forecast, the Shwaas Budget day plan, Compare, and an open Track Record of how the model did on 2023, in English, Hindi and Marathi.",
  "about.built": "Built for",
  "about.builtText": "PromptWars x UDTech India 2026.",
  "about.card": "Model card summary",
@@ -10,7 +11,8 @@
  "about.linkedin": "UDTech India on LinkedIn (opens linkedin.com)",
  "about.method": "Method",
  "about.methodText": "LightGBM quantile models forecast each of the next 36 hours from the current reading (if any), weather, season, time of day and festival and crop-burning flags. Ranges are calibrated with conformal prediction on 2022 and tested on 2023.",
- "about.problem": "People in Indian cities plan walks, runs, school drop-offs and commutes around a single AQI number. That number doesn't say when the air will be better, how sure the forecast is, or why. Vayuwise forecasts hourly air quality with calibrated uncertainty, explains the model's drivers in plain language, shows its own track record, and plans your day to minimise how much polluted air you actually breathe.",
+ "about.problem": "PromptWars x UDTech India 2026 is an Open Innovation challenge with no set problem, so we chose this one: air-quality apps in India show a single AQI number. It does not tell people when the air will get better, how sure the forecast is, or why, so they cannot plan outdoor time, runs, school pickups or commutes around cleaner air.",
+ "about.psTitle": "The problem we chose",
  "about.roadmap": "Roadmap (not built)",
  "about.roadmapText": "Neighbourhood forecasts with low-cost sensors, pollutant-level models, a live forecast-vs-reality scoreboard, school dashboards and WhatsApp alerts.",
  "about.src1": "CPCB hourly AQI via Vonter/india-cpcb-aqi (ODbL, opens GitHub)",
