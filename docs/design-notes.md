@@ -45,3 +45,16 @@ Calm field-notes look: paper background, moss primary, clay accent, sky for unce
 muted CPCB category colours that always come with a text label and a distinct shape. Humanist
 serif headings (Fraunces), Inter for text, Noto Sans Devanagari for Hindi and Marathi, all
 self-hosted. One primary action per card, 44 px touch targets, light and dark themes.
+
+## v2 layout (5 Dec 2026): ideas taken from an earlier project, made our own
+
+Reviewed Shriya's earlier StakeOUT site (rendered with Playwright at 1440 px) for structure only.
+- **Taken:** a top bar with logo and tabs; a two-column hero whose right side shows a *real* result
+  before any action; numbered "how it works" cards; a plain-language legend; a "why you can trust
+  this" grid; "try the rest" cards; a multi-column footer with FAQ, Help and Contact, Privacy, Terms.
+- **Different:** our hero preview is a live forecast from the API, not an example; controls in the
+  header carry visible text labels (City, Language, Theme) instead of icon-only buttons; the legend
+  is the six CPCB categories with shape + colour + text; trust points quote measured coverage from
+  `reports/metrics.json`; pages are air-quality tasks (Forecast, Why, Saans Budget, Compare, Track
+  Record, Health Guide). Our moss/clay/sand/sky palette, Fraunces/Inter type and both themes stay;
+  no wording, colours, fonts or concepts were copied.

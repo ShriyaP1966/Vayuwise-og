@@ -161,6 +161,8 @@ class ClearHourOut(BaseModel):
     worst: WindowOut
     exposure_saving_pct: float
     band: str  # narrow | wide
+    horizon_band: str
+    width: float
     reliability_note: str
 
 
@@ -168,6 +170,7 @@ class Reliability(BaseModel):
     scenario: str
     validated: bool
     coverage_2023: float
+    coverage_city: float
     mean_width_2023: float
     coverage_by_band: dict[str, float]
     note: str

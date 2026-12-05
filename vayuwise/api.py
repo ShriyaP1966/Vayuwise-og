@@ -329,6 +329,7 @@ def reliability(city: str, scenario: Scenario) -> Reliability:
         scenario=scenario.value,
         validated=validated,
         coverage_2023=cov,
+        coverage_city=cov_city,
         mean_width_2023=m["overall"]["interval"]["mean_width"],
         coverage_by_band={k: v["interval"]["coverage"] for k, v in m["by_horizon_band"].items()},
         note=note,
@@ -424,6 +425,8 @@ async def forecast(request: Request, body: ForecastRequest) -> ForecastResponse:
             ),
             exposure_saving_pct=ch.exposure_saving_pct,
             band="narrow" if narrow else "wide",
+            horizon_band=band,
+            width=round(width, 1),
             reliability_note=reason,
         )
     cat = category_for(float(p["p50"].iloc[0])).key
