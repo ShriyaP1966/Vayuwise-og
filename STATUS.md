@@ -1,4 +1,4 @@
-# Vayuwise build status (paused 5 Dec 2026, ~03:30 IST)
+# Vayuwise build status (updated 5 Dec 2026, ~14:50 IST: build complete)
 
 **Live URL: https://vayuwise.onrender.com** (deployed, verified). Deadline: submission Sat 5 Dec 2026,
 8:00 PM IST with a live URL; a working deploy was required by 4:00 PM IST and already exists.
@@ -30,16 +30,25 @@
 
 ## In progress / half-finished
 
-- Nothing half-written in the repo. A Tier 2 (Open-Meteo CAMS) feasibility probe had just started
-  (archive request returned HTTP 200; no code or files written).
+- Nothing. The working tree is clean and pushed.
 
-## Not started (PLAN.md order)
+## Resolved since the pause
 
-1. **§3 Tier 2 modelled estimate** (CAMS): validate per city (bias-correct on 2022, enable only if
-   2023 correlation ≥ 0.6), then fetch it in the browser like weather. README says "not built".
-2. **§5 Phase B live logging** (needs an external free database). README documents the schema; the
-   Track Record page says live tracking is not running.
-3. **§11** Follow the UDTech India LinkedIn and Instagram pages and submit (Shriya, manually).
+- **§3 Tier 2 (CAMS):** built and validated with `scripts/validate_tier2.py`
+  (`reports/tier2_validation.json`). It failed in all 9 cities (2023 correlation 0.25-0.71; the
+  two cities above 0.6 failed the error or coverage checks), so it stays disabled, as PLAN.md
+  requires. Documented in README and MODEL_CARD.
+- **§5 Phase B live logging:** not built, on purpose: it needs Tier 1 observations to reconcile
+  against, and the CPCB feed is unreachable from Render. README documents the schema; the Track
+  Record page says live tracking is not running.
+
+## Left for Shriya (manual, before 8:00 PM IST)
+
+1. Follow the UDTech India LinkedIn and Instagram pages (event requirement).
+2. Submit: live URL https://vayuwise.onrender.com and repo https://github.com/ShriyaP1966/Vayuwise.
+3. Open the live URL about a minute before any demo (free host sleeps after 15 idle minutes);
+   demo script in `docs/DEMO.md`. Live station readings are unavailable on this host, so type a
+   current AQI (e.g. from airquality.cpcb.gov.in) into the reading box during the demo.
 
 ## Data status
 
@@ -77,8 +86,6 @@
 
 ## NEXT STEP when resuming
 
-Decide whether to build Tier 2 (PLAN §3) in the time left; if yes, start with the validation:
-fetch Open-Meteo CAMS hourly pm2_5, pm10, no2, so2, co, o3 for the 9 cities (archive starts in
-2022), compute an approximate AQI with `vayuwise/aqi.py`, fit a per-city bias correction on 2022,
-report 2023 correlation and MAE vs CPCB, and enable only cities with r ≥ 0.6. Otherwise go straight
-to final verification on the live URL and submission before 8:00 PM IST.
+Nothing required. Optional, only if time allows: repeat the final check on the live URL
+(`VAYUWISE_URL=https://vayuwise.onrender.com python -m pytest tests/e2e`), then submit before
+**8:00 PM IST, Sat 5 Dec 2026**. The 4:00 PM working-deploy requirement is met.
