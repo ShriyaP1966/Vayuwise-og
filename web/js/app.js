@@ -517,6 +517,11 @@ async function rerender() {
 }
 
 function wireEvents() {
+  // The hash router owns location.hash, so the skip link moves focus itself instead of navigating.
+  $(".skip-link").addEventListener("click", (e) => {
+    e.preventDefault();
+    (document.querySelector(".page:not([hidden]) .page-h1") || $("#main")).focus();
+  });
   $("#city").addEventListener("change", (e) => {
     stopSpeech();
     state.city = e.target.value; store("vayuwise:city", state.city);

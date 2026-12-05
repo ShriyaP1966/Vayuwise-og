@@ -274,3 +274,104 @@ def test_needs_reading_panel_where_no_reading_forecast_is_unreliable(browser) ->
     page.wait_for_selector("#forecast-chart svg", timeout=60_000)
     assert page.locator("#needs-reading").is_hidden()
     page.close()
+
+
+# --- Accessibility details axe cannot see -------------------------------------------------
+
+
+def test_skip_link_is_first_and_moves_focus_to_main(browser) -> None:  # type: ignore[no-untyped-def]
+    page = browser.new_page()
+    page.goto(f"{BASE}/#/forecast?city=pune")
+    page.wait_for_selector("html[data-ready]", timeout=90_000)
+    page.evaluate("document.activeElement.blur()")
+    page.locator("body").focus()
+    first = page.evaluate(
+        """() => [...document.querySelectorAll('a[href], button, select, input, [tabindex]')]
+             .find(e => e.tabIndex >= 0 && !e.closest('[hidden]')).className"""
+    )
+    assert first == "skip-link"
+    page.locator(".skip-link").focus()
+    assert page.locator(".skip-link").bounding_box()["y"] >= 0  # shown on focus
+    assert page.evaluate("getComputedStyle(document.activeElement).outlineStyle") != "none"
+    page.keyboard.press("Enter")
+    assert page.evaluate("location.hash") == "#/forecast?city=pune"  # stays on the page
+    assert page.evaluate("document.activeElement.id") == "forecast-h1"
+    page.close()
+
+
+CONTROLS = (
+    "button:visible, select:visible, .tabs a:visible, summary:visible, "
+    "input:not([type=checkbox]):not([type=radio]):visible, "
+    "label:has(> input[type=checkbox]):visible, label:has(> input[type=radio]):visible"
+)
+
+
+def test_controls_have_visible_focus_and_44px_targets(browser) -> None:  # type: ignore[no-untyped-def]
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    for route in ("forecast", "why", "budget", "compare", "track", "faq"):
+        visit(page, route)
+        page.wait_for_timeout(800)
+        controls = page.locator(
+            f'.page[data-page="{route}"] :is({CONTROLS}), header :is({CONTROLS})'
+        )
+        assert controls.count() > 0, route
+        for i in range(controls.count()):
+            c = controls.nth(i)
+            box = c.bounding_box()
+            if box is None:
+                continue
+            assert box["height"] >= 44 - 0.5, (route, c.evaluate("e => e.outerHTML.slice(0, 120)"))
+            outline = c.evaluate(
+                """e => { const f = e.matches('label') ? e.querySelector('input') : e;
+                          f.focus(); return getComputedStyle(f).outlineStyle; }"""
+            )
+            assert outline != "none", (route, c.evaluate("e => e.outerHTML.slice(0, 120)"))
+    page.close()
+
+
+def test_reduced_motion_is_honoured(browser) -> None:  # type: ignore[no-untyped-def]
+    context = browser.new_context(reduced_motion="reduce")
+    page = context.new_page()
+    visit(page, "forecast")
+    moving = page.evaluate("""() => [...document.querySelectorAll('*')].filter(e => {
+             const s = getComputedStyle(e);
+             return s.animationName !== 'none' || parseFloat(s.transitionDuration) > 0;
+           }).length""")
+    assert moving == 0
+    context.close()
+
+
+def test_200_percent_zoom_keeps_all_content(browser) -> None:  # type: ignore[no-untyped-def]
+    # A 1280 px window at 200% zoom lays out like a 640 px viewport.
+    page = browser.new_page(viewport={"width": 640, "height": 450})
+    for route in TABS + FOOTER_PAGES:
+        visit(page, route)
+        page.wait_for_timeout(500)
+        assert page.evaluate("document.documentElement.scrollWidth") <= 640, route
+    page.close()
+
+
+def test_chart_has_text_alternative_and_data_table(browser) -> None:  # type: ignore[no-untyped-def]
+    page = browser.new_page()
+    visit(page, "forecast", "delhi")
+    page.wait_for_selector("#forecast-chart svg", timeout=60_000)
+    assert page.get_attribute("#forecast-chart svg", "role") == "img"
+    assert len(page.get_attribute("#forecast-chart svg", "aria-label") or "") > 20
+    playwright.expect(page.locator("#forecast-summary")).not_to_be_empty()
+    page.click("#table-toggle")
+    assert page.get_attribute("#table-toggle", "aria-expanded") == "true"
+    table = page.locator("#forecast-table-wrap table")
+    playwright.expect(table.locator("caption")).not_to_be_empty()
+    assert table.locator("tbody tr").count() >= 24
+    assert table.locator("th[scope=col]").count() >= 3
+    page.close()
+
+
+def test_categories_are_named_not_only_coloured(browser) -> None:  # type: ignore[no-untyped-def]
+    page = browser.new_page()
+    visit(page, "forecast", "delhi")
+    page.wait_for_selector("#forecast-chart svg", timeout=60_000)
+    text = page.locator("#legend").inner_text() + page.locator("#chart-legend").inner_text()
+    for name in ("Good", "Satisfactory", "Moderate", "Poor", "Very Poor", "Severe"):
+        assert name in text
+    page.close()
