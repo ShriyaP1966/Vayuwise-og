@@ -17,6 +17,7 @@ from vayuwise.budget import (
     Profile,
     activity_dose,
     budget_ug,
+    next_best,
     optimise,
     plan_dose,
     ventilation,
@@ -115,3 +116,52 @@ def test_dose_monotonic_in_aqi_and_duration(aqi: float, minutes: int) -> None:
         activity_dose(item, lo, Profile.ADULT, conc(lo)).mid
         <= activity_dose(longer, lo, Profile.ADULT, conc(lo)).mid
     )
+
+
+def test_zero_length_activity_adds_no_dose() -> None:
+    air = flat_air(150)
+    zero = PlannedActivity(Activity.RUN, START + timedelta(hours=2), 0)
+    assert activity_dose(zero, air, Profile.ADULT, conc(air)).mid == 0
+    desk_only = plan_dose([], air, Profile.ADULT, START)
+    assert plan_dose([zero], air, Profile.ADULT, START).mid == pytest.approx(desk_only.mid)
+
+
+def test_optimiser_never_creates_an_overlap() -> None:
+    aqi = np.full(30, 250.0)
+    aqi[4] = 40.0  # the clean hour is already taken by a fixed commute
+    air = HourlyAir(START, aqi, aqi, aqi)
+    commute = PlannedActivity(Activity.WALK, START + timedelta(hours=4), 60)
+    run = PlannedActivity(Activity.RUN, START + timedelta(hours=10), 60, movable=True)
+    new_plan, _ = optimise([run, commute], air, Profile.ADULT)
+    moved = new_plan[0]
+    assert moved.end <= commute.start or moved.start >= commute.end
+
+
+def test_overlapping_fixed_activities_are_left_alone() -> None:
+    air = flat_air(200)
+    a = PlannedActivity(Activity.WALK, START + timedelta(hours=2), 60)
+    b = PlannedActivity(Activity.DESK, START + timedelta(hours=2, minutes=30), 60)
+    new_plan, sugg = optimise([a, b], air, Profile.ADULT)
+    assert new_plan == [a, b] and sugg == []
+
+
+def test_next_best_is_an_hour_away_and_cleanest_remaining() -> None:
+    aqi = np.full(30, 300.0)
+    aqi[3] = 50.0  # best hour: where the run already is
+    aqi[8] = 90.0  # second best
+    air = HourlyAir(START, aqi, aqi, aqi)
+    run = PlannedActivity(Activity.RUN, START + timedelta(hours=3), 60, movable=True)
+    alt = next_best(0, [run], air, Profile.ADULT)
+    assert alt is not None
+    when, dose = alt
+    assert abs(when - run.start) >= timedelta(hours=1)
+    assert when == START + timedelta(hours=8)
+    assert dose > activity_dose(run, air, Profile.ADULT, conc(air)).mid
+
+
+def test_next_best_none_when_no_room() -> None:
+    air = flat_air(100, hours=2)
+    run = PlannedActivity(
+        Activity.RUN, START, 60, movable=True, latest=START + timedelta(minutes=30)
+    )
+    assert next_best(0, [run], air, Profile.ADULT) is None
