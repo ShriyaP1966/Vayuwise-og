@@ -183,7 +183,12 @@ async function loadForecast(force = false) {
   $("#updated").textContent = t("forecast.updated", "", { time: fmtTime(f.generated_at), origin: fmtDateTime(f.origin) });
   void gen;
   renderAdvice();
-  if (!f.reliability.validated) {
+  const needs = !f.reliability.validated;
+  $("#needs-reading").hidden = !needs;
+  $("#forecast-chart").closest("figure").hidden = needs;
+  if (needs) {
+    $("#needs-title").textContent = t("needs.title", "", { city: cityName(f.city) });
+    $("#needs-why").textContent = t("needs.why", "", { city: cityName(f.city), cov: fmtPct(f.reliability.coverage_city) });
     $("#forecast-chart").replaceChildren(); $("#forecast-chart").setAttribute("aria-busy", "false");
     $("#forecast-summary").textContent = reliabilityText(f.reliability, f.city);
     $("#clear-result").textContent = ""; $("#stats").innerHTML = ""; $("#forecast-table-wrap").replaceChildren();
@@ -564,6 +569,7 @@ function wireEvents() {
   });
   $("#speak-pause").addEventListener("click", togglePause);
   $("#csv").addEventListener("click", downloadCsv);
+  $("#needs-go").addEventListener("click", () => { $("#current-aqi").focus(); $("#current-aqi").scrollIntoView({ block: "center" }); });
   $("#add-activity").addEventListener("click", () => {
     if ($("#activities").children.length < 6) $("#activities").append(activityRow({ activity: "walk", start: "07:00", minutes: 30, movable: true }));
     updateAdd();

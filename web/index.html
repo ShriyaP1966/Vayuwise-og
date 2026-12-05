@@ -118,6 +118,12 @@
               <h2 id="forecast-title" data-i18n="forecast.title">Next 36 hours</h2>
               <span id="source-chip" class="chip" data-tier="none"></span>
             </div>
+            <section id="needs-reading" class="needs-reading" aria-labelledby="needs-title" hidden>
+              <h3 id="needs-title"></h3>
+              <p id="needs-why"></p>
+              <p data-i18n="needs.how">Open the CPCB air quality site (airquality.cpcb.gov.in) or any AQI app you trust, find a station in your city, and type its current AQI below. Vayuwise will then forecast the next 36 hours.</p>
+              <button type="button" id="needs-go" class="btn" data-i18n="needs.button">Type a current reading</button>
+            </section>
             <figure class="chart-figure">
               <div id="forecast-chart" class="chart" aria-busy="true"><div class="skeleton skeleton-chart"></div></div>
               <div id="chart-legend" class="chart-legend"></div>

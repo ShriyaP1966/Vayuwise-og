@@ -320,3 +320,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Shown instead of a chart where a no-reading forecast was not reliable in 2023 */
+.needs-reading { background: var(--paper); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 12px 0; }
+.needs-reading h3 { margin-top: 0; }
