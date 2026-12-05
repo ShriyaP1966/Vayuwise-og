@@ -11,8 +11,8 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/app.css?v=3">
-  <script type="module" src="js/app.js?v=3"></script>
+  <link rel="stylesheet" href="css/app.css?v=4">
+  <script type="module" src="js/app.js?v=4"></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
@@ -90,13 +90,10 @@
           <li class="card"><span class="step-no">3</span><h3 data-i18n="home.step3t">See how sure</h3><p data-i18n="home.step3">Every hour has an 80% range, checked against what actually happened in 2023.</p></li>
           <li class="card"><span class="step-no">4</span><h3 data-i18n="home.step4t">Plan your day</h3><p data-i18n="home.step4">Saans Budget adds up the polluted air your plan makes you breathe, and finds better times.</p></li>
         </ol>
-        <div class="two-col">
-          <div>
-            <h2 data-i18n="home.catTitle">The six AQI categories</h2>
-            <p class="muted" data-i18n="home.catIntro">India's National AQI from the Central Pollution Control Board (CPCB).</p>
-          </div>
-          <ul id="cat-list" class="cat-list card"></ul>
-        </div>
+        <h2 data-i18n="home.catTitle">The six AQI categories</h2>
+        <p class="muted" data-i18n="home.catIntro">India's National AQI from the Central Pollution Control Board (CPCB).</p>
+        <ul id="cat-list" class="cat-grid"></ul>
+        <p class="small muted cat-source" data-i18n="home.catSource">Ranges and meanings: CPCB National AQI (2014).</p>
         <h2 data-i18n="home.trustTitle">Why you can trust this</h2>
         <ul class="trust">
           <li><h3 data-i18n="home.trust1t">Real CPCB data</h3><p data-i18n="home.trust1">Trained on official hourly AQI from 2018 to 2021, tested on 2023 it had never seen.</p></li>

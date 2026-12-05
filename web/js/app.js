@@ -1,10 +1,10 @@
 // Vayuwise front end: hash-routed tabs, plain ES modules, no framework.
 
-import * as api from "./api.js?v=3";
-import { barChart, categoryBadge, categoryOf, CATEGORIES, chartLegend, driverStrip, forecastChart, legendHTML, spark, trackChart } from "./chart.js?v=3";
-import { cityName, fmtDateTime, fmtDay, fmtNum, fmtPct, fmtTime, lang, setLang, speechLang, t } from "./i18n.js?v=3";
-import { downloadIcs, shareCard } from "./share.js?v=3";
-import { onSpeechChange, speechState, speechSupported, startSpeech, stopSpeech, togglePause } from "./speech.js?v=3";
+import * as api from "./api.js?v=4";
+import { barChart, categoryBadge, categoryOf, CATEGORIES, chartLegend, driverStrip, forecastChart, legendHTML, spark, trackChart } from "./chart.js?v=4";
+import { cityName, fmtDateTime, fmtDay, fmtNum, fmtPct, fmtTime, lang, setLang, speechLang, t } from "./i18n.js?v=4";
+import { downloadIcs, shareCard } from "./share.js?v=4";
+import { onSpeechChange, speechState, speechSupported, startSpeech, stopSpeech, togglePause } from "./speech.js?v=4";
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -149,8 +149,7 @@ function reliabilityText(r, city) {
 /* ---------- Pages ---------- */
 async function loadHome() {
   $("#preview-city").textContent = cityName(state.city);
-  $("#cat-list").innerHTML = CATEGORIES.map((c) => `<li>${categoryBadge(c.key)}<span><span class="muted">${fmtNum(c.lo)}-${fmtNum(c.hi)}</span> · ${esc(t("catmean." + c.key))}</span></li>`).join("")
-    + `<li><span></span><span class="small muted">${esc(t("home.catSource"))}</span></li>`;
+  $("#cat-list").innerHTML = CATEGORIES.map((c) => `<li class="card cat-card cat-edge-${c.key}"><p class="cat-head">${categoryBadge(c.key)}<span class="cat-range">${fmtNum(c.lo)}-${fmtNum(c.hi)}</span></p><p>${esc(t("catmean." + c.key))}</p></li>`).join("");
   const info = await modelInfo();
   if (info) $("#trust-coverage").textContent = t("home.trust2n", "", { cov: fmtPct(info.test_summary.single.coverage, 1) });
   const f = await ensureForecast();

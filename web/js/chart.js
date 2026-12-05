@@ -1,7 +1,7 @@
 // Hand-built SVG charts. Text labels live in HTML legends (not on the plot) so nothing is clipped
 // and every label uses the page font and language.
 
-import { fmtDay, fmtNum, fmtTime, t } from "./i18n.js?v=3";
+import { fmtDay, fmtNum, fmtTime, t } from "./i18n.js?v=4";
 
 const NS = "http://www.w3.org/2000/svg";
 export const CATEGORIES = [

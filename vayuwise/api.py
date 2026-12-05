@@ -193,7 +193,8 @@ async def headers(
     path = request.url.path
     if path.startswith("/api/"):
         response.headers.setdefault("Cache-Control", "no-store")
-    elif path in ("/", "/index.html", "/sw.js") or path.endswith(".json"):
+    elif path in ("/", "/index.html", "/sw.js") or path.endswith((".json", ".js", ".css")):
+        # Revalidated on every load (cheap with ETags) so a redeploy is seen at once.
         response.headers["Cache-Control"] = "no-cache"
     else:
         response.headers["Cache-Control"] = "public, max-age=86400"
