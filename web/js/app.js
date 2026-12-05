@@ -1,10 +1,10 @@
 // Vayuwise front end: hash-routed tabs, plain ES modules, no framework.
 
-import * as api from "./api.js";
-import { barChart, categoryBadge, categoryOf, CATEGORIES, chartLegend, driverStrip, forecastChart, legendHTML, spark, trackChart } from "./chart.js";
-import { cityName, fmtDateTime, fmtDay, fmtNum, fmtPct, fmtTime, lang, setLang, speechLang, t } from "./i18n.js";
-import { downloadIcs, shareCard } from "./share.js";
-import { onSpeechChange, speechState, speechSupported, startSpeech, stopSpeech, togglePause } from "./speech.js";
+import * as api from "./api.js?v=3";
+import { barChart, categoryBadge, categoryOf, CATEGORIES, chartLegend, driverStrip, forecastChart, legendHTML, spark, trackChart } from "./chart.js?v=3";
+import { cityName, fmtDateTime, fmtDay, fmtNum, fmtPct, fmtTime, lang, setLang, speechLang, t } from "./i18n.js?v=3";
+import { downloadIcs, shareCard } from "./share.js?v=3";
+import { onSpeechChange, speechState, speechSupported, startSpeech, stopSpeech, togglePause } from "./speech.js?v=3";
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];

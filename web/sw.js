@@ -1,8 +1,10 @@
-// Service worker: cache the app shell; forecasts fall back to the last saved copy in the page.
-const VERSION = "vayuwise-v2";
+// Service worker: network first for everything, so visitors always get the current site; the cache
+// is only a fallback when offline. Old caches are deleted on activation.
+const VERSION = "vayuwise-v3";
 const SHELL = [
-  "./", "index.html", "css/app.css", "js/app.js", "js/api.js", "js/chart.js", "js/i18n.js", "js/share.js", "js/speech.js",
-  "locales/en.json", "locales/hi.json", "locales/mr.json", "manifest.webmanifest", "icons/icon.svg",
+  "./", "index.html", "css/app.css?v=3", "js/app.js?v=3", "js/api.js?v=3", "js/chart.js?v=3",
+  "js/i18n.js?v=3", "js/share.js?v=3", "js/speech.js?v=3",
+  "locales/en.json?v=3", "locales/hi.json?v=3", "locales/mr.json?v=3", "manifest.webmanifest", "icons/icon.svg",
   "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/fraunces-latin-600-normal.woff2",
 ];
 
@@ -20,25 +22,10 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/")) {
-    // Network first for GET APIs (cities, track record), cached copy when offline.
-    event.respondWith(
-      fetch(event.request).then((res) => {
-        const copy = res.clone();
-        if (res.ok) caches.open(VERSION).then((c) => c.put(event.request, copy));
-        return res;
-      }).catch(() => caches.match(event.request)),
-    );
-    return;
-  }
-  // Stale-while-revalidate for the shell.
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const network = fetch(event.request).then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(event.request, copy)); }
-        return res;
-      }).catch(() => cached);
-      return cached || network;
-    }),
+    fetch(event.request).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(event.request, copy)); }
+      return res;
+    }).catch(() => caches.match(event.request)),
   );
 });
