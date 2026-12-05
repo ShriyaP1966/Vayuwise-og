@@ -20,10 +20,10 @@ Not medical advice. Forecasts are model output, not CPCB measurements.
 | How reliable is it? | **Reliability note** and **Track Record** | Every forecast says how often its band held in the 2023 backtest for the same situation and city; a full forecast-vs-reality page for 2023 |
 | Why does the model expect that? | **Why panel** | SHAP contributions of 7 input groups, in AQI points, per hour and across all hours; optional LIME as a second method |
 | When is outdoor air better for *me*? | **Clear Hour** | Lowest-exposure window for your activity and duration (5 AM-10 PM) |
-| How much will my day make me breathe? | **Saans Budget** (signature feature) | Turns up to 6 activities into a PM2.5-equivalent dose, compares it with a clean-air day, and suggests better start times |
+| How much will my day make me breathe? | **Shwaas Budget** (signature feature) | Turns up to 6 activities into a PM2.5-equivalent dose, compares it with a clean-air day, and suggests better start times |
 | What should I do? | **Advice by profile** | Runner, commuter, child, older adult, asthma: rule-based from CPCB's category health statements |
 
-The site has tabs for **Home, Forecast, Why, Saans Budget, Compare** (all 9 cities from one
+The site has tabs for **Home, Forecast, Why, Shwaas Budget, Compare** (all 9 cities from one
 request), **Track Record, Health Guide** and **About**, plus FAQ, Help and Contact, Privacy and Terms.
 Also: English, Hindi and Marathi; read-aloud you can pause and stop; light and dark themes;
 offline fallback to the last saved forecast; CSV download; `.ics` calendar export and a share card
@@ -33,9 +33,9 @@ the reading lives only in memory and the URL and is never stored.
 **Translations are drafts.** The Hindi and Marathi text was written for this project and has not yet
 been reviewed by native speakers.
 
-| Home | Why | Saans Budget |
+| Home | Why | Shwaas Budget |
 |---|---|---|
-| ![Home with live preview](docs/screenshots/home.png) | ![Why panel](docs/screenshots/why.png) | ![Saans Budget result](docs/screenshots/budget.png) |
+| ![Home with live preview](docs/screenshots/home.png) | ![Why panel](docs/screenshots/why.png) | ![Shwaas Budget result](docs/screenshots/budget.png) |
 | **Compare** | **Track Record** | **Mobile (Hindi)** |
 | ![Compare cities](docs/screenshots/compare.png) | ![Track record](docs/screenshots/track.png) | ![Mobile view in Hindi](docs/screenshots/mobile.png) |
 
@@ -133,7 +133,7 @@ band still held 79.8-80.8% of the time, with MAE 25.1-26.2 (vs 23.6 when on time
    │  ├─ model.py    3 LightGBM quantile models (q10/q50/q90) on the residual from a baseline
    │  │              + conformal offsets per anchor scenario × horizon band
    │  ├─ explain.py  SHAP TreeExplainer (7 driver groups), optional LIME
-   │  ├─ recommend.py Clear Hour   ├─ budget.py Saans Budget + optimiser
+   │  ├─ recommend.py Clear Hour   ├─ budget.py Shwaas Budget + optimiser
    │  └─ i18n.py     fixed en/hi/mr templates (no free-text generation)
    ▼
  models/ (committed, 9 MB)   reports/ (metrics, backtest, track-record series)
@@ -152,7 +152,7 @@ none. Intervals use conformalised quantile regression calibrated on 2022, separa
 anchor scenario and horizon band. A leakage test fails if any feature uses AQI after the origin.
 Training takes about 8 minutes on a laptop CPU. Details: [MODEL_CARD.md](MODEL_CARD.md).
 
-**Saans Budget.** Dose = PM2.5-equivalent concentration × breathing rate × minutes.
+**Shwaas Budget** (श्वास, *śvāsa*: breath). Dose = PM2.5-equivalent concentration × breathing rate × minutes.
 - AQI → PM2.5-equivalent by inverting CPCB's PM2.5 breakpoints, **assuming PM2.5 is the dominant
   pollutant** (results are labelled "PM2.5-equivalent").
 - Breathing rates: US EPA Exposure Factors Handbook (2011), Table 6-2 means (adult 31-<41 y:

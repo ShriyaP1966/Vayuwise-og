@@ -522,7 +522,7 @@ async def explain(request: Request, body: ExplainRequest) -> ExplainResponse:
     )
 
 
-# --- Saans Budget ---------------------------------------------------------------------------
+# --- Shwaas Budget ---------------------------------------------------------------------------
 
 
 def _at(day_start: datetime, hhmm: str) -> datetime:

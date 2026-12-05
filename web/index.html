@@ -29,7 +29,7 @@
           <a href="#/" data-route="home" data-i18n="nav.home">Home</a>
           <a href="#/forecast" data-route="forecast" data-i18n="nav.forecast">Forecast</a>
           <a href="#/why" data-route="why" data-i18n="nav.why">Why</a>
-          <a href="#/budget" data-route="budget" data-i18n="nav.budget">Saans Budget</a>
+          <a href="#/budget" data-route="budget" data-i18n="nav.budget">Shwaas Budget</a>
           <a href="#/compare" data-route="compare" data-i18n="nav.compare">Compare</a>
           <a href="#/track" data-route="track" data-i18n="nav.track">Track Record</a>
           <a href="#/health" data-route="health" data-i18n="nav.health">Health Guide</a>
@@ -85,7 +85,7 @@
           <li class="card"><span class="step-no">1</span><h3 data-i18n="home.step1t">Forecast</h3><p data-i18n="home.step1">A model trained on CPCB data and weather forecasts each of the next 36 hours.</p></li>
           <li class="card"><span class="step-no">2</span><h3 data-i18n="home.step2t">See why</h3><p data-i18n="home.step2">The Why tab shows which inputs moved the forecast up or down, in AQI points.</p></li>
           <li class="card"><span class="step-no">3</span><h3 data-i18n="home.step3t">See how sure</h3><p data-i18n="home.step3">Every hour has an 80% range, checked against what actually happened in 2023.</p></li>
-          <li class="card"><span class="step-no">4</span><h3 data-i18n="home.step4t">Plan your day</h3><p data-i18n="home.step4">Saans Budget adds up the polluted air your plan makes you breathe, and finds better times.</p></li>
+          <li class="card"><span class="step-no">4</span><h3 data-i18n="home.step4t">Plan your day</h3><p data-i18n="home.step4">Shwaas Budget adds up the polluted air your plan makes you breathe, and finds better times.</p></li>
         </ol>
         <h2 data-i18n="home.catTitle">The six AQI categories</h2>
         <p class="muted" data-i18n="home.catIntro">India's National AQI from the Central Pollution Control Board (CPCB).</p>
@@ -101,7 +101,7 @@
         <h2 data-i18n="home.tryTitle">Try the rest</h2>
         <div class="cards-4">
           <a class="card link-card" href="#/why"><h3 data-i18n="nav.why">Why</h3><p data-i18n="home.tryWhy">What pushed the forecast up or down, hour by hour.</p></a>
-          <a class="card link-card" href="#/budget"><h3 data-i18n="nav.budget">Saans Budget</h3><p data-i18n="home.tryBudget">How much polluted air your day adds up to, and when to move things.</p></a>
+          <a class="card link-card" href="#/budget"><h3 data-i18n="nav.budget">Shwaas Budget</h3><p data-i18n="home.tryBudget">How much polluted air your day adds up to, and when to move things.</p></a>
           <a class="card link-card" href="#/compare"><h3 data-i18n="nav.compare">Compare</h3><p data-i18n="home.tryCompare">All 9 cities side by side for the next 36 hours.</p></a>
           <a class="card link-card" href="#/track"><h3 data-i18n="nav.track">Track Record</h3><p data-i18n="home.tryTrack">How the forecasts did on 2023, and where they struggle.</p></a>
         </div>
@@ -211,7 +211,7 @@
 
     <!-- BUDGET -->
     <section class="page wrap" data-page="budget" aria-labelledby="budget-h1" hidden>
-      <h1 id="budget-h1" class="page-h1" tabindex="-1"><span data-i18n="budget.title">Saans Budget</span>: <span class="city-name">Delhi</span></h1>
+      <h1 id="budget-h1" class="page-h1" tabindex="-1"><span data-i18n="budget.title">Shwaas Budget</span>: <span class="city-name">Delhi</span></h1>
       <p class="lede" data-i18n="budget.intro">How much polluted air will your plan make you breathe? Add up to 6 activities.</p>
       <div class="grid-main">
         <div class="col-main">
@@ -349,7 +349,7 @@
         <details class="disclosure card"><summary data-i18n="faq.q2">Why does this differ from my app?</summary><p data-i18n="faq.a2">Apps use different stations, averaging periods or even the US AQI scale. Vayuwise uses India's scale and averages all of a city's CPCB stations, so it describes the city, not your street.</p></details>
         <details class="disclosure card"><summary data-i18n="faq.q3">How accurate is it?</summary><p id="faq-a3" data-i18n="faq.a3">On 2023 data the model never saw, the typical error was about 24 AQI points with one current reading, and the 80% range contained the real value about 81% of the time. The Track Record shows the details, including where it fails.</p></details>
         <details class="disclosure card"><summary data-i18n="faq.q4">Why is there a "current reading" box?</summary><p data-i18n="faq.a4">A recent reading is the single most useful input. Our host cannot reach CPCB's live feed, so you can type a number from CPCB or any app you trust. We use it for that request only.</p></details>
-        <details class="disclosure card"><summary data-i18n="faq.q5">What is the Saans Budget?</summary><p data-i18n="faq.a5">It estimates how much fine-particle pollution your plan makes you breathe (concentration x breathing rate x time) and compares it with resting in air at the WHO guideline. It is a planning aid, not a medical measure.</p></details>
+        <details class="disclosure card"><summary data-i18n="faq.q5">What is the Shwaas Budget?</summary><p data-i18n="faq.a5">It estimates how much fine-particle pollution your plan makes you breathe (concentration x breathing rate x time) and compares it with resting in air at the WHO guideline. It is a planning aid, not a medical measure.</p></details>
         <details class="disclosure card"><summary data-i18n="faq.q6">Modelled or measured?</summary><p data-i18n="faq.a6">Forecasts are model estimates with uncertainty. A measured value is only shown when it comes from CPCB stations, and it is labelled with its source and time.</p></details>
         <details class="disclosure card"><summary data-i18n="faq.q7">What do you store about me?</summary><p data-i18n="faq.a7">Nothing. No accounts, no tracking, and readings you type are never stored. Your language, city and theme choices stay in your own browser.</p></details>
         <details class="disclosure card"><summary data-i18n="faq.q8">Is this medical advice?</summary><p data-i18n="faq.a8">No. It is general information to help plan activities. Talk to a doctor about your health.</p></details>
@@ -396,7 +396,7 @@
       <div class="footer-cols">
         <nav aria-labelledby="f-product"><h2 id="f-product" class="h3" data-i18n="footer.product">Product</h2><ul>
           <li><a href="#/forecast" data-i18n="nav.forecast">Forecast</a></li><li><a href="#/why" data-i18n="nav.why">Why</a></li>
-          <li><a href="#/budget" data-i18n="nav.budget">Saans Budget</a></li><li><a href="#/compare" data-i18n="nav.compare">Compare</a></li>
+          <li><a href="#/budget" data-i18n="nav.budget">Shwaas Budget</a></li><li><a href="#/compare" data-i18n="nav.compare">Compare</a></li>
           <li><a href="#/track" data-i18n="nav.track">Track Record</a></li><li><a href="#/health" data-i18n="nav.health">Health Guide</a></li>
         </ul></nav>
         <nav aria-labelledby="f-res"><h2 id="f-res" class="h3" data-i18n="footer.resources">Resources</h2><ul>

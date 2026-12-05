@@ -20,7 +20,7 @@ run, and how much less polluted it is than the worst window."
 pattern push the forecast up or down, in AQI points; the strip shows how that changes hour by
 hour. These describe the model, not physical causes." Open **How we know**.
 
-**0:50 Saans Budget tab (15 s).** Keep **Tomorrow** and the sample plan, press **Calculate my
+**0:50 Shwaas Budget tab (15 s).** Keep **Tomorrow** and the sample plan, press **Calculate my
 budget**. "My plan uses this much of a clean-air budget; moving the run brings it down. If a plan is
 already optimal, it says so and shows the next-best time."
 

@@ -279,7 +279,7 @@ async function howNumbers() {
   $("#faq-a3").textContent = t("faq.a3n", "", { mae: fmtNum(s.single.mae, 1), cov: fmtPct(s.single.coverage, 1) });
 }
 
-/* ---------- Saans Budget ---------- */
+/* ---------- Shwaas Budget ---------- */
 function activityRow(item) {
   const li = document.createElement("li");
   li.className = "activity";

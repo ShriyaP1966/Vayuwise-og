@@ -37,7 +37,7 @@ claim about features we could not observe, and no assets or layouts were copied.
 3. **Track record:** forecast vs observed for any 2023 day and city, errors by horizon, city and
    pollution range, and an automatically generated "where it struggles" list.
 4. **Plan, not just a number:** Clear Hour picks the lowest-exposure window for an activity;
-   Saans Budget turns a day's plan into a breathing dose and suggests better start times.
+   Shwaas Budget turns a day's plan into a breathing dose and suggests better start times.
 
 ## Visual direction
 
@@ -55,6 +55,6 @@ Reviewed Shriya's earlier StakeOUT site (rendered with Playwright at 1440 px) fo
 - **Different:** our hero preview is a live forecast from the API, not an example; controls in the
   header carry visible text labels (City, Language, Theme) instead of icon-only buttons; the legend
   is the six CPCB categories with shape + colour + text; trust points quote measured coverage from
-  `reports/metrics.json`; pages are air-quality tasks (Forecast, Why, Saans Budget, Compare, Track
+  `reports/metrics.json`; pages are air-quality tasks (Forecast, Why, Shwaas Budget, Compare, Track
   Record, Health Guide). Our moss/clay/sand/sky palette, Fraunces/Inter type and both themes stay;
   no wording, colours, fonts or concepts were copied.

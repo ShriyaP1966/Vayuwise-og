@@ -1,4 +1,4 @@
-"""Saans Budget: how much polluted air a day's plan makes you breathe, and when to move things.
+"""Shwaas Budget: how much polluted air a day's plan makes you breathe, and when to move things.
 
 Dose (ug) = PM2.5-equivalent concentration (ug/m3) x ventilation (L/min) / 1000 x minutes.
 

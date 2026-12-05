@@ -75,7 +75,7 @@ export async function shareCard(state, t, city) {
   ctx.fillStyle = "#4B5A51"; ctx.font = "400 26px Inter, sans-serif";
   wrap(ctx, t("share.ref"), 60, 920, 960, 34);
   const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
-  const file = new File([blob], "vayuwise-saans-budget.png", { type: "image/png" });
+  const file = new File([blob], "vayuwise-shwaas-budget.png", { type: "image/png" });
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], title: t("share.title") }); return; } catch { /* fall back to download */ }
   }

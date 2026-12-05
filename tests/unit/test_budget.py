@@ -1,4 +1,4 @@
-"""Saans Budget dose and optimiser tests."""
+"""Shwaas Budget dose and optimiser tests."""
 
 from datetime import datetime, timedelta
 

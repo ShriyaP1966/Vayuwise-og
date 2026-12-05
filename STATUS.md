@@ -6,12 +6,12 @@
 ## UI v2 (5 Dec 2026 afternoon)
 
 - Known-good state tagged `v1-stable` (b8fd733); work done on branch `ui-v2`, merged to `main`.
-- Tabbed site: Home (live preview), Forecast, Why, Saans Budget, Compare, Track Record, Health Guide,
+- Tabbed site: Home (live preview), Forecast, Why, Shwaas Budget, Compare, Track Record, Health Guide,
   About, plus FAQ, Help and Contact, Privacy, Terms; wide 12-column layout; labelled header
   controls; mobile menu; multi-column footer with resources and disclaimer.
 - Fixes: read-aloud stop/pause/cancel; every string in Hindi and Marathi (Track Record insights now
   keys + parameters); Why strip rebuilt (no clipped labels); "How we know" and "Assumptions" filled;
-  Saans Budget Today/Tomorrow with future hours only, next-best alternative and an unusual-reading
+  Shwaas Budget Today/Tomorrow with future hours only, next-best alternative and an unusual-reading
   note; chart legend replaces on-plot labels.
 - New: `/api/v1/compare` (all 9 cities, one request), calibration and error-by-horizon charts, CSV
   download, last-updated line.
@@ -34,12 +34,12 @@
   baseline, conformal calibration per anchor scenario × horizon band (`calibrate.py`, `model.py`,
   `train.py`), RF/persistence/climatology baselines, `reports/metrics.json`. SHAP + optional LIME
   (`explain.py`), en/hi/mr templates (`i18n.py`).
-- **§2 Saans Budget:** `budget.py` (EPA EFH 2011 rates, WHO 15 µg/m³ budget, optimiser); decision
+- **§2 Shwaas Budget:** `budget.py` (EPA EFH 2011 rates, WHO 15 µg/m³ budget, optimiser); decision
   backtest in `reports/backtest.json`.
 - **§5 Track Record Phase A:** `backtest.py`, `reports/backtest/<city>.json`, auto-generated insights,
   anchor-lag check.
 - **§6 API:** FastAPI `/api/v1/{cities,forecast,explain,plan,track-record,health,health/upstreams,model}`.
-- **§7 UI:** `web/` single page (forecast chart, Clear Hour, Why panel, Saans Budget with .ics and
+- **§7 UI:** `web/` single page (forecast chart, Clear Hour, Why panel, Shwaas Budget with .ics and
   share card, advice, Track Record, About), en/hi/mr, read-aloud, themes, PWA/offline fallback.
 - **§8 Quality:** ruff/black/mypy clean; 114 unit/API tests, 92% coverage; 14 Playwright + axe e2e
   tests pass locally, in CI and on the live URL; Lighthouse mobile (live) 94/100/100/100; load test
