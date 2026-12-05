@@ -46,7 +46,7 @@ statement, so participants choose a real-world problem. This is the one Vayuwise
 | **For whom it works** | English, Hindi and Marathi; screen readers, keyboard, dark mode, phones; offline fallback. |
 | **What is new here** | Forecasts that state their own uncertainty and reasons, planning by *exposure* (concentration x breathing rate x time) rather than by a number, and an open record of where the model fails, including two data sources it tested and rejected. |
 | **Measured outcome (2023, never seen in training)** | With one current reading, typical error **23.6** AQI points vs **28.4** for repeating the reading; the 80% range held **81.2%** of the time; choosing tomorrow's slot from the forecast avoided **11.7%** of exposure vs a random hour (95% CI 11.1-12.4%). |
-| **Honest limits** | City-level, not street-level; on Severe hours the range held only 60.6%; no live station feed on the free host, so the best forecast needs a typed reading. See [Limitations](#limitations). |
+| **Honest limits** | City-level, not street-level; on Severe hours the range held only 60.6%; live CPCB station readings are not always available on the free host, so the best forecast needs a typed reading. See [Limitations](#limitations). |
 
 **Why this matters.** The WHO 2021 global air quality guidelines set 15 µg/m³ as the 24-hour
 PM2.5 guideline level.
@@ -105,8 +105,11 @@ the model never saw 2023 while training. MAE is the mean absolute error in AQI p
   repeating it is as good or better in Pune and Hyderabad; without a reading, Pune and Lucknow
   ranges are too narrow, so the app asks for a reading there.
 - **City-level only:** the mean of a city's CPCB stations, not your street.
-- **No live station readings on the free host:** CPCB's feed does not answer the host, and the
-  official data.gov.in API returned server errors when tested (5 Dec 2026), so you type a reading in.
+- **Live station readings are not always available:** CPCB's feed often times out from the free
+  host (it answered on and off on 5 Dec 2026). When it does not, the app falls back to the last
+  successful fetch only while its readings are under 3 hours old, shows each reading's time and
+  age, and otherwise says there is no current reading and asks you to type one. The official
+  data.gov.in API returned server errors when tested (5 Dec 2026).
 - **Recomputing AQI from raw pollutant readings is not close enough to CPCB's official AQI** to use
   (2023: MAE 20.5, correlation 0.898; [reports/computed_aqi_validation.json](reports/computed_aqi_validation.json)),
   and a modelled CAMS estimate failed validation in all 9 cities ([reports/tier2_validation.json](reports/tier2_validation.json)).
