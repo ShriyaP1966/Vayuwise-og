@@ -51,5 +51,18 @@ jobs:
         env:
           VAYUWISE_URL: http://127.0.0.1:7860
         run: pytest tests/e2e -q
+      - name: Lighthouse (mobile, Forecast tab, report-only)
+        continue-on-error: true
+        run: |
+          npx -y lighthouse@13.7.0 "http://127.0.0.1:7860/#/forecast?city=delhi" --quiet \
+            --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=lighthouse.json
+          python -c "import json; d=json.load(open('lighthouse.json')); print({k: v['score'] for k, v in d['categories'].items()})"
+      - name: Upload Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: lighthouse.json
+          if-no-files-found: ignore
       - if: failure()
         run: docker logs vw
