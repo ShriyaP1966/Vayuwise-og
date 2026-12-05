@@ -198,8 +198,8 @@ def test_read_aloud_toggles_and_stops(browser) -> None:  # type: ignore[no-untyp
     visit(page, "forecast")
     page.wait_for_selector("#forecast-chart svg", timeout=60_000)
     speak = page.locator("#speak")
-    if not speak.is_visible():
-        pytest.skip("speech synthesis not available in this browser")
+    if not speak.is_visible() or page.evaluate("speechSynthesis.getVoices().length") == 0:
+        pytest.skip("no speech voices in this browser (e.g. headless Linux in CI)")
     speak.click()
     playwright.expect(speak).to_have_attribute("aria-pressed", "true")
     assert page.locator("#speak-pause").is_visible()
@@ -261,7 +261,7 @@ def test_offline_shows_saved_forecast(browser) -> None:  # type: ignore[no-untyp
 def test_needs_reading_panel_where_no_reading_forecast_is_unreliable(browser) -> None:  # type: ignore[no-untyped-def]
     page = browser.new_page()
     visit(page, "forecast", "pune")
-    page.wait_for_selector("#forecast-summary:not(:empty)", timeout=90_000)
+    page.wait_for_selector("#forecast-chart svg, #needs-reading:not([hidden])", timeout=90_000)
     if page.get_attribute("#source-chip", "data-tier") != "none":
         page.close()
         pytest.skip("a live reading is available here, so Pune gets a forecast")
