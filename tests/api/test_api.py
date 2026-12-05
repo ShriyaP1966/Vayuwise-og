@@ -151,28 +151,58 @@ def test_explain_lime_and_bad_hour(client: TestClient) -> None:
     assert bad.status_code == 422
 
 
-def test_plan(client: TestClient) -> None:
-    body = {
+def run_and_commute(
+    day: str, run_at: str = "07:00", commute_at: str = "09:00"
+) -> dict[str, object]:
+    return {
         "city": "delhi",
         "profile": "adult",
+        "day": day,
         "activities": [
             {
                 "activity": "run",
-                "start": "18:00",
+                "start": run_at,
                 "minutes": 45,
                 "movable": True,
                 "earliest": "05:00",
                 "latest": "21:00",
             },
-            {"activity": "commute", "start": "09:00", "minutes": 60},
-            {"activity": "sleep", "start": "23:00", "minutes": 480},
+            {"activity": "commute", "start": commute_at, "minutes": 60},
         ],
     }
-    d = client.post("/api/v1/plan", json=body).json()
+
+
+def test_plan_tomorrow(client: TestClient) -> None:
+    d = client.post("/api/v1/plan", json=run_and_commute("tomorrow")).json()
+    assert d["day"] == "tomorrow"
+    assert d["day_start"] == "2026-12-06T00:00:00"
+    # The fake forecast's last hour is 18:00 tomorrow, so the window covers 19 hours.
+    assert d["window_hours"] == 19
+    assert d["budget_ug"] == pytest.approx(15 * 4.3 / 1000 * 19 * 60, rel=1e-3)
     assert d["before_pct"]["low"] <= d["before_pct"]["mid"] <= d["before_pct"]["high"]
     assert d["after_pct"]["mid"] <= d["before_pct"]["mid"]
-    assert d["budget_ug"] == pytest.approx(15 * 4.3 / 1000 * 1440, rel=1e-3)
     assert any("WHO" in a for a in d["assumptions"])
+    moved = {s["index"] for s in d["suggestions"]}
+    assert moved or d["alternatives"]  # either a better time, or an honest next-best
+    for s in d["suggestions"]:
+        assert s["to_start"].startswith("2026-12-06")
+    for alt in d["alternatives"]:
+        assert alt["alternative_pct"] >= alt["current_pct"]
+
+
+def test_plan_today_uses_future_hours_only(client: TestClient) -> None:
+    d = client.post("/api/v1/plan", json=run_and_commute("today", "18:00", "12:00")).json()
+    assert d["day_start"] == "2026-12-05T10:00:00"  # next full hour after 09:30
+    for s in d["suggestions"]:
+        assert "2026-12-05T10:00:00" <= s["to_start"] < "2026-12-06T00:00:00"
+    past = run_and_commute("today", "07:00", "12:00")
+    r = client.post("/api/v1/plan", json=past)
+    assert r.status_code == 422 and "outside" in r.json()["detail"]
+
+
+def test_plan_outside_forecast_is_rejected(client: TestClient) -> None:
+    late = run_and_commute("tomorrow", "20:00", "12:00")
+    assert client.post("/api/v1/plan", json=late).status_code == 422
 
 
 def test_plan_validation(client: TestClient) -> None:
@@ -262,3 +292,34 @@ def test_browser_weather_shape_is_validated(client: TestClient) -> None:
     w = weather_payload()
     w["humidity"] = w.pop("relative_humidity_2m")
     assert client.post("/api/v1/forecast", json={"city": "delhi", "weather": w}).status_code == 422
+
+
+def test_compare_all_cities(client: TestClient) -> None:
+    w = weather_payload()
+    r = client.post("/api/v1/compare", json={"weather": {"delhi": w, "pune": w}})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert len(d["cities"]) == 9
+    for c in d["cities"]:
+        assert c["lowest"]["p50"] <= c["mean_24h"] <= c["highest"]["p50"]
+        assert c["next"]["time"] == c["hours"][0]["time"]
+    validated = [c for c in d["cities"] if c["validated"]]
+    assert d["best"] == min(validated, key=lambda c: c["next"]["p50"])["key"]
+    assert d["worst"] == max(validated, key=lambda c: c["next"]["p50"])["key"]
+    bad = client.post("/api/v1/compare", json={"weather": {"atlantis": w}})
+    assert bad.status_code == 422
+
+
+def test_unusual_reading_flag(client: TestClient) -> None:
+    low = client.post("/api/v1/forecast", json={"city": "delhi", "current_aqi": 11}).json()
+    assert low["anchor"]["unusual"] is True
+    usual = client.post("/api/v1/forecast", json={"city": "delhi", "current_aqi": 250}).json()
+    assert usual["anchor"]["unusual"] is False
+
+
+def test_track_record_insight_items(client: TestClient) -> None:
+    items = client.get("/api/v1/track-record").json()["summary"]["insight_items"]
+    keys = {i["key"] for i in items}
+    assert {"best_worst", "lead_time", "weakest_category", "vs_seasonal"} <= keys
+    for i in items:
+        assert isinstance(i["params"], dict)

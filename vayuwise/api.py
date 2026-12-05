@@ -30,13 +30,17 @@ from starlette.concurrency import run_in_threadpool
 
 from vayuwise import __version__
 from vayuwise.aqi import category_for
+from vayuwise.backtest import insight_items
 from vayuwise.budget import (
     DAY_MINUTES,
+    Dose,
     HourlyAir,
     PlanError,
     PlannedActivity,
     Profile,
+    activity_dose,
     budget_ug,
+    next_best,
     optimise,
     plan_dose,
 )
@@ -70,8 +74,13 @@ from vayuwise.model import ForecastModel
 from vayuwise.recommend import clear_hour
 from vayuwise.schemas import (
     ActivityIn,
+    AlternativeOut,
     AnchorOut,
+    CityCompare,
+    CityKey,
     ClearHourOut,
+    CompareRequest,
+    CompareResponse,
     DriverOut,
     ExplainRequest,
     ExplainResponse,
@@ -258,6 +267,16 @@ async def compute_forecast(
     return await CACHE.get(key, FORECAST_TTL, load)
 
 
+UNUSUAL_LOW, UNUSUAL_HIGH = 0.4, 2.5  # x the city's 2018-2021 mean for that month
+
+
+def is_unusual(city: str, month: int, value: float) -> bool:
+    """True when a typed reading is far from what is usual for the city and month."""
+    clim = state().model.climatology
+    usual = clim[(clim["city"] == city) & (clim["month"] == month)]["climatology"].mean()
+    return bool(value < UNUSUAL_LOW * usual or value > UNUSUAL_HIGH * usual)
+
+
 def anchor_out(res: ForecastResult) -> AnchorOut:
     a, obs = res.anchor, res.observation
     if a is None or res.scenario is Scenario.NONE:
@@ -271,6 +290,7 @@ def anchor_out(res: ForecastResult) -> AnchorOut:
         return AnchorOut(
             tier="user",
             label="Your reading (not verified by Vayuwise)",
+            unusual=is_unusual(res.rows["city"].iloc[0], a.observed_at.month, a.value),
             value=a.value,
             observed_at=a.observed_at,
             freshness_minutes=max(fresh, 0),
@@ -531,35 +551,69 @@ async def plan(request: Request, body: PlanRequest) -> PlanResponse:
     city = str(body.city.value)
     res = await compute_forecast(city, body.current_aqi, body.weather)
     times = _hour_times(res.rows)
-    day_start = times[0]
     air = HourlyAir(
-        day_start,
+        times[0],
         res.preds["p10"].to_numpy(),
         res.preds["p50"].to_numpy(),
         res.preds["p90"].to_numpy(),
     )
-    if air.end < day_start + timedelta(minutes=DAY_MINUTES):
-        raise HTTPException(503, "forecast does not cover the next 24 hours yet")
-    day_end = day_start + timedelta(minutes=DAY_MINUTES)
-    items = [clip_to_day(to_planned(a, day_start), day_end) for a in body.activities]
+    # The selected calendar day, limited to future hours the forecast covers.
+    midnight = times[0].replace(hour=0) + timedelta(days=1 if body.day == "tomorrow" else 0)
+    if body.day == "today" and times[0].hour == 0:
+        midnight -= timedelta(days=1)
+    window_start = max(midnight, air.start)
+    window_end = min(midnight + timedelta(days=1), air.end)
+    if window_end - window_start < timedelta(hours=1):
+        raise HTTPException(422, "The forecast does not cover that day yet.")
+    minutes = int((window_end - window_start).total_seconds() // 60)
+    items = []
+    for a in body.activities:
+        item = to_planned(a, midnight)
+        if item.start < window_start or item.start >= window_end:
+            raise HTTPException(422, "An activity starts outside the hours still ahead that day.")
+        item = clip_to_day(item, window_end)
+        if item.movable:  # keep every candidate start inside the selected day
+            last = window_end - timedelta(minutes=item.minutes)
+            earliest = max(item.earliest or window_start, window_start)
+            latest = min(item.latest or last, last)
+            item = replace(item, earliest=earliest, latest=latest)
+        items.append(item)
     profile: Profile = body.profile
-    ref = budget_ug(profile)
+    ref = budget_ug(profile) * minutes / DAY_MINUTES
     try:
-        before = plan_dose(items, air, profile, day_start)
+        before = plan_dose(items, air, profile, window_start, minutes)
         after_items, sugg = optimise(items, air, profile)
-        after = plan_dose(after_items, air, profile, day_start)
+        after = plan_dose(after_items, air, profile, window_start, minutes)
+        conc = {k: air.minute_pm25(k) for k in ("p10", "p50", "p90")}
+        alternatives = []
+        for i, item in enumerate(after_items):
+            if not item.movable or any(s.index == i for s in sugg):
+                continue
+            alt = next_best(i, after_items, air, profile)
+            if alt is not None:
+                current = activity_dose(item, air, profile, conc).mid
+                alternatives.append((i, item, current, alt))
     except PlanError as exc:
         raise HTTPException(422, str(exc)) from exc
 
     def pct(v: float) -> float:
-        return round(100 * v / ref, 1)
+        return round(100 * v / budget_ug(profile), 1)
+
+    def band(d: Dose) -> dict[str, float]:
+        return {
+            k: round(100 * v / ref, 1)
+            for k, v in zip(("low", "mid", "high"), _tuple(d), strict=True)
+        }
 
     return PlanResponse(
         city=city,
-        day_start=day_start,
+        day=body.day,
+        day_start=window_start,
+        window_end=window_end,
+        window_hours=round(minutes / 60, 1),
         budget_ug=round(ref, 1),
-        before_pct={"low": pct(before.low), "mid": pct(before.mid), "high": pct(before.high)},
-        after_pct={"low": pct(after.low), "mid": pct(after.mid), "high": pct(after.high)},
+        before_pct=band(before),
+        after_pct=band(after),
         suggestions=[
             SuggestionOut(
                 index=s.index,
@@ -571,17 +625,89 @@ async def plan(request: Request, body: PlanRequest) -> PlanResponse:
             )
             for s in sugg
         ],
+        alternatives=[
+            AlternativeOut(
+                index=i,
+                activity=item.activity,
+                current_start=item.start,
+                current_pct=pct(cur),
+                alternative_start=alt[0],
+                alternative_pct=pct(alt[1]),
+            )
+            for i, item, cur, alt in alternatives
+        ],
         assumptions=[
             "PM2.5-equivalent: forecast AQI converted by inverting the CPCB PM2.5 breakpoints "
             "(assumes PM2.5 is the dominant pollutant).",
             "Breathing rates: US EPA Exposure Factors Handbook (2011), Table 6-2 means.",
-            "Budget: a day at rest breathing air at the WHO 2021 24-hour PM2.5 guideline "
-            "(15 ug/m3).",
+            "Budget: rest breathing air at the WHO 2021 24-hour PM2.5 guideline (15 ug/m3), "
+            "for the same hours as the plan.",
             "Indoor air is not modelled; unlisted time counts as rest in outdoor city air.",
-            "Only the next 24 hours are counted; activities running past that are cut off.",
             "A planning aid, not a measure of personal exposure or medical advice.",
         ],
         scenario=res.scenario.value,
+    )
+
+
+def _tuple(d: Dose) -> tuple[float, float, float]:
+    return (d.low, d.mid, d.high)
+
+
+# --- Compare --------------------------------------------------------------------------------
+
+
+def _hour(t: datetime, lo: float, mid: float, hi: float) -> HourOut:
+    return HourOut(
+        time=t,
+        p10=round(lo, 1),
+        p50=round(mid, 1),
+        p90=round(hi, 1),
+        category=category_for(mid).key,
+    )
+
+
+@app.post("/api/v1/compare", response_model=CompareResponse)
+@limiter.limit(RATE_LIMIT)
+async def compare(request: Request, body: CompareRequest) -> CompareResponse:
+    """All 9 cities in one request (each city's forecast is cached as usual)."""
+    keys = list(CITIES)
+    results = await asyncio.gather(
+        *(compute_forecast(k, None, body.weather.get(CityKey(k))) for k in keys),
+        return_exceptions=True,
+    )
+    out = []
+    for key, res in zip(keys, results, strict=True):
+        if isinstance(res, BaseException):
+            continue
+        p = res.preds
+        hours = [
+            _hour(t, lo, mid, hi)
+            for t, lo, mid, hi in zip(
+                _hour_times(res.rows), p["p10"], p["p50"], p["p90"], strict=True
+            )
+        ]
+        day = hours[:24]
+        out.append(
+            CityCompare(
+                key=key,
+                name=CITIES[key].name,
+                scenario=res.scenario.value,
+                validated=reliability(key, res.scenario).validated,
+                next=hours[0],
+                lowest=min(day, key=lambda h: h.p50),
+                highest=max(day, key=lambda h: h.p50),
+                mean_24h=round(sum(h.p50 for h in day) / len(day), 1),
+                hours=hours,
+            )
+        )
+    if not out:
+        raise UpstreamError("no forecasts available")
+    ranked = sorted((c for c in out if c.validated), key=lambda c: c.next.p50)
+    return CompareResponse(
+        generated_at=now_ist(),
+        cities=out,
+        best=ranked[0].key if ranked else None,
+        worst=ranked[-1].key if ranked else None,
     )
 
 
@@ -609,7 +735,8 @@ async def track_record(
     city: Annotated[str | None, Query(pattern=r"^[a-z]{3,12}$")] = None,
     day: Annotated[date | None, Query(alias="date")] = None,
 ) -> dict[str, Any]:
-    out: dict[str, Any] = {"summary": backtest_summary()}
+    summary = {**backtest_summary(), "insight_items": insight_items(state().metrics)}
+    out: dict[str, Any] = {"summary": summary}
     if city is not None:
         if city not in CITIES:
             raise HTTPException(422, "unknown city")

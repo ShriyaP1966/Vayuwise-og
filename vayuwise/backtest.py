@@ -177,48 +177,101 @@ def track_series(test: pd.DataFrame, model: ForecastModel) -> None:
         (SERIES_DIR / f"{city}.json").write_text(json.dumps(payload, separators=(",", ":")))
 
 
-def insights(metrics: dict[str, Any]) -> list[str]:
-    """Plain statements of where the model does well and where it struggles, from the numbers."""
-    out = []
+def insight_items(metrics: dict[str, Any]) -> list[dict[str, Any]]:
+    """Where the model does well and where it struggles, as (key, params) computed from metrics.
+
+    The front end renders each key with a locale template; `insights` renders English.
+    """
+    out: list[dict[str, Any]] = []
     single, none = metrics["scenarios"]["single"], metrics["scenarios"]["none"]
     by_city = single["by_city"]
     best = min(by_city, key=lambda c: by_city[c]["model"]["mae"])
     worst = max(by_city, key=lambda c: by_city[c]["model"]["mae"])
     out.append(
-        f"With a current reading, errors are smallest in {CITIES[best].name} "
-        f"(MAE {by_city[best]['model']['mae']}) and largest in {CITIES[worst].name} "
-        f"(MAE {by_city[worst]['model']['mae']})."
+        {
+            "key": "best_worst",
+            "params": {
+                "best": best,
+                "best_mae": by_city[best]["model"]["mae"],
+                "worst": worst,
+                "worst_mae": by_city[worst]["model"]["mae"],
+            },
+        }
     )
     bands = single["by_horizon_band"]
-    first, last = bands["1-6"]["model"]["mae"], bands["25-36"]["model"]["mae"]
-    out.append(f"Error grows with lead time: MAE {first} at 1-6 h ahead vs {last} at 25-36 h.")
+    out.append(
+        {
+            "key": "lead_time",
+            "params": {
+                "first": bands["1-6"]["model"]["mae"],
+                "last": bands["25-36"]["model"]["mae"],
+            },
+        }
+    )
     lost = [
-        CITIES[c].name
+        c
         for c, v in by_city.items()
         if v["persistence"] and v["model"]["mae"] >= v["persistence"]["mae"]
     ]
     if lost:
-        out.append(
-            "With a single reading, simply repeating that reading (persistence) is as good or "
-            f"better in: {', '.join(lost)}."
-        )
+        out.append({"key": "persistence_better", "params": {"cities": lost}})
     cats = single["by_category"]
     weakest = min(cats, key=lambda c: cats[c]["interval"]["coverage"])
     out.append(
-        f"The 80% band is least reliable on '{weakest.replace('_', ' ')}' hours: it contained "
-        f"the observed AQI {cats[weakest]['interval']['coverage']:.0%} of the time."
+        {
+            "key": "weakest_category",
+            "params": {"category": weakest, "coverage": cats[weakest]["interval"]["coverage"]},
+        }
     )
-    poor = [CITIES[c].name for c, v in none["by_city"].items() if v["interval"]["coverage"] < 0.7]
+    poor = [c for c, v in none["by_city"].items() if v["interval"]["coverage"] < 0.7]
     if poor:
-        out.append(
-            "Without a current reading, bands are too narrow (under 70% coverage) in: "
-            f"{', '.join(poor)}. The app flags this."
-        )
-    gain = 1 - none["overall"]["model"]["mae"] / none["overall"]["climatology"]["mae"]
+        out.append({"key": "narrow_no_reading", "params": {"cities": poor}})
+    model_mae = none["overall"]["model"]["mae"]
+    clim_mae = none["overall"]["climatology"]["mae"]
     out.append(
-        f"Without a reading the model is {gain:.0%} better than the seasonal average (MAE "
-        f"{none['overall']['model']['mae']} vs {none['overall']['climatology']['mae']})."
+        {
+            "key": "vs_seasonal",
+            "params": {
+                "gain": round(1 - model_mae / clim_mae, 3),
+                "model": model_mae,
+                "clim": clim_mae,
+            },
+        }
     )
+    return out
+
+
+EN_INSIGHTS = {
+    "best_worst": "With a current reading, errors are smallest in {best} (MAE {best_mae}) and "
+    "largest in {worst} (MAE {worst_mae}).",
+    "lead_time": "Error grows with lead time: MAE {first} at 1-6 h ahead vs {last} at 25-36 h.",
+    "persistence_better": "With a single reading, simply repeating that reading (persistence) is "
+    "as good or better in: {cities}.",
+    "weakest_category": "The 80% band is least reliable on '{category}' hours: it contained the "
+    "observed AQI {coverage} of the time.",
+    "narrow_no_reading": "Without a current reading, bands are too narrow (under 70% coverage) "
+    "in: {cities}. The app flags this.",
+    "vs_seasonal": "Without a reading the model is {gain} better than the seasonal average (MAE "
+    "{model} vs {clim}).",
+}
+
+
+def insights(metrics: dict[str, Any]) -> list[str]:
+    """English rendering of `insight_items` (kept in reports/backtest.json)."""
+    out = []
+    for item in insight_items(metrics):
+        params = dict(item["params"])
+        for k in ("best", "worst"):
+            if k in params:
+                params[k] = CITIES[params[k]].name
+        if "cities" in params:
+            params["cities"] = ", ".join(CITIES[c].name for c in params["cities"])
+        if "category" in params:
+            params["category"] = params["category"].replace("_", " ")
+        for k in ("coverage", "gain"):
+            if k in params:
+                params[k] = f"{params[k]:.0%}"
+        out.append(EN_INSIGHTS[item["key"]].format(**params))
     return out
 
 

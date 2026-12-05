@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -121,6 +121,7 @@ class PlanRequest(Strict):
     current_aqi: AqiValue | None = None
     profile: Profile = Profile.ADULT
     lang: Lang = Lang.EN
+    day: Literal["today", "tomorrow"] = "tomorrow"
     weather: WeatherIn | None = None
 
 
@@ -134,6 +135,7 @@ class AnchorOut(BaseModel):
     station: str | None = None
     station_distance_km: float | None = None
     n_stations: int | None = None
+    unusual: bool = False  # a typed reading far outside this city's usual range for the month
 
 
 class HourOut(BaseModel):
@@ -216,12 +218,52 @@ class SuggestionOut(BaseModel):
     activity_pct_after: float
 
 
+class AlternativeOut(BaseModel):
+    """Next-best start for an activity already at its lowest-dose time."""
+
+    index: int
+    activity: Activity
+    current_start: datetime
+    current_pct: float
+    alternative_start: datetime
+    alternative_pct: float
+
+
 class PlanResponse(BaseModel):
     city: str
+    day: str
     day_start: datetime
+    window_end: datetime
+    window_hours: float
     budget_ug: float
     before_pct: dict[str, float]
     after_pct: dict[str, float]
     suggestions: list[SuggestionOut]
+    alternatives: list[AlternativeOut]
     assumptions: list[str]
     scenario: str
+
+
+class CompareRequest(Strict):
+    """Optional browser-fetched weather per city (see WeatherIn)."""
+
+    weather: dict[CityKey, WeatherIn] = Field(default_factory=dict, max_length=9)
+
+
+class CityCompare(BaseModel):
+    key: str
+    name: str
+    scenario: str
+    validated: bool
+    next: HourOut
+    lowest: HourOut
+    highest: HourOut
+    mean_24h: float
+    hours: list[HourOut]
+
+
+class CompareResponse(BaseModel):
+    generated_at: datetime
+    cities: list[CityCompare]
+    best: str | None
+    worst: str | None

@@ -168,11 +168,15 @@ def _concentrations(air: HourlyAir) -> dict[str, npt.NDArray[np.float64]]:
 
 
 def plan_dose(
-    plan: list[PlannedActivity], air: HourlyAir, profile: Profile, day_start: datetime
+    plan: list[PlannedActivity],
+    air: HourlyAir,
+    profile: Profile,
+    day_start: datetime,
+    minutes: int = DAY_MINUTES,
 ) -> Dose:
-    """Whole-day dose: listed activities plus the rest of the 24 h at rest (sedentary)."""
+    """Dose over a window: listed activities plus the rest of the window at rest (sedentary)."""
     conc = _concentrations(air)
-    rest = PlannedActivity(Activity.DESK, day_start, DAY_MINUTES)
+    rest = PlannedActivity(Activity.DESK, day_start, minutes)
     total = np.array(list(_as_tuple(activity_dose(rest, air, profile, conc))))
     rest_rate = ventilation(Activity.DESK, profile) / 1000
     for item in plan:
@@ -236,3 +240,30 @@ def optimise(
                 )
             )
     return current, suggestions
+
+
+NEXT_BEST_GAP = timedelta(hours=1)
+
+
+def next_best(
+    index: int, plan: list[PlannedActivity], air: HourlyAir, profile: Profile
+) -> tuple[datetime, float] | None:
+    """Best start for a movable activity at least an hour away from its current start.
+
+    Used to show an honest alternative when the plan is already at its lowest-dose time.
+    """
+    item = plan[index]
+    conc = _concentrations(air)
+    others = [p for j, p in enumerate(plan) if j != index]
+    lo = max(item.earliest or air.start, air.start)
+    hi = min(item.latest or air.end, air.end - timedelta(minutes=item.minutes))
+    best: tuple[datetime, float] | None = None
+    start = lo
+    while start <= hi:
+        cand = replace(item, start=start)
+        if abs(start - item.start) >= NEXT_BEST_GAP and not _overlaps(cand, others):
+            d = activity_dose(cand, air, profile, conc).mid
+            if best is None or d < best[1] - 1e-9:
+                best = (start, d)
+        start += timedelta(minutes=SEARCH_STEP_MINUTES)
+    return best
