@@ -256,3 +256,21 @@ def test_offline_shows_saved_forecast(browser) -> None:  # type: ignore[no-untyp
     page.click("#reading-clear")  # triggers a new forecast request, which now fails
     playwright.expect(page.locator("#status")).to_contain_text("Offline", timeout=30_000)
     context.close()
+
+
+def test_needs_reading_panel_where_no_reading_forecast_is_unreliable(browser) -> None:  # type: ignore[no-untyped-def]
+    page = browser.new_page()
+    visit(page, "forecast", "pune")
+    page.wait_for_selector("#forecast-summary:not(:empty)", timeout=90_000)
+    if page.get_attribute("#source-chip", "data-tier") != "none":
+        page.close()
+        pytest.skip("a live reading is available here, so Pune gets a forecast")
+    playwright.expect(page.locator("#needs-reading")).to_be_visible()
+    assert "Pune" in page.inner_text("#needs-title")
+    page.click("#needs-go")
+    assert page.evaluate("document.activeElement.id") == "current-aqi"
+    page.fill("#current-aqi", "120")
+    page.click("#reading-form button[type=submit]")
+    page.wait_for_selector("#forecast-chart svg", timeout=60_000)
+    assert page.locator("#needs-reading").is_hidden()
+    page.close()
