@@ -1,6 +1,7 @@
-// Hand-built SVG charts: forecast (median + 80% band + category bands) and track record.
+// Hand-built SVG charts. Text labels live in HTML legends (not on the plot) so nothing is clipped
+// and every label uses the page font and language.
 
-import { fmtTime, fmtDay, t } from "./i18n.js";
+import { fmtDay, fmtNum, fmtTime, t } from "./i18n.js";
 
 const NS = "http://www.w3.org/2000/svg";
 export const CATEGORIES = [
@@ -32,7 +33,20 @@ export function categoryBadge(key) {
 }
 
 export function legendHTML() {
-  return CATEGORIES.map((c) => `<span>${categoryBadge(c.key)} <span class="muted">${c.lo}-${c.hi}</span></span>`).join("");
+  return CATEGORIES.map((c) => `<span>${categoryBadge(c.key)} <span class="muted">${fmtNum(c.lo)}-${fmtNum(c.hi)}</span></span>`).join("");
+}
+
+const KEYS = {
+  now: '<line x1="2" y1="7" x2="26" y2="7" class="k-now"/>',
+  clear: '<rect x="2" y="1" width="24" height="12" class="k-clear"/>',
+  median: '<line x1="2" y1="7" x2="26" y2="7" class="k-median"/>',
+  band: '<rect x="2" y="2" width="24" height="10" class="k-band"/>',
+  observed: '<line x1="2" y1="7" x2="26" y2="7" class="k-obs"/>',
+};
+
+/** HTML legend for chart marks, e.g. ["now", "clear", "median", "band"]. */
+export function chartLegend(keys) {
+  return keys.map((k) => `<span><svg viewBox="0 0 28 14" aria-hidden="true">${KEYS[k]}</svg>${t("legend." + k)}</span>`).join("");
 }
 
 function el(name, attrs = {}, parent = null) {
@@ -43,19 +57,18 @@ function el(name, attrs = {}, parent = null) {
 }
 
 function frame(width, height, label) {
-  const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": label });
-  return svg;
+  return el("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": label, preserveAspectRatio: "none" });
 }
 
-function scaleFactory(points, width, height, pad) {
+function scale(points, width, height, pad) {
   const n = points.length;
-  const ymax = Math.min(500, Math.max(100, ...points.map((p) => p.hi ?? p.mid)) * 1.1);
+  const ymax = Math.min(500, Math.max(100, ...points.map((p) => Math.max(p.hi ?? 0, p.mid ?? 0, p.obs ?? 0))) * 1.1);
   const x = (i) => pad.l + (i * (width - pad.l - pad.r)) / Math.max(n - 1, 1);
   const y = (v) => pad.t + (1 - Math.min(v, ymax) / ymax) * (height - pad.t - pad.b);
   return { x, y, ymax };
 }
 
-function drawCategoryBands(svg, y, ymax, width, pad) {
+function categoryBands(svg, y, ymax, width, pad) {
   for (const c of CATEGORIES) {
     if (c.lo > ymax) continue;
     const top = y(Math.min(c.hi, ymax));
@@ -64,102 +77,118 @@ function drawCategoryBands(svg, y, ymax, width, pad) {
   }
 }
 
-function drawAxes(svg, points, x, y, ymax, width, height, pad) {
+function axes(svg, points, x, y, ymax, width, height, pad) {
   const step = ymax > 300 ? 100 : 50;
   for (let v = 0; v <= ymax; v += step) {
     el("line", { x1: pad.l, x2: width - pad.r, y1: y(v), y2: y(v), class: "grid" }, svg);
-    el("text", { x: pad.l - 6, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = v;
+    el("text", { x: pad.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = fmtNum(v);
   }
   points.forEach((p, i) => {
     const d = new Date(p.time);
     if (d.getHours() % 6 !== 0) return;
     el("line", { x1: x(i), x2: x(i), y1: pad.t, y2: height - pad.b, class: "grid" }, svg);
-    const label = el("text", { x: x(i), y: height - pad.b + 16, "text-anchor": "middle" }, svg);
-    label.textContent = d.getHours() === 0 ? fmtDay(p.time) : fmtTime(p.time);
+    el("text", { x: x(i), y: height - pad.b + 18, "text-anchor": "middle" }, svg).textContent =
+      d.getHours() === 0 ? fmtDay(p.time) : fmtTime(p.time);
   });
   el("line", { x1: pad.l, x2: width - pad.r, y1: height - pad.b, y2: height - pad.b, class: "axis" }, svg);
 }
 
-function path(points, x, y, key) {
-  return points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join("");
-}
+const line = (pts, x, y, key) => pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join("");
+const area = (pts, x, y) => line(pts, x, y, "hi") + pts.map((p, i) => [i, p]).reverse().map(([i, p]) => `L${x(i).toFixed(1)},${y(p.lo).toFixed(1)}`).join("") + "Z";
 
-function bandPath(points, x, y) {
-  const top = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.hi).toFixed(1)}`).join("");
-  const bottom = points.map((p, i) => [i, p]).reverse().map(([i, p]) => `L${x(i).toFixed(1)},${y(p.lo).toFixed(1)}`).join("");
-  return `${top}${bottom}Z`;
-}
-
-/** Forecast chart. hours: [{time,p10,p50,p90}], clear: {start,end}|null. */
-export function forecastChart(container, hours, clear, label) {
-  const width = 720, height = 280, pad = { l: 40, r: 12, t: 12, b: 28 };
-  const points = hours.map((h) => ({ time: h.time, lo: h.p10, mid: h.p50, hi: h.p90 }));
-  const { x, y, ymax } = scaleFactory(points, width, height, pad);
-  const svg = frame(width, height, label);
-  drawCategoryBands(svg, y, ymax, width, pad);
-  drawAxes(svg, points, x, y, ymax, width, height, pad);
+/** Forecast: category bands, 80% band, median, a "now" line and the Clear Hour window. */
+export function forecastChart(container, hours, clear, label, size = { w: 960, h: 320 }) {
+  const pad = { l: 44, r: 44, t: 10, b: 30 };
+  const pts = hours.map((h) => ({ time: h.time, lo: h.p10, mid: h.p50, hi: h.p90 }));
+  const { x, y, ymax } = scale(pts, size.w, size.h, pad);
+  const svg = frame(size.w, size.h, label);
+  categoryBands(svg, y, ymax, size.w, pad);
+  axes(svg, pts, x, y, ymax, size.w, size.h, pad);
   if (clear) {
-    const i0 = points.findIndex((p) => p.time === clear.start);
+    const i0 = pts.findIndex((p) => p.time === clear.start);
     const n = Math.max(1, Math.round((new Date(clear.end) - new Date(clear.start)) / 3.6e6));
     if (i0 >= 0) {
-      const x0 = x(i0), x1 = x(Math.min(i0 + n, points.length - 1));
-      el("rect", { x: x0, y: pad.t, width: Math.max(x1 - x0, 6), height: height - pad.t - pad.b, class: "clear-mark" }, svg);
-      el("text", { x: x0 + 4, y: pad.t + 14, class: "clear-label" }, svg).textContent = t("clear.mark");
+      const x0 = x(i0), x1 = x(Math.min(i0 + n, pts.length - 1));
+      el("rect", { x: x0, y: pad.t, width: Math.max(x1 - x0, 6), height: size.h - pad.t - pad.b, class: "clear-mark" }, svg);
     }
   }
-  el("path", { d: bandPath(points, x, y), class: "band" }, svg);
-  el("path", { d: path(points, x, y, "mid"), class: "median" }, svg);
-  el("line", { x1: x(0), x2: x(0), y1: pad.t, y2: height - pad.b, class: "now" }, svg);
-  el("text", { x: x(0) + 4, y: height - pad.b - 6 }, svg).textContent = t("chart.next");
+  el("path", { d: area(pts, x, y), class: "band" }, svg);
+  el("path", { d: line(pts, x, y, "mid"), class: "median" }, svg);
+  el("line", { x1: x(0), x2: x(0), y1: pad.t, y2: size.h - pad.b, class: "now" }, svg);
   container.replaceChildren(svg);
   container.setAttribute("aria-busy", "false");
 }
 
-/** Track record chart: forecast band + median vs observed (filled dot = inside band). */
+/** Track record: forecast band + median vs observed (filled dot = inside the band). */
 export function trackChart(container, rows, label) {
-  const width = 720, height = 280, pad = { l: 40, r: 12, t: 12, b: 28 };
-  const points = rows.map(([time, lo, mid, hi, obs]) => ({ time: `${time}:00:00`, lo, mid, hi, obs }));
-  const { x, y, ymax } = scaleFactory(points.map((p) => ({ ...p, hi: Math.max(p.hi, p.obs) })), width, height, pad);
-  const svg = frame(width, height, label);
-  drawCategoryBands(svg, y, ymax, width, pad);
-  drawAxes(svg, points, x, y, ymax, width, height, pad);
-  el("path", { d: bandPath(points, x, y), class: "band" }, svg);
-  el("path", { d: path(points, x, y, "mid"), class: "median" }, svg);
-  el("path", { d: path(points, x, y, "obs"), class: "observed" }, svg);
-  points.forEach((p, i) => {
-    const inside = p.obs >= p.lo && p.obs <= p.hi;
-    el("circle", { cx: x(i), cy: y(p.obs), r: 3.2, class: inside ? "obs-in" : "obs-out" }, svg);
+  const w = 960, h = 320, pad = { l: 44, r: 44, t: 10, b: 30 };
+  const pts = rows.map(([time, lo, mid, hi, obs]) => ({ time: `${time}:00:00`, lo, mid, hi, obs }));
+  const { x, y, ymax } = scale(pts, w, h, pad);
+  const svg = frame(w, h, label);
+  categoryBands(svg, y, ymax, w, pad);
+  axes(svg, pts, x, y, ymax, w, h, pad);
+  el("path", { d: area(pts, x, y), class: "band" }, svg);
+  el("path", { d: line(pts, x, y, "mid"), class: "median" }, svg);
+  el("path", { d: line(pts, x, y, "obs"), class: "observed" }, svg);
+  pts.forEach((p, i) => {
+    el("circle", { cx: x(i), cy: y(p.obs), r: 3.4, class: p.obs >= p.lo && p.obs <= p.hi ? "obs-in" : "obs-out" }, svg);
   });
   container.replaceChildren(svg);
 }
 
-/** Small multiples: one row per driver group, bars per hour (up = clay, down = sky). */
-export function driverStrip(container, strip, names, label) {
-  const groups = Object.keys(names);
-  const width = 720, rowH = 30, padL = 170, height = groups.length * rowH + 24;
-  const n = strip.length;
-  const maxAbs = Math.max(5, ...strip.flatMap((s) => groups.map((g) => Math.abs(s[g]))));
-  const bw = (width - padL - 8) / n;
-  const svg = frame(width, height, label);
-  groups.forEach((g, r) => {
-    const mid = r * rowH + rowH / 2;
-    el("text", { x: padL - 8, y: mid + 4, "text-anchor": "end" }, svg).textContent = names[g];
-    el("line", { x1: padL, x2: width - 8, y1: mid, y2: mid, class: "axis" }, svg);
-    strip.forEach((s, i) => {
-      const v = s[g];
-      const h = (Math.abs(v) / maxAbs) * (rowH / 2 - 2);
-      el("rect", {
-        x: padL + i * bw + 1, width: Math.max(bw - 2, 1),
-        y: v >= 0 ? mid - h : mid, height: h,
-        class: v >= 0 ? "up" : "down",
-      }, svg);
+/** Grouped bars. groups: [{label, values: [..]}], series: class names; optional target line. */
+export function barChart(container, groups, series, label, { max, target, pct = false } = {}) {
+  const w = 640, h = 260, pad = { l: 44, r: 10, t: 10, b: 30 };
+  const top = max ?? Math.ceil((Math.max(...groups.flatMap((g) => g.values.filter((v) => v != null))) * 1.15) / 20) * 20;
+  const y = (v) => pad.t + (1 - v / top) * (h - pad.t - pad.b);
+  const svg = frame(w, h, label);
+  for (let i = 0; i <= 4; i++) {
+    const v = (top * i) / 4;
+    el("line", { x1: pad.l, x2: w - pad.r, y1: y(v), y2: y(v), class: "grid" }, svg);
+    el("text", { x: pad.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = pct ? `${fmtNum(v * 100)}%` : fmtNum(v);
+  }
+  const gw = (w - pad.l - pad.r) / groups.length;
+  const bw = (gw * 0.75) / series.length;
+  groups.forEach((g, gi) => {
+    g.values.forEach((v, si) => {
+      if (v == null) return;
+      const bx = pad.l + gi * gw + gw * 0.125 + si * bw;
+      el("rect", { x: bx, y: y(v), width: bw - 2, height: Math.max(y(0) - y(v), 0), class: series[si] }, svg);
     });
+    el("text", { x: pad.l + gi * gw + gw / 2, y: h - pad.b + 18, "text-anchor": "middle" }, svg).textContent = g.label;
   });
-  strip.forEach((s, i) => {
-    const d = new Date(s.time);
-    if (d.getHours() % 6 === 0) {
-      el("text", { x: padL + i * bw, y: height - 6 }, svg).textContent = fmtTime(s.time);
-    }
-  });
+  if (target != null) el("line", { x1: pad.l, x2: w - pad.r, y1: y(target), y2: y(target), class: "target" }, svg);
+  el("line", { x1: pad.l, x2: w - pad.r, y1: y(0), y2: y(0), class: "axis" }, svg);
   container.replaceChildren(svg);
+}
+
+/** Tiny median + band sparkline for the Compare cards. */
+export function spark(hours, label) {
+  const w = 300, h = 70;
+  const pts = hours.map((p) => ({ lo: p.p10, mid: p.p50, hi: p.p90 }));
+  const top = Math.max(100, ...pts.map((p) => p.hi)) * 1.05;
+  const x = (i) => (i * w) / Math.max(pts.length - 1, 1);
+  const y = (v) => h - (v / top) * h;
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${label}">
+    <path class="band" d="${area(pts, x, y)}"/><path class="median" d="${line(pts, x, y, "mid")}"/></svg>`;
+}
+
+/** Driver contributions across hours as an HTML grid: wrapping labels, bars per hour. */
+export function driverStrip(container, strip, names) {
+  const groups = Object.keys(names);
+  const maxAbs = Math.max(5, ...strip.flatMap((s) => groups.map((g) => Math.abs(s[g]))));
+  const rows = groups.map((g) => {
+    const cells = strip.map((s) => {
+      const v = s[g];
+      const hgt = (Math.abs(v) / maxAbs) * 50;
+      const pos = v >= 0 ? `bottom:50%;height:${hgt}%` : `top:50%;height:${hgt}%`;
+      return `<span class="strip-cell"><span class="strip-bar ${v >= 0 ? "up" : "down"}" data-style="${pos}"></span></span>`;
+    }).join("");
+    return `<span class="strip-label">${names[g]}</span><div class="strip-row" aria-hidden="true">${cells}</div>`;
+  }).join("");
+  const ticks = strip.filter((_, i) => i % 6 === 0).map((s) => `<span>${fmtTime(s.time)}</span>`).join("");
+  container.innerHTML = `<div class="strip-grid">${rows}<span></span><div class="strip-axis" aria-hidden="true">${ticks}</div></div>`;
+  container.querySelectorAll("[data-style]").forEach((n) => {
+    for (const part of n.dataset.style.split(";")) { const [k, v] = part.split(":"); n.style.setProperty(k, v); }
+  });
 }

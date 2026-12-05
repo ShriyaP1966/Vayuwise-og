@@ -1,7 +1,7 @@
 // Service worker: cache the app shell; forecasts fall back to the last saved copy in the page.
-const VERSION = "vayuwise-v1";
+const VERSION = "vayuwise-v2";
 const SHELL = [
-  "./", "index.html", "css/app.css", "js/app.js", "js/api.js", "js/chart.js", "js/i18n.js", "js/share.js",
+  "./", "index.html", "css/app.css", "js/app.js", "js/api.js", "js/chart.js", "js/i18n.js", "js/share.js", "js/speech.js",
   "locales/en.json", "locales/hi.json", "locales/mr.json", "manifest.webmanifest", "icons/icon.svg",
   "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/fraunces-latin-600-normal.woff2",
 ];

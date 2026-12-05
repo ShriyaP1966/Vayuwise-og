@@ -27,7 +27,10 @@ export const getCities = () => request("/api/v1/cities");
 export async function getForecast(body) {
   try {
     const data = await request("/api/v1/forecast", { method: "POST", body: JSON.stringify(body) });
-    safeStorage((s) => s.setItem(SAVED_KEY + body.city, JSON.stringify({ savedAt: Date.now(), data })));
+    // Offline copy only for forecasts without a typed reading: a reading is never stored.
+    if (body.current_aqi == null) {
+      safeStorage((s) => s.setItem(SAVED_KEY + body.city, JSON.stringify({ savedAt: Date.now(), data })));
+    }
     return { data, saved: null };
   } catch (err) {
     const saved = safeStorage((s) => JSON.parse(s.getItem(SAVED_KEY + body.city) || "null"));
@@ -69,5 +72,33 @@ export async function getWeather(city) {
     return data;
   } catch {
     return null;
+  }
+}
+
+export const compare = (body) => request("/api/v1/compare", { method: "POST", body: JSON.stringify(body) });
+export const modelInfo = () => request("/api/v1/model");
+
+/** Weather for several cities in ONE Open-Meteo request (it accepts comma-separated coordinates). */
+export async function getWeatherMany(cities) {
+  const url = new URL("https://api.open-meteo.com/v1/forecast");
+  url.search = new URLSearchParams({
+    latitude: cities.map((c) => c.lat).join(","), longitude: cities.map((c) => c.lon).join(","),
+    hourly: WEATHER_VARS.join(","), timezone: "Asia/Kolkata", past_days: 1, forecast_days: 3,
+  }).toString();
+  try {
+    const res = await fetch(url, { referrerPolicy: "no-referrer" });
+    if (!res.ok) return {};
+    const json = await res.json();
+    const list = Array.isArray(json) ? json : [json];
+    const out = {};
+    list.forEach((item, i) => {
+      const data = { time: item.hourly.time };
+      for (const v of WEATHER_VARS) data[v] = item.hourly[v];
+      out[cities[i].key] = data;
+      weatherCache[cities[i].key] = { at: Date.now(), data };
+    });
+    return out;
+  } catch {
+    return {};
   }
 }

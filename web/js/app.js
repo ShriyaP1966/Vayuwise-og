@@ -1,15 +1,17 @@
-// Vayuwise front end: plain ES modules, no framework.
+// Vayuwise front end: hash-routed tabs, plain ES modules, no framework.
 
 import * as api from "./api.js";
-import { CATEGORIES, categoryBadge, categoryOf, driverStrip, forecastChart, legendHTML, trackChart } from "./chart.js";
-import { fmtDay, fmtTime, lang, setLang, speechLang, t } from "./i18n.js";
+import { barChart, categoryBadge, categoryOf, CATEGORIES, chartLegend, driverStrip, forecastChart, legendHTML, spark, trackChart } from "./chart.js";
+import { cityName, fmtDateTime, fmtDay, fmtNum, fmtPct, fmtTime, lang, setLang, speechLang, t } from "./i18n.js";
 import { downloadIcs, shareCard } from "./share.js";
+import { onSpeechChange, speechState, speechSupported, startSpeech, stopSpeech, togglePause } from "./speech.js";
 
 const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => [...document.querySelectorAll(sel)];
+const ROUTES = ["home", "forecast", "why", "budget", "compare", "track", "health", "about", "faq", "help", "privacy", "terms"];
 const ACTIVITIES = ["walk", "brisk_walk", "jog", "run", "cycling", "commute", "desk", "sleep"];
-const state = { city: "delhi", cities: [], reading: null, forecast: null, track: null, plan: null };
-
-const weather = () => api.getWeather(state.cities.find((c) => c.key === state.city));
+// The reading lives only in memory and the URL: it is never written to storage.
+const state = { route: "home", city: "delhi", cities: [], reading: null, forecast: null, forecastKey: "", plan: null, model: null, track: null };
 
 function store(key, value) {
   try {
@@ -19,11 +21,16 @@ function store(key, value) {
   return null;
 }
 
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const status = (msg) => { $("#status").textContent = msg || ""; };
+const listFmt = (items) => new Intl.ListFormat(`${speechLang()}-u-nu-latn`, { type: "conjunction" }).format(items);
+const weather = () => api.getWeather(state.cities.find((c) => c.key === state.city));
 
-function status(msg) { $("#status").textContent = msg || ""; }
+function applyStyles(root) {
+  root.querySelectorAll("[data-style]").forEach((n) => {
+    for (const part of n.dataset.style.split(";")) { const [k, v] = part.split(":"); if (k) n.style.setProperty(k, v); }
+  });
+}
 
 function activityOptions(select, selected) {
   select.replaceChildren(...ACTIVITIES.map((a) => {
@@ -33,172 +40,244 @@ function activityOptions(select, selected) {
   }));
 }
 
-/* ---------- Theme ---------- */
+function errorText(err) {
+  const m = String(err.message || "");
+  if (m.includes("outside the hours")) return t("budget.err.outside");
+  if (m.includes("does not cover")) return t("budget.err.nocover");
+  if (m.includes("temporarily unavailable")) return t("err.weather");
+  return t("err.generic");
+}
+
+/* ---------- Routing ---------- */
+function parseHash() {
+  const raw = location.hash.replace(/^#\/?/, "");
+  const [path, query = ""] = raw.split("?");
+  const params = new URLSearchParams(query);
+  return { route: ROUTES.includes(path || "home") ? (path || "home") : "notfound", params };
+}
+
+function hashFor(route) {
+  const p = new URLSearchParams({ city: state.city });
+  if (state.reading) p.set("aqi", state.reading);
+  return `#/${route === "home" ? "" : route}?${p}`;
+}
+
+function syncUrl() { history.replaceState(null, "", hashFor(state.route)); }
+
+async function route() {
+  const { route: name, params } = parseHash();
+  const city = params.get("city");
+  if (city && state.cities.some((c) => c.key === city) && city !== state.city) { state.city = city; $("#city").value = city; }
+  if (params.has("aqi")) {  // a link without ?aqi= keeps the reading already in memory
+    const aqi = Number(params.get("aqi"));
+    state.reading = aqi >= 1 && aqi <= 500 ? Math.round(aqi) : null;
+  }
+  stopSpeech();
+  state.route = name;
+  $$(".page").forEach((p) => { p.hidden = p.dataset.page !== name; });
+  $$(".tabs a").forEach((a) => {
+    if (a.dataset.route === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  closeMenu();
+  syncUrl();
+  const page = $(`.page[data-page="${name}"]`);
+  const h1 = page?.querySelector(".page-h1");
+  document.title = `${h1 ? h1.textContent.trim() : "Vayuwise"} · Vayuwise`;
+  if (name !== "home" || document.activeElement !== document.body) h1?.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+  await loaders[name]?.();
+}
+
+/* ---------- Header ---------- */
 function applyTheme(theme) {
   const root = document.documentElement;
   if (theme) root.dataset.theme = theme; else delete root.dataset.theme;
   const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  const btn = $("#theme");
-  btn.setAttribute("aria-pressed", String(dark));
-  btn.firstElementChild.textContent = t(dark ? "theme.light" : "theme.dark");
+  $("#theme").setAttribute("aria-pressed", String(dark));
+  $("#theme-value").textContent = t(dark ? "theme.dark" : "theme.light");
 }
 
-/* ---------- Forecast ---------- */
-async function loadForecast() {
-  const chart = $("#forecast-chart");
-  chart.setAttribute("aria-busy", "true");
+function closeMenu() { $("#site-menu").classList.remove("open"); $("#menu-toggle").setAttribute("aria-expanded", "false"); }
+
+function setCityNames() { $$(".city-name").forEach((n) => { n.textContent = cityName(state.city); }); }
+
+/* ---------- Forecast data ---------- */
+async function ensureForecast(force = false) {
+  const key = `${state.city}|${state.reading}|${lang()}|${$("#clear-activity").value}|${$("#clear-duration").value}`;
+  if (!force && state.forecast && state.forecastKey === key) return state.forecast;
   status(t("status.loading"));
   try {
     const { data, saved } = await api.getForecast({
       city: state.city, current_aqi: state.reading, lang: lang(), weather: await weather(),
-      activity: $("#clear-activity").value || "walk",
-      duration_minutes: Number($("#clear-duration").value || 60),
-      profile: $("#advice-profile").value || "runner",
+      activity: $("#clear-activity").value || "walk", duration_minutes: Number($("#clear-duration").value || 60),
     });
-    state.forecast = data;
-    status(saved ? t("status.saved", "", { time: new Date(saved).toLocaleTimeString() }) : "");
-    renderForecast();
-    loadWhy();
+    state.forecast = data; state.forecastKey = key;
+    status(saved ? t("status.saved", "", { time: fmtTime(new Date(saved).toISOString()) }) : "");
+    return data;
   } catch (err) {
-    chart.setAttribute("aria-busy", "false");
-    status(`${t("status.error")} ${err.message}`);
+    status(`${t("status.error")} ${errorText(err)}`);
+    return null;
   }
 }
 
-function renderForecast() {
-  const f = state.forecast;
+function forecastSummary(f) {
+  const h = f.hours;
+  const peak = h.reduce((m, x) => (x.p50 > m.p50 ? x : m), h[0]);
+  const low = h.reduce((m, x) => (x.p50 < m.p50 ? x : m), h[0]);
+  return t("forecast.summary", "", {
+    city: cityName(f.city), first: fmtNum(h[0].p50), firstCat: t("cat." + h[0].category),
+    peak: fmtNum(peak.p50), peakTime: fmtDateTime(peak.time), low: fmtNum(low.p50), lowTime: fmtDateTime(low.time),
+  });
+}
+
+function anchorText(a) {
+  if (a.tier === "observed") {
+    return t("anchor.observed", "", { value: fmtNum(a.value), n: fmtNum(a.n_stations), station: a.station, km: fmtNum(a.station_distance_km, 1), time: fmtTime(a.observed_at), mins: fmtNum(a.freshness_minutes) });
+  }
+  return a.tier === "user" ? t("anchor.user", "", { value: fmtNum(a.value) }) : t("anchor.none");
+}
+
+function reliabilityText(r, city) {
+  if (!r.validated) return t("rel.unvalidated", "", { city: cityName(city), cov: fmtPct(r.coverage_city) });
+  return t("rel.note", "", { cov: fmtPct(r.coverage_2023), city: fmtPct(r.coverage_city) });
+}
+
+/* ---------- Pages ---------- */
+async function loadHome() {
+  $("#preview-city").textContent = cityName(state.city);
+  $("#cat-list").innerHTML = CATEGORIES.map((c) => `<li>${categoryBadge(c.key)}<span><span class="muted">${fmtNum(c.lo)}-${fmtNum(c.hi)}</span> · ${esc(t("catmean." + c.key))}</span></li>`).join("")
+    + `<li><span></span><span class="small muted">${esc(t("home.catSource"))}</span></li>`;
+  const info = await modelInfo();
+  if (info) $("#trust-coverage").textContent = t("home.trust2n", "", { cov: fmtPct(info.test_summary.single.coverage, 1) });
+  const f = await ensureForecast();
+  if (!f) return;
+  const chip = $("#preview-chip");
+  chip.dataset.tier = f.anchor.tier; chip.textContent = t("tier." + f.anchor.tier);
+  if (!f.reliability.validated) { $("#preview-chart").replaceChildren(); $("#preview-summary").textContent = reliabilityText(f.reliability, f.city); return; }
+  forecastChart($("#preview-chart"), f.hours, f.clear_hour?.best, forecastSummary(f), { w: 640, h: 260 });
+  const c = f.clear_hour;
+  $("#preview-summary").textContent = forecastSummary(f) + (c ? " " + t("home.previewClear", "", { start: fmtDateTime(c.best.start) }) : "");
+}
+
+async function modelInfo() {
+  if (!state.model) state.model = await api.modelInfo().catch(() => null);
+  return state.model;
+}
+
+async function loadForecast(force = false) {
+  const f = await ensureForecast(force);
   if (!f) return;
   const a = f.anchor;
   const chip = $("#source-chip");
-  chip.dataset.tier = a.tier;
-  chip.textContent = t("tier." + a.tier);
-  let detail = a.label;
-  if (a.tier === "observed") {
-    detail = t("anchor.observed", "", {
-      value: Math.round(a.value), n: a.n_stations, station: a.station, km: a.station_distance_km,
-      time: fmtTime(a.observed_at), mins: a.freshness_minutes,
-    });
-  } else if (a.tier === "user") {
-    detail = t("anchor.user", "", { value: Math.round(a.value) });
-  } else {
-    detail = t("anchor.none");
-  }
-  $("#anchor-detail").textContent = detail;
-
+  chip.dataset.tier = a.tier; chip.textContent = t("tier." + a.tier);
+  $("#anchor-detail").textContent = anchorText(a);
+  $("#unusual-note").hidden = !a.unusual;
+  $("#unusual-note").textContent = a.unusual ? t("anchor.unusual", "", { city: cityName(f.city) }) : "";
+  $("#chart-legend").innerHTML = chartLegend(["now", "clear", "median", "band"]);
+  $("#legend").innerHTML = legendHTML();
+  $("#reliability").textContent = reliabilityText(f.reliability, f.city);
+  const gen = new Date(f.generated_at);
+  $("#updated").textContent = t("forecast.updated", "", { time: fmtTime(f.generated_at), origin: fmtDateTime(f.origin) });
+  void gen;
+  renderAdvice();
   if (!f.reliability.validated) {
-    $("#forecast-chart").replaceChildren();
-    $("#forecast-chart").setAttribute("aria-busy", "false");
-    $("#forecast-summary").textContent = t("forecast.unvalidated", "", { city: f.city_name });
-    $("#reliability").textContent = f.reliability.note;
-    $("#clear-result").textContent = t("forecast.unvalidated", "", { city: f.city_name });
-    $("#forecast-table-wrap").replaceChildren();
-    renderAdvice();
+    $("#forecast-chart").replaceChildren(); $("#forecast-chart").setAttribute("aria-busy", "false");
+    $("#forecast-summary").textContent = reliabilityText(f.reliability, f.city);
+    $("#clear-result").textContent = ""; $("#stats").innerHTML = ""; $("#forecast-table-wrap").replaceChildren();
     return;
   }
-
-  const hours = f.hours;
-  const clear = f.clear_hour ? f.clear_hour.best : null;
-  const peak = hours.reduce((m, h) => (h.p50 > m.p50 ? h : m), hours[0]);
-  const low = hours.reduce((m, h) => (h.p50 < m.p50 ? h : m), hours[0]);
-  const summary = t("forecast.summary", "", {
-    city: f.city_name,
-    first: Math.round(hours[0].p50), firstCat: t("cat." + hours[0].category),
-    peak: Math.round(peak.p50), peakTime: `${fmtDay(peak.time)} ${fmtTime(peak.time)}`,
-    low: Math.round(low.p50), lowTime: `${fmtDay(low.time)} ${fmtTime(low.time)}`,
-  });
-  forecastChart($("#forecast-chart"), hours, clear, `${t("forecast.title")}: ${summary}`);
+  const summary = forecastSummary(f);
+  forecastChart($("#forecast-chart"), f.hours, f.clear_hour?.best, summary);
   $("#forecast-summary").textContent = summary;
-  $("#reliability").textContent = f.reliability.note;
-  renderTable();
-  renderClear();
-  renderAdvice();
-  fillWhyHours();
+  const h = f.hours;
+  const peak = h.reduce((m, x) => (x.p50 > m.p50 ? x : m), h[0]);
+  const low = h.reduce((m, x) => (x.p50 < m.p50 ? x : m), h[0]);
+  $("#stats").innerHTML = [
+    [h[0].p50, t("stats.next", "", { time: fmtTime(h[0].time) })],
+    [peak.p50, t("stats.peak", "", { time: fmtDateTime(peak.time) })],
+    [low.p50, t("stats.low", "", { time: fmtDateTime(low.time) })],
+  ].map(([v, l]) => `<div class="stat"><strong>${fmtNum(v)}</strong><span>${esc(l)}</span></div>`).join("");
+  renderTable(f);
+  renderClear(f);
 }
 
-function renderTable() {
-  const f = state.forecast;
-  const rows = f.hours.map((h) => `<tr><th scope="row">${esc(fmtDay(h.time))} ${esc(fmtTime(h.time))}</th>
-    <td class="num">${Math.round(h.p50)}</td><td class="num">${Math.round(h.p10)}-${Math.round(h.p90)}</td>
-    <td>${categoryBadge(h.category)}</td></tr>`).join("");
-  $("#forecast-table-wrap").innerHTML = `<table><caption>${esc(t("table.caption", "", { city: f.city_name }))}</caption>
-    <thead><tr><th scope="col">${esc(t("table.time"))}</th><th scope="col" class="num">${esc(t("table.median"))}</th>
-    <th scope="col" class="num">${esc(t("table.band"))}</th><th scope="col">${esc(t("table.category"))}</th></tr></thead>
-    <tbody>${rows}</tbody></table>`;
+function renderTable(f) {
+  const rows = f.hours.map((h) => `<tr><th scope="row">${esc(fmtDateTime(h.time))}</th><td class="num">${fmtNum(h.p50)}</td><td class="num">${fmtNum(h.p10)}-${fmtNum(h.p90)}</td><td>${categoryBadge(h.category)}</td></tr>`).join("");
+  $("#forecast-table-wrap").innerHTML = `<table><caption>${esc(t("table.caption", "", { city: cityName(f.city) }))}</caption>
+    <thead><tr><th scope="col">${esc(t("table.time"))}</th><th scope="col" class="num">${esc(t("table.median"))}</th><th scope="col" class="num">${esc(t("table.band"))}</th><th scope="col">${esc(t("table.category"))}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-function renderClear() {
-  const c = state.forecast.clear_hour;
+function renderClear(f) {
+  const c = f.clear_hour;
   const box = $("#clear-result");
   if (!c) { box.textContent = t("clear.none"); return; }
-  box.innerHTML = `<p class="big"><strong>${esc(fmtDay(c.best.start))}, ${esc(fmtTime(c.best.start))} - ${esc(fmtTime(c.best.end))}</strong>
-    ${categoryBadge(categoryOf(c.best.mean_aqi).key)} <span class="muted">(${t("clear.aqi")} ~${Math.round(c.best.mean_aqi)}, ${t("clear.range")} ${Math.round(c.best.mean_low)}-${Math.round(c.best.mean_high)})</span></p>
-    <p>${esc(t("clear.better", "", { pct: Math.round(c.exposure_saving_pct), worst: `${fmtTime(c.worst.start)} - ${fmtTime(c.worst.end)}` }))}</p>
-    <p class="small">${esc(t("clear.band." + c.band))} ${esc(c.reliability_note)}</p>`;
+  box.innerHTML = `<p><strong>${esc(fmtDay(c.best.start))}, ${esc(fmtTime(c.best.start))} - ${esc(fmtTime(c.best.end))}</strong><br>${categoryBadge(categoryOf(c.best.mean_aqi).key)}
+    <span class="muted">${esc(t("clear.aqiRange", "", { aqi: fmtNum(c.best.mean_aqi), lo: fmtNum(c.best.mean_low), hi: fmtNum(c.best.mean_high) }))}</span></p>
+    <p class="small">${esc(t("clear.better", "", { pct: fmtNum(c.exposure_saving_pct), worst: `${fmtTime(c.worst.start)} - ${fmtTime(c.worst.end)}` }))}</p>
+    <p class="small muted">${esc(t("clear.band." + c.band))} ${esc(t("clear.note", "", { width: fmtNum(c.width), band: c.horizon_band, cov: fmtPct(f.reliability.coverage_by_band[c.horizon_band]) }))}</p>`;
 }
 
 function renderAdvice() {
   const f = state.forecast;
   if (!f) return;
   const p = $("#advice-profile").value;
-  $("#advice-result").innerHTML = `<p>${categoryBadge(f.advice.category)} <span class="muted">${esc(t("advice.next"))}</span></p>
-    <p><strong>${esc(f.advice[p])}</strong></p>
+  const html = `<p>${categoryBadge(f.advice.category)} <span class="muted">${esc(t("advice.next"))}</span></p><p><strong>${esc(f.advice[p])}</strong></p>
     <p class="small"><span class="muted">${esc(t("advice.cpcb"))}</span> ${esc(f.advice.cpcb_health_statement)}</p>`;
+  $("#advice-result").innerHTML = html;
+  $("#advice-short").innerHTML = `<p>${categoryBadge(f.advice.category)}</p><p>${esc(f.advice.runner)}</p>`;
 }
 
 /* ---------- Why ---------- */
-function fillWhyHours() {
+async function loadWhy() {
+  const f = await ensureForecast();
+  howNumbers();
+  if (!f) return;
+  if (!f.reliability.validated) { $("#why-result").textContent = reliabilityText(f.reliability, f.city); $("#why-strip").replaceChildren(); return; }
   const sel = $("#why-hour");
   const prev = sel.value;
-  const hours = state.forecast.hours;
-  sel.replaceChildren(...hours.map((h) => {
+  sel.replaceChildren(...f.hours.map((h) => {
     const o = document.createElement("option");
-    o.value = h.time; o.textContent = `${fmtDay(h.time)} ${fmtTime(h.time)} (~${Math.round(h.p50)})`;
+    o.value = h.time; o.textContent = `${fmtDateTime(h.time)} (~${fmtNum(h.p50)})`;
     return o;
   }));
-  const preferred = state.forecast.clear_hour?.best.start;
-  sel.value = hours.some((h) => h.time === prev) ? prev : preferred || hours[0].time;
+  sel.value = f.hours.some((h) => h.time === prev) ? prev : f.clear_hour?.best.start || f.hours[0].time;
+  await explainHour();
 }
 
-async function loadWhy() {
-  if (!state.forecast?.reliability.validated) { $("#why-result").textContent = ""; return; }
+async function explainHour() {
   const box = $("#why-result");
   box.setAttribute("aria-busy", "true");
   try {
-    const e = await api.explain({
-      city: state.city, hour: $("#why-hour").value, current_aqi: state.reading,
-      lang: lang(), lime: $("#why-lime").checked, weather: await weather(),
-    });
+    const e = await api.explain({ city: state.city, hour: $("#why-hour").value, current_aqi: state.reading, lang: lang(), lime: $("#why-lime").checked, weather: await weather() });
     const max = Math.max(5, ...e.drivers.map((d) => Math.abs(d.points)));
     const bars = (list) => `<ul class="drivers">${list.map((d) => {
       const w = (Math.abs(d.points) / max) * 50;
       const pos = d.points >= 0 ? `left:50%;width:${w}%` : `left:${50 - w}%;width:${w}%`;
-      return `<li class="driver"><strong>${esc(d.name)}</strong>
-        <div class="bar" role="img" aria-label="${esc(d.sentence)}"><span class="${d.points >= 0 ? "up" : "down"}" data-style="${pos}"></span></div>
-        <p>${esc(d.sentence)}</p></li>`;
+      return `<li class="driver"><strong>${esc(d.name)}</strong><div class="bar" role="img" aria-label="${esc(d.sentence)}"><span class="${d.points >= 0 ? "up" : "down"}" data-style="${pos}"></span></div><p>${esc(d.sentence)}</p></li>`;
     }).join("")}</ul>`;
-    box.innerHTML = `<p>${esc(e.base_sentence)}</p>
-      <p><strong>${esc(t("why.result", "", { value: Math.round(e.prediction) }))}</strong></p>
-      ${bars(e.drivers)}
-      ${e.lime ? `<h3>${esc(t("why.limeTitle"))}</h3>${bars(e.lime)}` : ""}
-      <p class="small muted">${esc(e.note)}</p>`;
-    // Inline style attributes are blocked by our CSP; set geometry through the CSSOM instead.
-    box.querySelectorAll("[data-style]").forEach((s) => {
-      for (const part of s.dataset.style.split(";")) {
-        const [k, v] = part.split(":");
-        s.style.setProperty(k, v);
-      }
-    });
-    const names = Object.fromEntries(e.drivers.map((d) => [d.key, d.name]));
-    driverStrip($("#why-strip"), e.strip, names, t("why.stripLabel"));
+    box.innerHTML = `<p>${esc(e.base_sentence)}</p><p><strong>${esc(t("why.result", "", { value: fmtNum(e.prediction) }))}</strong></p>${bars(e.drivers)}
+      ${e.lime ? `<h3>${esc(t("why.limeTitle"))}</h3>${bars(e.lime)}` : ""}<p class="small muted">${esc(t("why.note"))}</p>`;
+    applyStyles(box);
+    driverStrip($("#why-strip"), e.strip, Object.fromEntries(e.drivers.map((d) => [d.key, d.name])));
   } catch (err) {
-    box.textContent = `${t("status.error")} ${err.message}`;
+    box.textContent = `${t("status.error")} ${errorText(err)}`;
   } finally {
     box.setAttribute("aria-busy", "false");
   }
 }
 
+async function howNumbers() {
+  const info = await modelInfo();
+  if (!info) return;
+  const s = info.test_summary;
+  const text = t("how.numbers", "", { mae1: fmtNum(s.single.mae, 1), cov1: fmtPct(s.single.coverage, 1), mae0: fmtNum(s.none.mae, 1), cov0: fmtPct(s.none.coverage, 1) });
+  $("#how-numbers").textContent = text;
+  $("#about-numbers").textContent = text;
+  $("#faq-a3").textContent = t("faq.a3n", "", { mae: fmtNum(s.single.mae, 1), cov: fmtPct(s.single.coverage, 1) });
+}
+
 /* ---------- Saans Budget ---------- */
-function activityRow(item = { activity: "run", start: "18:00", minutes: 45, movable: true, earliest: "05:00", latest: "21:00" }) {
+function activityRow(item) {
   const li = document.createElement("li");
   li.className = "activity";
   const id = Math.random().toString(36).slice(2, 8);
@@ -215,87 +294,107 @@ function activityRow(item = { activity: "run", start: "18:00", minutes: 45, mova
   return li;
 }
 
-function updateAdd() {
-  $("#add-activity").disabled = $("#activities").children.length >= 6;
+function fillSamplePlan() {
+  const list = $("#activities");
+  if (list.children.length) return;
+  list.append(
+    activityRow({ activity: "run", start: "18:00", minutes: 45, movable: true, earliest: "05:00", latest: "21:00" }),
+    activityRow({ activity: "commute", start: "09:00", minutes: 60, movable: false }),
+  );
+  updateAdd();
 }
+
+function relabelActivityRows() {
+  const items = readPlan();
+  $("#activities").replaceChildren(...items.map((i) => activityRow({ ...i, earliest: i.earliest || "05:00", latest: i.latest || "21:00" })));
+  updateAdd();
+}
+
+function updateAdd() { $("#add-activity").disabled = $("#activities").children.length >= 6; }
 
 function readPlan() {
   return [...$("#activities").children].map((li) => {
     const v = (n) => li.querySelector(`[name="${n}"]`);
     const movable = v("movable").checked;
-    return {
-      activity: v("activity").value, start: v("start").value, minutes: Number(v("minutes").value),
-      movable, earliest: movable ? v("earliest").value || null : null, latest: movable ? v("latest").value || null : null,
-    };
+    return { activity: v("activity").value, start: v("start").value, minutes: Number(v("minutes").value), movable, earliest: movable ? v("earliest").value || null : null, latest: movable ? v("latest").value || null : null };
   });
 }
 
 function meter(label, pct, cls) {
-  const scale = Math.max(200, pct.high * 1.1);
-  const w = (v) => `${Math.min(100, (v / scale) * 100).toFixed(1)}%`;
+  const scaleMax = Math.max(200, pct.high * 1.1);
+  const w = (v) => `${Math.min(100, (v / scaleMax) * 100).toFixed(1)}%`;
   return `<div class="meter-row"><span>${esc(label)}</span>
-    <div class="meter-track" role="img" aria-label="${esc(t("budget.meterLabel", "", { label, mid: Math.round(pct.mid), low: Math.round(pct.low), high: Math.round(pct.high) }))}">
-      <span class="meter-fill ${cls}" data-w="${w(pct.mid)}"></span>
-      <span class="meter-band" data-l="${w(pct.low)}" data-w2="${w(pct.high - pct.low)}"></span>
-      <span class="meter-ref" data-l="${w(100)}"></span>
-    </div><strong>${Math.round(pct.mid)}%</strong></div>`;
+    <div class="meter-track" role="img" aria-label="${esc(t("budget.meterLabel", "", { label, mid: fmtNum(pct.mid), low: fmtNum(pct.low), high: fmtNum(pct.high) }))}">
+      <span class="meter-fill ${cls}" data-style="width:${w(pct.mid)}"></span>
+      <span class="meter-band" data-style="left:${w(pct.low)};width:${w(pct.high - pct.low)}"></span>
+      <span class="meter-ref" data-style="left:${w(100)}"></span>
+    </div><strong>${fmtNum(pct.mid)}%</strong></div>`;
 }
 
 async function submitPlan(ev) {
-  ev.preventDefault();
+  ev?.preventDefault();
   const box = $("#budget-result");
-  const btn = ev.submitter;
-  if (btn) btn.disabled = true;
+  const btn = $("#budget-form button[type=submit]");
+  btn.disabled = true;
   try {
-    const p = await api.plan({ city: state.city, activities: readPlan(), current_aqi: state.reading, profile: $("#budget-profile").value, lang: lang(), weather: await weather() });
+    const day = $("#budget-form").querySelector("input[name=day]:checked").value;
+    const p = await api.plan({ city: state.city, day, activities: readPlan(), current_aqi: state.reading, profile: $("#budget-profile").value, lang: lang(), weather: await weather() });
     state.plan = p;
-    const sugg = p.suggestions.map((s) => `<p class="suggestion">${esc(t("budget.move", "", {
-      activity: t("activity." + s.activity), from: fmtTime(s.from_start), to: `${fmtDay(s.to_start)} ${fmtTime(s.to_start)}`,
-      before: Math.round(s.activity_pct_before), after: Math.round(s.activity_pct_after),
-    }))}</p>`).join("");
-    box.innerHTML = `<p>${esc(t("budget.summary", "", { mid: Math.round(p.before_pct.mid), low: Math.round(p.before_pct.low), high: Math.round(p.before_pct.high) }))}</p>
+    const when = (iso) => `${fmtDay(iso)} ${fmtTime(iso)}`;
+    const sugg = p.suggestions.map((s) => `<p class="suggestion">${esc(t("budget.move", "", { activity: t("activity." + s.activity), from: when(s.from_start), to: when(s.to_start), before: fmtNum(s.activity_pct_before), after: fmtNum(s.activity_pct_after) }))}</p>`).join("");
+    const alts = p.alternatives.map((a) => `<p class="suggestion">${esc(t("budget.alt", "", { activity: t("activity." + a.activity), current: when(a.current_start), cur: fmtNum(a.current_pct), alt: when(a.alternative_start), altpct: fmtNum(a.alternative_pct) }))}</p>`).join("");
+    box.innerHTML = `<h2>${esc(t("budget.resultTitle"))}</h2>
+      <p class="small muted">${esc(t("budget.window", "", { start: when(p.day_start), end: when(p.window_end), hours: fmtNum(p.window_hours, 1) }))}</p>
+      <p>${esc(t("budget.summary", "", { mid: fmtNum(p.before_pct.mid), low: fmtNum(p.before_pct.low), high: fmtNum(p.before_pct.high) }))}</p>
       <div class="meter">${meter(t("budget.before"), p.before_pct, "")}${meter(t("budget.after"), p.after_pct, "after")}</div>
       <p class="small muted">${esc(t("budget.ref"))}</p>
-      ${sugg || `<p>${esc(t("budget.nomove"))}</p>`}
-      <div class="row-actions">
-        <button type="button" class="btn btn-quiet" id="ics">${esc(t("budget.ics"))}</button>
-        <button type="button" class="btn btn-quiet" id="share">${esc(t("budget.share"))}</button>
-      </div>`;
-    box.querySelectorAll(".meter-fill").forEach((s) => s.style.setProperty("width", s.dataset.w));
-    box.querySelectorAll(".meter-band").forEach((s) => { s.style.setProperty("left", s.dataset.l); s.style.setProperty("width", s.dataset.w2); });
-    box.querySelectorAll(".meter-ref").forEach((s) => s.style.setProperty("left", s.dataset.l));
-    $("#budget-assumptions").innerHTML = p.assumptions.map((a) => `<li>${esc(a)}</li>`).join("");
+      ${sugg || `<p><strong>${esc(t("budget.nomove"))}</strong></p>`}${alts}
+      <div class="row-actions"><button type="button" class="btn btn-quiet" id="ics">${esc(t("budget.ics"))}</button><button type="button" class="btn btn-quiet" id="share">${esc(t("budget.share"))}</button></div>`;
+    applyStyles(box);
     $("#ics").addEventListener("click", () => downloadIcs(state, t));
     $("#share").addEventListener("click", () => shareCard(state, t));
   } catch (err) {
-    box.textContent = `${t("status.error")} ${err.message}`;
+    box.innerHTML = `<p class="note">${esc(errorText(err))}</p>`;
   } finally {
-    if (btn) btn.disabled = false;
+    btn.disabled = false;
+  }
+}
+
+async function loadBudget() { fillSamplePlan(); }
+
+/* ---------- Compare ---------- */
+async function loadCompare() {
+  const box = $("#compare-summary");
+  box.textContent = t("status.loading");
+  try {
+    const wx = await api.getWeatherMany(state.cities);
+    const d = await api.compare({ weather: wx });
+    const best = d.cities.find((c) => c.key === d.best);
+    const worst = d.cities.find((c) => c.key === d.worst);
+    box.innerHTML = best && worst ? `<p>${esc(t("compare.summary", "", { best: cityName(best.key), bestv: fmtNum(best.next.p50), worst: cityName(worst.key), worstv: fmtNum(worst.next.p50) }))}</p><p class="small muted">${esc(t("compare.note"))}</p>` : "";
+    $("#compare-grid").innerHTML = d.cities.map((c) => {
+      const badge = c.key === d.best ? `<span class="badge best">${esc(t("compare.best"))}</span>` : c.key === d.worst ? `<span class="badge worst">${esc(t("compare.worst"))}</span>` : "";
+      const body = c.validated
+        ? `<p>${categoryBadge(c.next.category)} ${esc(t("compare.next", "", { v: fmtNum(c.next.p50), lo: fmtNum(c.next.p10), hi: fmtNum(c.next.p90) }))}</p>
+           ${spark(c.hours, esc(t("compare.spark", "", { city: cityName(c.key) })))}
+           <p class="small">${esc(t("compare.lowest", "", { time: fmtDateTime(c.lowest.time), v: fmtNum(c.lowest.p50) }))}</p>`
+        : `<p class="small">${esc(t("compare.unvalidated"))}</p>`;
+      return `<article class="card city-card"><h2 class="h3">${esc(cityName(c.key))} ${badge}</h2>${body}<a class="small" href="#/forecast?city=${c.key}">${esc(t("compare.open"))}</a></article>`;
+    }).join("");
+  } catch (err) {
+    box.textContent = `${t("status.error")} ${errorText(err)}`;
   }
 }
 
 /* ---------- Track record ---------- */
-function pct(v) { return `${Math.round(v * 100)}%`; }
-
-async function loadTrack() {
-  try {
-    const data = await api.trackRecord(state.city, $("#track-date").value);
-    state.track = data;
-    const s = data.series;
-    if (s && s.hours.length) {
-      const inside = s.hours.filter(([, lo, , hi, o]) => o >= lo && o <= hi).length;
-      const mae = s.hours.reduce((a, [, , m, , o]) => a + Math.abs(m - o), 0) / s.hours.length;
-      const summary = t("track.summary", "", { n: s.hours.length, inside, mae: Math.round(mae), origin: s.origin });
-      trackChart($("#track-chart"), s.hours, summary);
-      $("#track-summary").textContent = summary;
-    } else {
-      $("#track-chart").replaceChildren();
-      $("#track-summary").textContent = t("track.nodata");
-    }
-    renderTrackTables(data.summary);
-  } catch (err) {
-    $("#track-summary").textContent = `${t("status.error")} ${err.message}`;
-  }
+function insightText(item) {
+  const p = { ...item.params };
+  for (const k of ["best", "worst"]) if (p[k]) p[k] = cityName(p[k]);
+  if (p.cities) p.cities = listFmt(p.cities.map(cityName));
+  if (p.category) p.category = t("cat." + p.category);
+  for (const k of ["coverage", "gain"]) if (p[k] != null) p[k] = fmtPct(p[k]);
+  for (const k of ["best_mae", "worst_mae", "first", "last", "model", "clim"]) if (p[k] != null) p[k] = fmtNum(p[k], 1);
+  return t("insight." + item.key, "", p);
 }
 
 function table(caption, head, rows) {
@@ -303,129 +402,195 @@ function table(caption, head, rows) {
     <tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td class="num">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
-function renderTrackTables(sum) {
-  $("#track-insights").innerHTML = sum.insights.map((i) => `<li>${esc(i)}</li>`).join("");
-  const d = sum.decision.overall;
-  const city = sum.decision.by_city[state.city];
-  const line = (x, label) => x ? `<li>${esc(t("track.vs", "", { label, pct: x.exposure_avoided_pct, lo: x.ci95[0], hi: x.ci95[1], oracle: x.oracle_avoided_pct }))}</li>` : "";
-  $("#track-decision").innerHTML = `<p class="small">${esc(sum.decision.setup)}</p>
-    <p><strong>${esc(t("track.allcities", "", { days: d.days }))}</strong></p>
-    <ul>${line(d.vs_random, t("track.random"))}${line(d.vs_habit_18, t("track.habit18"))}${line(d.vs_habit_07, t("track.habit07"))}</ul>
-    ${city ? `<p><strong>${esc(t("track.thiscity", "", { days: city.days }))}</strong></p><ul>${line(city.vs_random, t("track.random"))}${line(city.vs_habit_18, t("track.habit18"))}</ul>` : ""}`;
-
-  const sc = sum.scenarios;
-  const names = { full: t("scenario.full"), single: t("scenario.single"), none: t("scenario.none") };
-  const f = (m) => (m ? m.mae.toFixed(1) : "-");
-  const parts = [
-    table(t("track.byScenario"), [t("track.scenario"), t("track.model"), t("track.rf"), t("track.persistence"), t("track.climatology"), t("track.coverage")],
-      Object.entries(sc).map(([k, v]) => [names[k], f(v.overall.model), f(v.overall.random_forest), f(v.overall.persistence), f(v.overall.climatology), pct(v.overall.interval.coverage)])),
-    table(t("track.byBand"), [t("track.hoursAhead"), t("track.model"), t("track.persistence"), t("track.coverage"), t("track.width")],
-      Object.entries(sc.single.by_horizon_band).map(([k, v]) => [k, f(v.model), f(v.persistence), pct(v.interval.coverage), v.interval.mean_width.toFixed(0)])),
-    table(t("track.byCity"), [t("track.city"), t("track.model"), t("track.persistence"), t("track.climatology"), t("track.coverage")],
-      Object.entries(sc.single.by_city).map(([k, v]) => [k, f(v.model), f(v.persistence), f(v.climatology), pct(v.interval.coverage)])),
-    table(t("track.byCategory"), [t("track.observedCat"), "n", t("track.model"), t("track.coverage")],
-      Object.entries(sc.single.by_category).map(([k, v]) => [t("cat." + k), String(v.n), f(v.model), pct(v.interval.coverage)])),
-  ];
-  $("#track-tables").innerHTML = `<p class="small muted">${esc(t("track.tableNote"))}</p>${parts.join("")}`;
+async function loadTrack() {
+  try {
+    const data = await api.trackRecord(state.city, $("#track-date").value);
+    const s = data.series;
+    $("#track-legend").innerHTML = chartLegend(["median", "band", "observed"]);
+    if (s && s.hours.length) {
+      const inside = s.hours.filter(([, lo, , hi, o]) => o >= lo && o <= hi).length;
+      const mae = s.hours.reduce((a, [, , m, , o]) => a + Math.abs(m - o), 0) / s.hours.length;
+      const summary = t("track.summary", "", { n: fmtNum(s.hours.length), inside: fmtNum(inside), mae: fmtNum(mae), city: cityName(state.city) });
+      trackChart($("#track-chart"), s.hours, summary);
+      $("#track-summary").textContent = summary;
+    } else {
+      $("#track-chart").replaceChildren();
+      $("#track-summary").textContent = t("track.nodata");
+    }
+    renderTrackSummary(data.summary);
+  } catch (err) {
+    $("#track-summary").textContent = `${t("status.error")} ${errorText(err)}`;
+  }
 }
 
+function renderTrackSummary(sum) {
+  $("#track-insights").innerHTML = sum.insight_items.map((i) => `<li>${esc(insightText(i))}</li>`).join("");
+  const sc = sum.scenarios;
+  const bands = Object.keys(sc.single.by_horizon_band);
+  const scen = ["full", "single", "none"];
+  const names = Object.fromEntries(scen.map((k) => [k, t("scenario." + k)]));
+  const hrs = (b) => t("track.hoursLabel", "", { b });
+  barChart($("#cal-chart"), bands.map((b) => ({ label: hrs(b), values: scen.map((k) => sc[k].by_horizon_band[b].interval.coverage) })), ["bar-a", "bar-b", "bar-c"], t("track.calAlt"), { max: 1, target: 0.8, pct: true });
+  $("#cal-table").innerHTML = `<p class="small muted">${esc(t("track.calNote"))}</p>` + table(t("track.calTitle"), [t("track.hoursAhead"), ...scen.map((k) => names[k])], bands.map((b) => [hrs(b), ...scen.map((k) => fmtPct(sc[k].by_horizon_band[b].interval.coverage, 1))]));
+  const err = (b) => sc.single.by_horizon_band[b];
+  barChart($("#err-chart"), bands.map((b) => ({ label: hrs(b), values: [err(b).model.mae, err(b).persistence?.mae, err(b).climatology.mae] })), ["bar-a", "bar-b", "bar-c"], t("track.errAlt"));
+  $("#err-table").innerHTML = `<p class="small muted">${esc(t("track.errNote"))}</p>` + table(t("track.errTitle"), [t("track.hoursAhead"), t("track.model"), t("track.persistence"), t("track.climatology")], bands.map((b) => [hrs(b), fmtNum(err(b).model.mae, 1), fmtNum(err(b).persistence.mae, 1), fmtNum(err(b).climatology.mae, 1)]));
+
+  const d = sum.decision.overall;
+  const city = sum.decision.by_city[state.city];
+  const line = (x, label) => (x ? `<li>${esc(t("track.vs", "", { label, pct: fmtNum(x.exposure_avoided_pct, 1), lo: fmtNum(x.ci95[0], 1), hi: fmtNum(x.ci95[1], 1), oracle: fmtNum(x.oracle_avoided_pct, 1) }))}</li>` : "");
+  $("#track-decision").innerHTML = `<p class="small">${esc(t("track.setup"))}</p><p><strong>${esc(t("track.allcities", "", { days: fmtNum(d.days) }))}</strong></p>
+    <ul>${line(d.vs_random, t("track.random"))}${line(d.vs_habit_07, t("track.habit07"))}${line(d.vs_habit_18, t("track.habit18"))}</ul>
+    ${city ? `<p><strong>${esc(t("track.thiscity", "", { city: cityName(state.city), days: fmtNum(city.days) }))}</strong></p><ul>${line(city.vs_random, t("track.random"))}${line(city.vs_habit_18, t("track.habit18"))}</ul>` : ""}`;
+
+  const f = (m) => (m ? fmtNum(m.mae, 1) : "-");
+  $("#track-tables").innerHTML = `<p class="small muted">${esc(t("track.tableNote"))}</p>` + [
+    table(t("track.byScenario"), [t("track.scenario"), t("track.model"), t("track.rf"), t("track.persistence"), t("track.climatology"), t("track.coverage")],
+      scen.map((k) => [names[k], f(sc[k].overall.model), f(sc[k].overall.random_forest), f(sc[k].overall.persistence), f(sc[k].overall.climatology), fmtPct(sc[k].overall.interval.coverage, 1)])),
+    table(t("track.byCity"), [t("track.city"), t("track.model"), t("track.persistence"), t("track.climatology"), t("track.coverage")],
+      Object.entries(sc.single.by_city).map(([k, v]) => [cityName(k), f(v.model), f(v.persistence), f(v.climatology), fmtPct(v.interval.coverage, 1)])),
+    table(t("track.byCategory"), [t("track.observedCat"), t("track.hours"), t("track.model"), t("track.coverage")],
+      Object.entries(sc.single.by_category).map(([k, v]) => [t("cat." + k), fmtNum(v.n), f(v.model), fmtPct(v.interval.coverage, 1)])),
+  ].join("");
+}
+
+/* ---------- Health ---------- */
+async function loadHealth() {
+  $("#health-table").innerHTML = table(t("health.allTitle"), [t("table.category"), t("health.range"), t("health.cpcb"), t("health.general"), t("health.sensitive")],
+    CATEGORIES.map((c) => [t("cat." + c.key), `${fmtNum(c.lo)}-${fmtNum(c.hi)}`, t("cpcb." + c.key), t("adv.gen." + c.key), t("adv.sens." + c.key)]));
+  $("#health-table").querySelectorAll("td").forEach((td) => { td.style.whiteSpace = "normal"; td.classList.remove("num"); });
+  const f = await ensureForecast();
+  if (f) renderAdvice();
+}
+
+async function loadAbout() { howNumbers(); }
+
+const loaders = {
+  home: loadHome, forecast: () => loadForecast(), why: loadWhy, budget: loadBudget, compare: loadCompare,
+  track: loadTrack, health: loadHealth, about: loadAbout, faq: howNumbers,
+};
+
 /* ---------- Read aloud ---------- */
-function speak() {
-  if (!("speechSynthesis" in window)) { status(t("speak.unsupported")); return; }
-  const text = [$("#forecast-summary").textContent, $("#clear-result").textContent].join(" ");
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = speechLang();
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(u);
+function speechText() {
+  return [$("#forecast-summary").textContent, $("#clear-result").textContent, $("#reliability").textContent].filter(Boolean).join(" ");
+}
+
+function renderSpeech(s) {
+  const btn = $("#speak");
+  btn.textContent = t(s === "idle" ? "speak.start" : "speak.stop");
+  btn.setAttribute("aria-pressed", String(s !== "idle"));
+  const pause = $("#speak-pause");
+  pause.hidden = s === "idle";
+  pause.textContent = t(s === "paused" ? "speak.resume" : "speak.pause");
+  $("#speak-status").textContent = t("speak.state." + s);
+}
+
+/* ---------- CSV ---------- */
+function downloadCsv() {
+  const f = state.forecast;
+  if (!f) return;
+  const rows = [["time_ist", "p10", "p50", "p90", "category"], ...f.hours.map((h) => [h.time, h.p10, h.p50, h.p90, h.category])];
+  const blob = new Blob([rows.map((r) => r.join(",")).join("\n") + "\n"], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `vayuwise-${f.city}-forecast.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
 /* ---------- Boot ---------- */
+async function rerender() {
+  setCityNames();
+  $("#legend").innerHTML = legendHTML();
+  activityOptions($("#clear-activity"), $("#clear-activity").value || "walk");
+  relabelActivityRows();
+  applyTheme(document.documentElement.dataset.theme);
+  state.forecast = null;
+  renderSpeech(speechState());
+  await route();
+}
+
 async function boot() {
   const savedLang = store("vayuwise:lang") || "en";
   $("#lang").value = savedLang;
   await setLang(savedLang);
   applyTheme(store("vayuwise:theme"));
-  $("#legend").innerHTML = legendHTML();
   activityOptions($("#clear-activity"), "walk");
+  renderSpeech("idle");
+  if (!speechSupported()) $("#speak").hidden = true;
 
-  const cities = await api.getCities().catch(() => []);
-  state.cities = cities;
-  const hash = location.hash.replace("#", "");
-  const savedCity = store("vayuwise:city");
-  state.city = cities.some((c) => c.key === hash) ? hash : cities.some((c) => c.key === savedCity) ? savedCity : "delhi";
-  $("#city").replaceChildren(...cities.map((c) => {
+  state.cities = await api.getCities().catch(() => []);
+  const saved = store("vayuwise:city");
+  if (state.cities.some((c) => c.key === saved)) state.city = saved;
+  $("#city").replaceChildren(...state.cities.map((c) => {
     const o = document.createElement("option");
-    o.value = c.key; o.textContent = c.name; o.selected = c.key === state.city;
+    o.value = c.key; o.textContent = cityName(c.key); o.selected = c.key === state.city;
     return o;
   }));
-
-  const list = $("#activities");
-  list.append(activityRow(), activityRow({ activity: "commute", start: "09:00", minutes: 60, movable: false }));
-  updateAdd();
+  setCityNames();
+  fillSamplePlan();
 
   $("#city").addEventListener("change", (e) => {
+    stopSpeech();
     state.city = e.target.value; store("vayuwise:city", state.city);
-    history.replaceState(null, "", `#${state.city}`);
-    loadForecast(); if (state.trackStarted) loadTrack();
+    state.forecast = null; setCityNames(); syncUrl();
+    loaders[state.route]?.();
   });
   $("#lang").addEventListener("change", async (e) => {
+    stopSpeech();
     store("vayuwise:lang", e.target.value);
     await setLang(e.target.value);
-    $("#legend").innerHTML = legendHTML();
-    activityOptions($("#clear-activity"), $("#clear-activity").value);
-    applyTheme(document.documentElement.dataset.theme);
-    loadForecast(); if (state.trackStarted) loadTrack();
+    $$("#city option").forEach((o) => { o.textContent = cityName(o.value); });
+    await rerender();
   });
   $("#theme").addEventListener("click", () => {
-    const dark = $("#theme").getAttribute("aria-pressed") !== "true";
-    const theme = dark ? "dark" : "light";
-    store("vayuwise:theme", theme);
-    applyTheme(theme);
+    const theme = $("#theme").getAttribute("aria-pressed") === "true" ? "light" : "dark";
+    store("vayuwise:theme", theme); applyTheme(theme);
+  });
+  $("#menu-toggle").addEventListener("click", () => {
+    const open = !$("#site-menu").classList.contains("open");
+    $("#site-menu").classList.toggle("open", open);
+    $("#menu-toggle").setAttribute("aria-expanded", String(open));
   });
   $("#reading-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const input = $("#current-aqi");
     const v = Number(input.value);
     if (!input.value || !(v >= 1 && v <= 500)) {
-      input.setAttribute("aria-invalid", "true");
-      status(t("reading.invalid"));
-      input.focus();
-      return;
+      input.setAttribute("aria-invalid", "true"); status(t("reading.invalid")); input.focus(); return;
     }
     input.removeAttribute("aria-invalid");
-    state.reading = Math.round(v);
+    state.reading = Math.round(v); state.forecast = null; syncUrl();
     loadForecast();
   });
-  $("#reading-clear").addEventListener("click", () => { $("#current-aqi").value = ""; state.reading = null; loadForecast(); });
-  $("#clear-activity").addEventListener("change", loadForecast);
-  $("#clear-duration").addEventListener("change", loadForecast);
+  $("#reading-clear").addEventListener("click", () => { $("#current-aqi").value = ""; state.reading = null; state.forecast = null; syncUrl(); loadForecast(true); });
+  $("#clear-activity").addEventListener("change", () => loadForecast());
+  $("#clear-duration").addEventListener("change", () => loadForecast());
   $("#advice-profile").addEventListener("change", renderAdvice);
-  $("#why-hour").addEventListener("change", loadWhy);
-  $("#why-lime").addEventListener("change", loadWhy);
+  $("#why-hour").addEventListener("change", explainHour);
+  $("#why-lime").addEventListener("change", explainHour);
   $("#table-toggle").addEventListener("click", (e) => {
     const wrap = $("#forecast-table-wrap");
     wrap.hidden = !wrap.hidden;
     e.currentTarget.setAttribute("aria-expanded", String(!wrap.hidden));
     e.currentTarget.textContent = t(wrap.hidden ? "forecast.table" : "forecast.tableHide");
   });
-  $("#speak").addEventListener("click", speak);
+  onSpeechChange(renderSpeech);
+  $("#speak").addEventListener("click", () => {
+    if (speechState() === "idle") startSpeech(speechText(), speechLang()); else stopSpeech();
+  });
+  $("#speak-pause").addEventListener("click", togglePause);
+  $("#csv").addEventListener("click", downloadCsv);
   $("#add-activity").addEventListener("click", () => {
-    if (list.children.length < 6) list.append(activityRow({ activity: "walk", start: "07:00", minutes: 30, movable: true }));
+    if ($("#activities").children.length < 6) $("#activities").append(activityRow({ activity: "walk", start: "07:00", minutes: 30, movable: true }));
     updateAdd();
   });
   $("#budget-form").addEventListener("submit", submitPlan);
   $("#track-date").addEventListener("change", loadTrack);
+  window.addEventListener("hashchange", route);
 
-  await loadForecast();
-  // The Track Record is far down the page: load it only when it comes near the viewport.
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); state.trackStarted = true; loadTrack(); }
-    }, { rootMargin: "300px" });
-    io.observe($("#track"));
-  } else { state.trackStarted = true; loadTrack(); }
+  const info = await modelInfo();
+  if (info) $("#model-line").textContent = t("footer.model", "", { version: info.model_version, train: info.training_window.slice(0, 4) + "-" + info.training_window.slice(-16, -12) });
+  await route();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
 boot();
-export { CATEGORIES };
